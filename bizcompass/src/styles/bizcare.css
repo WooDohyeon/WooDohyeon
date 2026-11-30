@@ -1,0 +1,500 @@
+/* ────────────────────────────────────────────────────────────
+   OZ BizCare (수료생 공간) — main.css 위에 덧씌웁니다.
+   색상 비율 60 · 30 · 10
+   - main   #F4EFE6 : 페이지 바탕 (따뜻한 크림)
+   - second #213B35 : 큰 면·강조 영역 (딥 포레스트 그린)
+   - accent #D9481F : 버튼·표시·포인트 (코랄)
+   ──────────────────────────────────────────────────────────── */
+:root[data-site='bizcare'] {
+  --main: #f4efe6;
+  --second: #213b35;
+  --on-second: #f4efe6;
+  --accent: #d9481f;
+  --on-accent: #ffffff;
+  --accent-soft: #ffa27e;
+
+  --ink: #1a1d1b;
+  --ink-soft: #464b47;
+  --ink-faint: #6a6f6a;
+  --surface: #fbf8f2;
+  --line: rgba(26, 29, 27, 0.16);
+}
+
+/* BizCare 에서 BizLab 으로 넘어가는 버튼은 BizLab 의 파랑으로 */
+:root[data-site='bizcare'] .nav-switch {
+  --switch-color: #2f5bff;
+}
+
+/* ── 히어로 ───────────────────────────────────────────────── */
+.care-hero h1 {
+  font-size: clamp(2.75rem, 10vw, 5.75rem);
+}
+
+.stats--care {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 599px) {
+  .stats--care > div {
+    border-bottom: 0;
+  }
+}
+
+/* 수료 후 여정 미리보기 카드 */
+.care-journey {
+  display: block;
+  width: min(100%, 460px);
+  margin-inline: auto;
+  padding: clamp(20px, 3vw, 28px);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--second);
+  color: var(--on-second);
+  box-shadow: 8px 8px 0 var(--accent);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.care-journey:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 11px 11px 0 var(--accent);
+}
+
+.care-journey:focus-visible {
+  outline-color: var(--accent);
+}
+
+.care-journey-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.care-journey-head .icon {
+  transition: transform 0.18s ease;
+}
+
+.care-journey:hover .care-journey-head .icon {
+  transform: translateX(5px);
+}
+
+.care-journey ol {
+  position: relative;
+  display: grid;
+  gap: 10px;
+}
+
+/* 단계를 잇는 세로선 */
+.care-journey ol::before {
+  content: '';
+  position: absolute;
+  left: 21px;
+  top: 22px;
+  bottom: 22px;
+  border-left: 2px dashed color-mix(in srgb, var(--on-second) 40%, transparent);
+}
+
+.care-journey li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px 10px 0;
+}
+
+.care-journey li b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--on-second);
+  border-radius: 50%;
+  background: var(--second);
+  font-variant-numeric: tabular-nums;
+}
+
+.care-journey li:last-child b {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.care-journey li span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--on-second) 20%, transparent);
+}
+
+.care-journey li:last-child span {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.care-journey strong {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.care-journey small {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--on-second) 72%, transparent);
+}
+
+/* ── 프로그램 카드 ─────────────────────────────────────────── */
+.care-program-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.care-program {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(22px, 3vw, 30px);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  scroll-margin-top: 110px;
+}
+
+.care-program-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.care-program h3 {
+  margin-top: 22px;
+  font-size: clamp(1.375rem, 2.4vw, 1.625rem);
+}
+
+.care-program > p {
+  margin-top: 10px;
+  color: var(--ink-soft);
+}
+
+.care-program dl {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.care-program > p + dl {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.care-program dl > div {
+  display: grid;
+  grid-template-columns: 3.5em minmax(0, 1fr);
+  gap: 12px;
+  font-size: 0.9375rem;
+}
+
+.care-program dt {
+  font-weight: 700;
+  color: var(--ink-faint);
+}
+
+.care-program dd {
+  font-weight: 600;
+}
+
+/* ── 창업 로드맵 ───────────────────────────────────────────── */
+.care-steps {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  counter-reset: none;
+}
+
+.care-step {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  padding: clamp(20px, 3vw, 32px);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--main);
+  color: var(--ink);
+}
+
+/* 카드 사이를 잇는 짧은 선 */
+.care-step + .care-step::before {
+  content: '';
+  position: absolute;
+  left: calc(clamp(20px, 3vw, 32px) + 23px);
+  top: -17px;
+  height: 16px;
+  border-left: 2px solid var(--on-second);
+}
+
+.care-step-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.care-step-head h3 {
+  font-size: clamp(1.375rem, 2.6vw, 1.75rem);
+}
+
+.care-step-head p {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.care-step-summary {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.care-step-body {
+  display: grid;
+  gap: 12px;
+}
+
+.care-step-body > div {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.care-step-body h4 {
+  margin: 0 0 10px;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--ink-faint);
+}
+
+.care-checks,
+.care-with {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.care-checks li,
+.care-with li {
+  position: relative;
+  padding-left: 26px;
+}
+
+.care-checks li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.28em;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  background: var(--main);
+}
+
+.care-with li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0.42em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.care-step-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.care-step-links span {
+  margin-right: 4px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-faint);
+}
+
+.care-step-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.care-step-links a:hover {
+  background: var(--second);
+  color: var(--on-second);
+}
+
+.care-step-links a:focus-visible {
+  outline-color: var(--accent);
+}
+
+/* ── 멘토링 ───────────────────────────────────────────────── */
+.care-areas {
+  display: grid;
+  gap: 14px;
+}
+
+.care-areas li {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 3vw, 28px);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.care-area-index {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.care-areas h3 {
+  margin-top: 18px;
+  font-size: 1.375rem;
+}
+
+.care-areas p {
+  margin-top: 8px;
+  color: var(--ink-soft);
+}
+
+.care-process {
+  display: grid;
+  gap: 14px;
+}
+
+.care-process li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border: 1.5px solid color-mix(in srgb, var(--on-second) 60%, transparent);
+  border-radius: var(--radius);
+}
+
+.care-process h3 {
+  margin-top: 6px;
+  font-size: 1.3125rem;
+}
+
+.care-process p {
+  color: color-mix(in srgb, var(--on-second) 78%, transparent);
+}
+
+.care-faq {
+  display: grid;
+  gap: 10px;
+  max-width: 860px;
+}
+
+.care-faq details {
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.care-faq summary {
+  position: relative;
+  display: block;
+  padding: 18px 56px 18px 22px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+
+.care-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.care-faq summary::after {
+  content: '+';
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.care-faq details[open] summary::after {
+  content: '−';
+}
+
+.care-faq details p {
+  padding: 0 22px 20px;
+  color: var(--ink-soft);
+}
+
+/* ── 반응형 ───────────────────────────────────────────────── */
+@media (min-width: 600px) {
+  .care-program-grid,
+  .care-areas,
+  .care-process {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .care-step-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .care-program-grid,
+  .care-areas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .care-process {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .care-step {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  .care-step-head {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .care-step-summary {
+    grid-column: 2;
+  }
+
+  .care-step-body,
+  .care-step-links {
+    grid-column: 2;
+  }
+}

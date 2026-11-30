@@ -398,8 +398,11 @@ h1, h2, h3 {
   transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
-/* OZ BizCare: 다른 메뉴(둥근 알약 모양)와 달리 네모 박스로 강조합니다. */
-.site-nav .nav-soon {
+/* OZ BizCare ↔ OZ BizLab: 다른 공간으로 넘어가는 메뉴는 둥근 알약 모양 대신 네모 박스로 강조합니다.
+   그림자 색은 넘어갈 공간의 대표색입니다. (BizLab → BizCare 코랄, BizCare → BizLab 파랑) */
+.site-nav .nav-soon,
+.site-nav .nav-switch {
+  --switch-color: #d9481f;
   margin-left: 8px;
   min-height: 40px;
   padding: 6px 14px;
@@ -409,16 +412,16 @@ h1, h2, h3 {
   color: var(--ink);
   font: inherit;
   font-weight: 800;
-  box-shadow: 3px 3px 0 var(--accent);
+  box-shadow: 3px 3px 0 var(--switch-color);
   cursor: pointer;
   transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
-
-
-.site-nav .nav-soon:hover {
-  background: var(--accent);
-  color: var(--on-accent);
+.site-nav .nav-soon:hover,
+.site-nav .nav-switch:hover {
+  border-color: var(--ink);
+  background: var(--switch-color);
+  color: #ffffff;
   transform: translate(-1px, -1px);
   box-shadow: 4px 4px 0 var(--ink);
 }
@@ -3645,7 +3648,8 @@ a.download-btn:hover {
   }
 
   .site-nav a,
-  .site-nav .nav-soon {
+  .site-nav .nav-soon,
+  .site-nav .nav-switch {
     min-height: 40px;
     padding: 6px 14px;
     font-size: 0.9375rem;
