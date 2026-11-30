@@ -1,7 +1,7 @@
 // OZ BizCare (수료생 공간) 의 공통 조각과 내용 렌더러
 import { esc, icon } from './util.js';
 import { SITE, CARE } from './layout.js';
-import { CARE_PROGRAMS, CARE_ROADMAP, MENTOR_AREAS, MENTOR_STEPS, MENTOR_FAQ } from '../data/bizcare.js';
+import { CARE_PROGRAMS, CARE_ROADMAP, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
 
 
 export { CARE };
@@ -22,6 +22,9 @@ export function careMark(size = 32) {
   </svg>`;
 }
 
+// 수익화 캠프 모집: 프로그램 페이지의 수익화 캠프 카드로 연결되는 네모 강조 메뉴
+const campLink = (base) => `<a class="nav-camp" href="${base}bizcare/programs/#${CAMP_ID}">수익화 캠프 모집</a>`;
+
 const navLinks = (base, active) => CARE_NAV.map((item) => `<a href="${base}${item.path}"${item.id === active ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`).join('');
 
 // 다른 공간(OZ BizLab)으로 넘어가는 네모 버튼
@@ -32,7 +35,7 @@ export function careHeader({ active = '', base }) {
   <header class="site-header">
     <div class="wrap site-header-inner">
       <a class="brand" href="${base}bizcare/" aria-label="${CARE.name} 홈">${careMark(32)}<span>${CARE.name}</span></a>
-      <nav class="site-nav" aria-label="주요 메뉴">${navLinks(base, active)}${switchLink(base)}</nav>
+      <nav class="site-nav" aria-label="주요 메뉴">${navLinks(base, active)}${campLink(base)}${switchLink(base)}</nav>
       <div class="site-auth" data-auth>
         <a class="auth-link" href="${base}login/">${icon('user', 18)}<span>로그인</span></a>
         <a class="auth-join" href="${base}signup/">회원가입</a>
@@ -51,6 +54,7 @@ export function careFooter({ base }) {
         </div>
         <nav class="footer-nav" aria-label="바닥글 메뉴">
           ${navLinks(base, '')}
+          <a href="${base}bizcare/programs/#${CAMP_ID}">수익화 캠프 모집</a>
           <a href="${base}">${esc(SITE.name)}</a>
         </nav>
       </div>
@@ -77,7 +81,7 @@ export function careStats() {
   const items = [
     { value: CARE_PROGRAMS.length, unit: '개', label: '수료생 프로그램' },
     { value: CARE_ROADMAP.length, unit: '단계', label: '창업 로드맵' },
-    { value: MENTOR_AREAS.length, unit: '분야', label: '멘토링' },
+    { value: MENTOR_METHODS.length, unit: '가지', label: '멘토링 방법' },
   ];
   return `<dl class="stats stats--care">${items.map((item) => `<div><dt>${item.label}</dt><dd>${item.value}<small>${item.unit}</small></dd></div>`).join('')}</dl>`;
 }
@@ -85,11 +89,11 @@ export function careStats() {
 // ── 프로그램 ────────────────────────────────────────────────────
 function programCard(program) {
   const facts = program.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
-  const always = program.status === '상시 운영';
-  return `<article class="care-program" id="${esc(program.id)}">
+  const strong = program.status === '상시 운영' || program.status === '모집 중';
+  return `<article class="care-program${program.featured ? ' care-program--featured' : ''}" id="${esc(program.id)}">
     <div class="care-program-top">
       <span class="tag tag--plain">${esc(program.category)}</span>
-      <span class="tag ${always ? 'tag--accent' : 'tag--second'}">${esc(program.status)}</span>
+      <span class="tag ${strong ? 'tag--accent' : 'tag--second'}">${esc(program.status)}</span>
     </div>
     <h3>${esc(program.title)}</h3>
     <p>${esc(program.summary)}</p>
@@ -140,12 +144,21 @@ export function mentorAreas() {
   </li>`).join('')}</ul>`;
 }
 
-export function mentorSteps() {
-  return `<ol class="care-process">${MENTOR_STEPS.map((step, index) => `<li>
-    <span class="stage-number">${index + 1}</span>
-    <h3>${esc(step.title)}</h3>
-    <p>${esc(step.text)}</p>
-  </li>`).join('')}</ol>`;
+// 멘토링 방법 (카톡 멘토링 · 1:1 온라인 멘토링)
+export function mentorMethods() {
+  return `<div class="care-methods">${MENTOR_METHODS.map((method) => {
+    const facts = method.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
+    const action = method.url
+      ? `<a class="btn btn--accent" href="${esc(method.url)}" target="_blank" rel="noopener noreferrer">${esc(method.action)} ${icon('external', 18)}</a>`
+      : `<span class="btn care-method-wait" aria-disabled="true">${esc(method.status)}</span>`;
+    return `<article class="care-method${method.url ? ' care-method--open' : ''}" id="${esc(method.id)}">
+      <span class="tag ${method.url ? 'tag--accent' : 'tag--plain'}">${esc(method.status)}</span>
+      <h3>${esc(method.title)}</h3>
+      <p>${esc(method.text)}</p>
+      <dl>${facts}</dl>
+      ${action}
+    </article>`;
+  }).join('')}</div>`;
 }
 
 export function mentorFaq() {

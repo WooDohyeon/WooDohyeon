@@ -10,7 +10,8 @@ import { COMMON_DOCS } from '../data/documents.js';
 import { FORM_CATALOG } from '../data/forms.catalog.js';
 import { CAMPS, COHORTS } from '../data/membership.js';
 import { esc, icon, brandMark } from './util.js';
-import { careHeader, careFooter, careMark, careJourney, careStats, carePrograms, careRoadmap, mentorAreas, mentorSteps, mentorFaq } from './bizcare.js';
+import { KAKAO_MENTORING_URL } from '../data/bizcare.js';
+import { careHeader, careFooter, careMark, careJourney, careStats, carePrograms, careRoadmap, mentorAreas, mentorMethods, mentorFaq } from './bizcare.js';
 
 function stats() {
   const items = [
@@ -54,6 +55,7 @@ export const renderers = {
   'care-programs': carePrograms,
   'care-roadmap': careRoadmap,
   'mentor-areas': mentorAreas,
-  'mentor-steps': mentorSteps,
+  'mentor-methods': mentorMethods,
+  'kakao-mentoring-url': () => KAKAO_MENTORING_URL,
   'mentor-faq': mentorFaq,
 };

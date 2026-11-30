@@ -35,7 +35,7 @@ Vercel 프로젝트는 Root Directory 를 `bizcompass` 로 지정해 연결하�
 | `/bizcare/` | **OZ BizCare** (수료생 공간) 메인 | `src/data/bizcare.js` |
 | `/bizcare/programs/` | 수료생 프로그램 | `src/data/bizcare.js` |
 | `/bizcare/roadmap/` | 수료 후 창업 로드맵 | `src/data/bizcare.js` |
-| `/bizcare/mentoring/` | 멘토링 (분야 · 진행 방식 · 자주 묻는 질문) | `src/data/bizcare.js` |
+| `/bizcare/mentoring/` | 멘토링 (카톡 멘토링 · 1:1 온라인 멘토링 · 자주 묻는 질문) | `src/data/bizcare.js` |
 
 ## 디자인
 
