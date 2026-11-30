@@ -1,5 +1,5 @@
 import { BASE, watchLogos, watchAccess, gateBox } from './common.js';
-import { getIdToken } from '../lib/auth.js';
+import { getIdToken, REFERENCES_CACHE_KEY } from '../lib/auth.js';
 import { fetchReferences } from '../lib/references.js';
 import { filterReferences, categoryCounts } from '../lib/references-model.js';
 import { referenceCards, categoryTabs } from '../render/references.js';
@@ -92,6 +92,22 @@ document.getElementById('ref-reset').addEventListener('click', () => {
   render();
 });
 
+// 이 탭에서 받아 둔 목록이 있으면 먼저 보여 주고, 최신 목록은 뒤에서 받아 바꿉니다.
+function readCache() {
+  try {
+    const list = JSON.parse(sessionStorage.getItem(REFERENCES_CACHE_KEY) || 'null');
+    return Array.isArray(list) && list.length ? list : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(list) {
+  try {
+    sessionStorage.setItem(REFERENCES_CACHE_KEY, JSON.stringify(list));
+  } catch { /* 저장소를 쓸 수 없으면 보관 없이 동작합니다. */ }
+}
+
 let run = 0;
 async function load() {
   const current = ++run;
@@ -100,12 +116,14 @@ async function load() {
     const data = await fetchReferences(BASE, await getIdToken());
     if (current !== run || !state.member) return; // 그 사이 로그아웃했으면 버립니다.
     state.list = data.items;
+    if (data.source !== 'seed') writeCache(data.items);
     status.textContent = '최신 목록 연결이 지연되고 있어 기본 목록을 보여 드립니다.';
     status.hidden = data.source !== 'seed';
     render();
   } catch (error) {
     console.error(error);
     if (current !== run || !state.member) return;
+    if (state.list) return; // 보관해 둔 목록을 보여 주고 있으면 그대로 둡니다.
     status.textContent = '전체 목록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';
     status.hidden = false;
   } finally {
@@ -114,7 +132,6 @@ async function load() {
 }
 
 watchAccess(({ level }) => {
-  const wasMember = state.member;
   state.member = level === 'member';
   if (!state.member) {
     run += 1;
@@ -124,5 +141,7 @@ watchAccess(({ level }) => {
   gate.hidden = true;
   controls.hidden = false;
   search.value = state.query;
-  if (!wasMember || !state.list) load();
+  state.list = readCache();
+  render();
+  load();
 });

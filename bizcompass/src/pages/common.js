@@ -1,5 +1,5 @@
 // 모든 페이지 공통 동작
-import { readHint, watchSession, signOutUser } from '../lib/auth.js';
+import { readHint, watchSession, signOutUser, REFERENCES_CACHE_KEY } from '../lib/auth.js';
 
 export const BASE = import.meta.env.BASE_URL;
 
@@ -63,8 +63,17 @@ let access = null;
 const accessListeners = [];
 
 function setAccess(session) {
-  access = { level: !session ? 'guest' : session.status === 'approved' ? 'member' : 'pending', session: session || null };
-  accessListeners.forEach((listener) => listener(access));
+  const level = !session ? 'guest' : session.status === 'approved' ? 'member' : 'pending';
+  const changed = !access || access.level !== level;
+  access = { level, session: session || null };
+  // 첫 화면부터 회원 화면으로 그리기 위한 표시 (layout.js 의 head 스크립트가 먼저 켜 둡니다)
+  document.documentElement.toggleAttribute('data-member', level === 'member');
+  // 회원이 아니게 되면(로그아웃 · 승인 취소) 이 탭에 보관한 회원 전용 목록을 지웁니다.
+  if (level !== 'member') {
+    try { sessionStorage.removeItem(REFERENCES_CACHE_KEY); } catch { /* 저장소를 쓸 수 없는 환경 */ }
+  }
+  // 등급이 그대로면 다시 알리지 않습니다. (미리 보여 준 화면을 확인 후 또 그리지 않도록)
+  if (changed) accessListeners.forEach((listener) => listener(access));
 }
 
 /** 접근 등급이 정해지거나 바뀔 때마다 콜백을 부릅니다. */
@@ -167,6 +176,9 @@ if (!hint) {
   setAccess(null);
 } else {
   showSession(hint);
+  // 지난번 로그인 상태를 믿고 회원 화면을 먼저 보여 준 뒤, 실제 로그인 상태를 확인해 바로잡습니다.
+  // 회원 전용 내용은 서버가 로그인 토큰을 따로 확인하므로, 이 표시만 바꿔서는 내용을 받을 수 없습니다.
+  setAccess(hint);
   if (document.body.dataset.page !== 'login') {
     watchSession((session) => {
       showSession(session);

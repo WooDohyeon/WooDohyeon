@@ -2470,6 +2470,17 @@ button.program.is-detail:hover span {
 }
 
 /* 아래로 갈수록 흐려지는 가림 영역 */
+/* 지난번에 승인된 회원으로 로그인한 브라우저에서는 첫 화면부터 로그인 안내를 그리지 않습니다.
+   (head 의 짧은 스크립트가 data-member 를 켭니다. 실제 내용은 서버가 로그인 토큰을 확인한 뒤에만 내려 줍니다.) */
+html[data-member] #ref-gate,
+html[data-member] #notice-gate {
+  display: none;
+}
+
+html[data-member] #ref-controls[hidden] {
+  display: block;
+}
+
 .gate-fade {
   position: relative;
   margin-top: 14px;

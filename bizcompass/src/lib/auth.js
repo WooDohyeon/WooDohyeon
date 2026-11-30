@@ -2,6 +2,8 @@
 import { firebaseConfig } from './firebase-config.js';
 
 const HINT_KEY = 'bizcompass.auth';
+/** 회원이 받아 온 레퍼런스 목록을 탭이 열려 있는 동안만 보관하는 자리 (다시 들어올 때 바로 보여 주기 위함) */
+export const REFERENCES_CACHE_KEY = 'bizcompass.references';
 const USERS_URL = `${firebaseConfig.databaseURL}/users`;
 
 // ── 로그인 상태 힌트 ────────────────────────────────────────────
@@ -17,7 +19,10 @@ export function readHint() {
 function writeHint(session) {
   try {
     if (session) localStorage.setItem(HINT_KEY, JSON.stringify({ name: session.name, status: session.status }));
-    else localStorage.removeItem(HINT_KEY);
+    else {
+      localStorage.removeItem(HINT_KEY);
+      sessionStorage.removeItem(REFERENCES_CACHE_KEY); // 로그아웃하면 이 탭에 보관한 회원 전용 목록도 지웁니다.
+    }
   } catch { /* 저장소를 쓸 수 없는 환경에서는 힌트 없이 동작합니다. */ }
 }
 
