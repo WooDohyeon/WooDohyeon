@@ -426,14 +426,21 @@ h1, h2, h3 {
   box-shadow: 4px 4px 0 var(--ink);
 }
 
-.site-nav a:hover {
-  border-color: var(--ink);
+/* 상단 메뉴: 타원형 배경 대신 밑줄로 표시합니다. (지금 페이지: 진한 밑줄 · 마우스를 올렸을 때: 옅은 밑줄) */
+.site-nav a:not(.nav-switch):not(.nav-camp) {
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 8px;
+  transition: text-decoration-color 0.16s ease;
 }
 
-.site-nav a[aria-current='page'] {
-  background: var(--second);
-  border-color: var(--second);
-  color: var(--on-second);
+.site-nav a:not(.nav-switch):not(.nav-camp):hover {
+  text-decoration-color: var(--line);
+}
+
+.site-nav a:not(.nav-switch):not(.nav-camp)[aria-current='page'] {
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: 3px;
+  font-weight: 800;
 }
 
 /* ── 섹션 공통 ────────────────────────────────────────────── */
