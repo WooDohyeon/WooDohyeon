@@ -7,36 +7,51 @@ export const SITE = {
   footer: '아이디어를 사업으로 만드는 창업 실험실',
 };
 
+// OZ BizCare: 수료생을 위한 별도 공간 (/bizcare/). 메뉴와 조각은 render/bizcare.js 에 있습니다.
+export const CARE = {
+  name: 'OZ BizCare',
+  tagline: '수료 후에도, 창업의 곁에서',
+  description: 'OZ 캠프 수료생을 위한 창업 후속 지원 공간. 프로그램, 수료 후 창업 로드맵, 멘토링을 한곳에서 확인하세요.',
+  footer: '수료 후에도 창업의 곁을 지키는 수료생 공간',
+};
+
 export const NAV = [
   { id: 'programs', label: '정부지원사업', path: 'programs/' },
   { id: 'references', label: '레퍼런스', path: 'references/' },
   { id: 'forms', label: '서식', path: 'forms/' },
   { id: 'insights', label: '인사이트', path: 'insights/' },
   // soon: 아직 열지 않은 메뉴. 누르면 '추후 오픈 예정' 안내가 뜹니다. 연결할 때는 soon 을 지우고 path 를 넣으면 됩니다.
-  { id: 'bizcare', label: 'OZ BizCare', note: '수료생 공간', soon: true },
+  // switch: 다른 공간으로 넘어가는 메뉴. 다른 메뉴와 달리 네모 박스로 강조합니다.
+  { id: 'bizcare', label: 'OZ BizCare', note: '수료생 공간', path: 'bizcare/', switch: true },
 ];
 
 function navItem(item, base, active) {
+  if (item.switch) return `<a class="nav-switch" href="${base}${item.path}" aria-label="${esc(item.label)} (${esc(item.note)})으로 이동">${esc(item.label)}</a>`;
   if (item.soon) return `<button type="button" class="nav-soon" data-soon="${esc(item.label)}" aria-haspopup="dialog">${esc(item.label)}</button>`;
   return `<a href="${base}${item.path}"${item.id === active ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`;
 }
 
-export function head({ title = '', description = SITE.description, robots = '', base }) {
-  const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.tagline}`;
+export function head({ title = '', description, robots = '', site = '', base }) {
+  // site="bizcare" 이면 OZ BizCare 이름 · 색상 · 스타일을 씁니다. (<html data-site="bizcare"> 와 함께)
+  const care = site === 'bizcare';
+  const brand = care ? CARE : SITE;
+  description ??= brand.description;
+  const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
   return `<meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${esc(fullTitle)}</title>
     <meta name="description" content="${esc(description)}" />
-    <meta name="theme-color" content="#ECEBE6" />${robots ? `
+    <meta name="theme-color" content="${care ? '#F4EFE6' : '#ECEBE6'}" />${robots ? `
     <meta name="robots" content="${esc(robots)}" />` : ''}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="${esc(SITE.name)}" />
+    <meta property="og:site_name" content="${esc(brand.name)}" />
     <meta property="og:title" content="${esc(fullTitle)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="${base}favicon.svg" />
     <script>try{var h=JSON.parse(localStorage.getItem('bizcompass.auth')||'null');if(h&&h.status==='approved')document.documentElement.setAttribute('data-member','')}catch(e){}</script>
-    <link rel="stylesheet" href="/src/styles/main.css" />`;
+    <link rel="stylesheet" href="/src/styles/main.css" />${care ? `
+    <link rel="stylesheet" href="/src/styles/bizcare.css" />` : ''}`;
 }
 
 export function header({ active = '', base }) {

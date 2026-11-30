@@ -32,10 +32,15 @@ Vercel 프로젝트는 Root Directory 를 `bizcompass` 로 지정해 연결하�
 | `/forms/`, `/forms/view/?id=…` | 서식 | **Firebase Storage** |
 | `/signup/`, `/login/` | 회원가입 · 로그인(내 계정) | **Firebase Authentication** + Realtime Database |
 | `/admin/` | 관리자 페이지: 회원 승인 관리 (관리자 계정으로 따로 로그인) | Realtime Database `users` |
+| `/bizcare/` | **OZ BizCare** (수료생 공간) 메인 | `src/data/bizcare.js` |
+| `/bizcare/programs/` | 수료생 프로그램 | `src/data/bizcare.js` |
+| `/bizcare/roadmap/` | 수료 후 창업 로드맵 | `src/data/bizcare.js` |
+| `/bizcare/mentoring/` | 멘토링 (분야 · 진행 방식 · 자주 묻는 질문) | `src/data/bizcare.js` |
 
 ## 디자인
 
 - 색상 (60 · 30 · 10): 메인 `#ECEBE6`, 세컨드 `#2A2D34`, 어센트 `#2F5BFF` — `src/styles/main.css` 맨 위 `:root` 에서 바꿉니다.
+- OZ BizCare 색상: 메인 `#F4EFE6`, 세컨드 `#213B35`, 어센트 `#D9481F` — `src/styles/bizcare.css` 맨 위에서 바꿉니다. BizCare 페이지는 `<html data-site="bizcare">` 와 `<!--@head site="bizcare"-->`, `<!--@care-header-->` · `<!--@care-footer-->` 를 씁니다.
 - 폰트: Pretendard (npm 패키지로 함께 빌드)
 
 ## Firebase
