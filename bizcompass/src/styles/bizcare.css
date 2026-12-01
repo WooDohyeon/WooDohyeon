@@ -224,11 +224,14 @@
 }
 
 /* 모집 알림 받기 */
+/* 네모 모양으로, 위 내용(주기 · 방식)의 좌우 폭에 맞춰 꽉 채웁니다. */
 .care-notify {
-  align-self: flex-start;
-  min-height: 46px;
+  align-self: stretch;
+  width: 100%;
+  min-height: 50px;
   margin-top: auto;
-  padding: 10px 20px;
+  padding: 12px 20px;
+  border-radius: 8px;
   font-family: inherit;
   font-size: 0.9375rem;
 }
