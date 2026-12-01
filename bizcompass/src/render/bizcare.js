@@ -1,6 +1,6 @@
 // OZ BizCare (수료생 공간) 의 공통 조각과 내용 렌더러
 import { esc, icon } from './util.js';
-import { SITE, CARE } from './layout.js';
+import { SITE, CARE, siteHeader } from './layout.js';
 import { CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_ROADMAP, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
 
 
@@ -22,26 +22,20 @@ export function careMark(size = 32) {
   </svg>`;
 }
 
-// 수익화 프로젝트 모집: 프로그램 페이지의 수익화 프로젝트 카드로 연결되는 네모 강조 메뉴
-const campLink = (base) => `<a class="nav-camp" href="${base}bizcare/programs/#${CAMP_ID}">수익화 프로젝트 모집</a>`;
-
 const navLinks = (base, active) => CARE_NAV.map((item) => `<a href="${base}${item.path}"${item.id === active ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`).join('');
 
-// 다른 공간(OZ BizLab)으로 넘어가는 네모 버튼
-const switchLink = (base) => `<a class="nav-switch" href="${base}" aria-label="${SITE.name} (수강생 공간)으로 이동">${esc(SITE.name)}</a>`;
-
+// 아랫줄 오른쪽의 신청 버튼: 프로그램 페이지의 수익화 프로젝트 카드로 연결됩니다.
 export function careHeader({ active = '', base }) {
-  return `<a class="skip-link" href="#main">본문으로 건너뛰기</a>
-  <header class="site-header">
-    <div class="wrap site-header-inner">
-      <a class="brand" href="${base}bizcare/" aria-label="${CARE.name} 홈">${careMark(32)}<span>${CARE.name}</span></a>
-      <nav class="site-nav" aria-label="주요 메뉴">${navLinks(base, active)}${campLink(base)}${switchLink(base)}</nav>
-      <div class="site-auth" data-auth>
-        <a class="auth-link" href="${base}login/">${icon('user', 18)}<span>로그인</span></a>
-        <a class="auth-join" href="${base}signup/">회원가입</a>
-      </div>
-    </div>
-  </header>`;
+  return siteHeader({
+    base,
+    home: `${base}bizcare/`,
+    name: CARE.name,
+    mark: careMark(28),
+    pill: '수료생 공간',
+    other: { href: base, label: SITE.name },
+    links: navLinks(base, active),
+    cta: `<a class="btn btn--accent site-cta" href="${base}bizcare/programs/#${CAMP_ID}" aria-label="수익화 프로젝트 신청하기"><span class="site-cta-long">수익화 프로젝트 </span>신청하기</a>`,
+  });
 }
 
 export function careFooter({ base }) {
@@ -87,6 +81,47 @@ export function careRuler({ base, target = '' }) {
     <ol>${steps}</ol>
     <p class="care-ruler-window"><b>${esc(CARE_WINDOW.label)}</b> ${esc(CARE_WINDOW.note)}</p>
   </nav>`;
+}
+
+// ── 메인: 첫 화면 오른쪽 카드 (지금 모집 중인 프로그램) ──────────
+export function careHeroCard({ base }) {
+  const program = CARE_PROGRAMS.find((item) => item.status === '모집 중') || CARE_PROGRAMS[0];
+  const facts = program.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
+  return `<div class="hero-card">
+    <span class="tag tag--accent">${esc(program.status)}</span>
+    <h2>${esc(program.title)}</h2>
+    <p>${esc(program.summary.split('\n')[0])}</p>
+    <dl class="hero-facts">${facts}</dl>
+    <a class="btn btn--accent" href="${base}bizcare/programs/#${esc(program.id)}">자세히 보기</a>
+  </div>`;
+}
+
+// ── 메인: 프로그램을 한 줄씩 보여 주는 목록 ──────────────────────
+export function careProgramRows({ base }) {
+  const rows = CARE_PROGRAMS.map((program) => {
+    const open = program.status === '모집 중';
+    const facts = program.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
+    return `<li class="care-row">
+      <span class="care-row-cat">${esc(program.category)}</span>
+      <div>
+        <h3>${esc(program.title)} <span class="tag ${open ? 'tag--accent' : ''}">${esc(program.status)}</span></h3>
+        <p>${esc(program.summary).replace(/\n/g, ' ')}</p>
+      </div>
+      <dl>${facts}</dl>
+      <a class="btn ${open ? 'btn--accent' : ''}" href="${base}bizcare/programs/#${esc(program.id)}">${open ? '프로젝트 신청하기' : '모집 알림 받기'}</a>
+    </li>`;
+  }).join('');
+  return `<ul class="care-rows">${rows}</ul>`;
+}
+
+// 프로그램 참여 규칙 배너 (유의사항의 첫 줄을 크게)
+export function careProgramRule() {
+  return `<div class="cta-band cta-band--center">
+    <div>
+      <h2>${esc(CARE_PROGRAM_NOTES[0])}</h2>
+      <p>${esc(CARE_PROGRAM_NOTES[1])}</p>
+    </div>
+  </div>`;
 }
 
 // ── 프로그램 ────────────────────────────────────────────────────

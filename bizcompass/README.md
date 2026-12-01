@@ -39,9 +39,10 @@ Vercel 프로젝트는 Root Directory 를 `bizcompass` 로 지정해 연결하�
 
 ## 디자인
 
-- 색상 (60 · 30 · 10): 메인 `#ECEBE6`, 세컨드 `#2A2D34`, 어센트 `#2F5BFF` — `src/styles/main.css` 맨 위 `:root` 에서 바꿉니다.
-- OZ BizCare 색상: 메인 `#F4EFE6`, 세컨드 `#213B35`, 어센트 `#D9481F` — `src/styles/bizcare.css` 맨 위에서 바꿉니다. 제목 글꼴은 함렛(Hahmlet). BizCare 페이지는 `<html data-site="bizcare">` 와 `<!--@head site="bizcare"-->`, `<!--@care-header-->` · `<!--@care-footer-->` 를 씁니다.
-- OZ BizCare 는 제목 위 머리말(eyebrow) · 제목 속 색 강조 · 순서가 아닌 번호 · 섹션마다 떠오르는 효과를 쓰지 않습니다. 대표 요소는 첫 화면의 '수료 후 시간 눈금자'(`<!--@care-ruler-->`) 하나입니다.
+- 구성: 짙은 첫 화면 → 흰색 구간과 옅은 회색 띠 구간을 번갈아 배치합니다. 카드는 테두리 · 그림자 없이 둥글게, 버튼은 살짝 둥근 네모입니다.
+- 헤더: 두 줄입니다. 윗줄은 로고 · 지금 공간 · 다른 공간으로 가는 링크 · 로그인, 아랫줄은 메뉴와 (BizCare 만) 신청 버튼. `src/render/layout.js` 의 `siteHeader` 를 두 공간이 함께 씁니다.
+- OZ BizLab 색: 짙은 면 `#1B212B`, 강조 `#2F5BFF`(파랑), 회색 띠 `#F2F4F6` — `src/styles/main.css` 맨 위 `:root` 에서 바꿉니다.
+- OZ BizCare 색: 짙은 면 `#1B2B27`(딥 그린), 강조 `#D9481F`(코랄), 회색 띠 `#F3F4F1` — `src/styles/bizcare.css` 맨 위에서 바꿉니다. BizCare 페이지는 `<html data-site="bizcare">` 와 `<!--@head site="bizcare"-->`, `<!--@care-header-->` · `<!--@care-footer-->` 를 씁니다.
 - 폰트: Pretendard (npm 패키지로 함께 빌드)
 
 ## Firebase
