@@ -6,6 +6,8 @@ export const BASE = import.meta.env.BASE_URL;
 // 스크롤 시 섹션이 살짝 올라오며 나타나는 효과 (JS·모션 허용 시에만)
 function setupReveal() {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // OZ BizCare 는 섹션마다 떠오르는 효과를 쓰지 않습니다. (움직임은 첫 화면의 눈금자 하나뿐)
+  if (document.documentElement.dataset.site === 'bizcare') return;
   const targets = document.querySelectorAll('.section-head, .dest-card, .stage, .tips, .doc-card, .type-tile, .next-card, .cta-band, .notice-panel, .care-program, .care-step, .care-areas li, .care-method');
   if (!targets.length) return;
   const observer = new IntersectionObserver((entries) => {

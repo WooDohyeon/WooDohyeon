@@ -11,7 +11,7 @@ import { FORM_CATALOG } from '../data/forms.catalog.js';
 import { CAMPS, COHORTS } from '../data/membership.js';
 import { esc, icon, brandMark } from './util.js';
 import { KAKAO_MENTORING_URL } from '../data/bizcare.js';
-import { careHeader, careFooter, careMark, careJourney, careStats, carePrograms, careProgramNotes, careRoadmap, mentorAreas, mentorMethods, mentorFaq } from './bizcare.js';
+import { careHeader, careFooter, careMark, careRuler, careHeroCard, careProgramRows, careProgramRule, carePrograms, careProgramNotes, careRoadmap, mentorAreas, mentorMethods, mentorFaq } from './bizcare.js';
 
 function stats() {
   const items = [
@@ -50,8 +50,10 @@ export const renderers = {
   'care-header': careHeader,
   'care-footer': careFooter,
   'care-mark': ({ size }) => careMark(Number(size) || 32),
-  'care-journey': careJourney,
-  'care-stats': careStats,
+  'care-ruler': careRuler,
+  'care-hero-card': careHeroCard,
+  'care-program-rows': careProgramRows,
+  'care-program-rule': careProgramRule,
   'care-programs': carePrograms,
   'care-program-notes': careProgramNotes,
   'care-roadmap': careRoadmap,
