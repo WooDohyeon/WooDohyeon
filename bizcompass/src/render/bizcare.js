@@ -1,7 +1,7 @@
 // OZ BizCare (수료생 공간) 의 공통 조각과 내용 렌더러
 import { esc, icon } from './util.js';
 import { SITE, CARE } from './layout.js';
-import { CARE_PROGRAMS, CARE_ROADMAP, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
+import { CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_ROADMAP, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
 
 
 export { CARE };
@@ -87,9 +87,14 @@ export function careStats() {
 }
 
 // ── 프로그램 ────────────────────────────────────────────────────
-// 모집 알림 받기 버튼: 알림 신청 데이터는 아직 연결하지 않았습니다. 지금은 '오픈 예정' 안내만 띄웁니다.
-// 연결할 때는 data-soon 을 지우고 data-notify(프로그램 id) 로 신청을 받으면 됩니다.
+// 버튼: 모집 중인 프로그램은 '프로젝트 신청하기', 그 밖에는 '모집 알림 받기'.
+// 신청 · 알림 데이터는 아직 연결하지 않았습니다. 지금은 '오픈 예정' 안내만 띄웁니다.
+// 연결할 때는 data-soon 을 지우고 data-apply / data-notify(프로그램 id) 로 신청을 받으면 됩니다.
 function programCard(program) {
+  const open = program.status === '모집 중';
+  const button = open
+    ? `<button type="button" class="btn care-notify" data-apply="${esc(program.id)}" data-soon="${esc(program.title)} 신청">프로젝트 신청하기 ${icon('arrow', 18)}</button>`
+    : `<button type="button" class="btn care-notify" data-notify="${esc(program.id)}" data-soon="${esc(program.title)} 모집 알림">${icon('bell', 18)} 모집 알림 받기</button>`;
   const facts = program.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
   const strong = program.status === '상시 운영' || program.status === '모집 중';
   return `<article class="care-program${program.featured ? ' care-program--featured' : ''}" id="${esc(program.id)}">
@@ -98,10 +103,10 @@ function programCard(program) {
       <span class="tag ${strong ? 'tag--accent' : 'tag--second'}">${esc(program.status)}</span>
     </div>
     <h3>${esc(program.title)}</h3>
-    <p>${esc(program.summary)}</p>
+    <p>${esc(program.summary).replace(/\n/g, '<br />')}</p>
     <div class="care-program-info">
       <dl>${facts}</dl>
-      <button type="button" class="btn care-notify" data-notify="${esc(program.id)}" data-soon="${esc(program.title)} 모집 알림">${icon('bell', 18)} 모집 알림 받기</button>
+      ${button}
     </div>
   </article>`;
 }
@@ -109,6 +114,14 @@ function programCard(program) {
 export function carePrograms({ limit }) {
   const items = limit ? CARE_PROGRAMS.slice(0, Number(limit)) : CARE_PROGRAMS;
   return `<div class="care-program-grid">${items.map(programCard).join('')}</div>`;
+}
+
+// 프로그램 목록 아래 유의사항
+export function careProgramNotes() {
+  return `<aside class="care-notes" aria-labelledby="care-notes-title">
+    <h3 id="care-notes-title">유의사항</h3>
+    <ul>${list(CARE_PROGRAM_NOTES)}</ul>
+  </aside>`;
 }
 
 // ── 창업 로드맵 ─────────────────────────────────────────────────

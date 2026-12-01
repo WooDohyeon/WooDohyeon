@@ -302,6 +302,44 @@
   border-top-color: color-mix(in srgb, var(--on-second) 24%, transparent);
 }
 
+/* 프로그램 목록 아래 유의사항 */
+.care-notes {
+  margin-top: 24px;
+  padding: clamp(18px, 2.4vw, 24px) clamp(20px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--second) 6%, var(--main));
+}
+
+.care-notes h3 {
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.care-notes ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.care-notes li {
+  position: relative;
+  padding-left: 14px;
+}
+
+.care-notes li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
 /* ── 멘토링 방법 ──────────────────────────────────────────── */
 .care-methods {
   display: grid;
