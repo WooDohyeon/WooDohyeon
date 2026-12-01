@@ -53,12 +53,18 @@ export const CARE_PROGRAM_NOTES = [
 ];
 
 // ── 창업 로드맵 (수료 후 단계) ──────────────────────────────────
+//   mark   : 눈금자에서 이 단계가 시작되는 시점 · span : 눈금자에서 차지하는 폭 비율
 //   tasks  : 이 단계에서 할 일
 //   care   : BizCare 가 함께하는 것 (프로그램 · 멘토링)
 //   links  : OZ BizLab 에서 참고할 자료 [{ label, path }] — path 는 사이트 루트 기준
+// 프로그램에 참여할 수 있는 기간: 눈금자의 앞에서 몇 단계까지 노란 띠로 표시할지 (수료 후 6개월 이내 = 3단계)
+export const CARE_WINDOW = { steps: 3, label: '프로그램 참여 기간', note: '수료 후 6개월 이내, 1개' };
+
 export const CARE_ROADMAP = [
   {
     number: '01',
+    mark: '수료',
+    span: 1,
     title: '아이템 검증',
     period: '수료 직후 ~ 1개월',
     summary: '캠프에서 만든 아이디어가 실제 고객의 문제인지 확인합니다.',
@@ -68,6 +74,8 @@ export const CARE_ROADMAP = [
   },
   {
     number: '02',
+    mark: '1개월',
+    span: 1.3,
     title: '사업 준비',
     period: '1 ~ 3개월',
     summary: '팀과 계획을 정리하고, 지원사업에 낼 사업계획서 초안을 만듭니다.',
@@ -77,6 +85,8 @@ export const CARE_ROADMAP = [
   },
   {
     number: '03',
+    mark: '3개월',
+    span: 1.6,
     title: '지원사업 도전',
     period: '3 ~ 6개월',
     summary: '내 단계에 맞는 정부지원사업을 골라 신청합니다.',
@@ -86,6 +96,8 @@ export const CARE_ROADMAP = [
   },
   {
     number: '04',
+    mark: '6개월',
+    span: 2,
     title: '사업 시작',
     period: '6개월 ~',
     summary: '사업자를 내고 첫 고객 · 첫 매출을 만듭니다.',
@@ -95,6 +107,8 @@ export const CARE_ROADMAP = [
   },
   {
     number: '05',
+    mark: '1년',
+    span: 1.1,
     title: '성장 · 투자',
     period: '1년 ~',
     summary: '성과를 바탕으로 다음 단계 지원사업과 투자를 준비합니다.',

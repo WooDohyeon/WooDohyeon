@@ -1,7 +1,7 @@
 // OZ BizCare (수료생 공간) 의 공통 조각과 내용 렌더러
 import { esc, icon } from './util.js';
 import { SITE, CARE } from './layout.js';
-import { CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_ROADMAP, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
+import { CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_ROADMAP, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
 
 
 export { CARE };
@@ -68,22 +68,25 @@ export function careFooter({ base }) {
 
 const list = (items) => items.map((item) => `<li>${esc(item)}</li>`).join('');
 
-// ── 메인: 수료 후 여정 미리보기 ──────────────────────────────────
-export function careJourney({ base }) {
-  const steps = CARE_ROADMAP.map((step) => `<li><b>${step.number}</b><span><strong>${esc(step.title)}</strong><small>${esc(step.period)}</small></span></li>`).join('');
-  return `<a class="care-journey" href="${base}bizcare/roadmap/">
-    <p class="care-journey-head"><span class="tag tag--accent">수료 후 창업 로드맵</span>${icon('arrow', 20)}</p>
+// ── 수료 후 시간 눈금자 ──────────────────────────────────────────
+// 수료한 날부터 1년 뒤까지를 한 줄의 자로 그리고, 로드맵 다섯 단계를 그 위에 놓습니다.
+// 노란 띠는 프로그램에 참여할 수 있는 기간(수료 후 6개월 이내)입니다.
+// target="page" 이면 로드맵 페이지 안의 각 단계로, 아니면 로드맵 페이지로 이동합니다.
+export function careRuler({ base, target = '' }) {
+  const href = (step) => (target === 'page' ? `#step-${step.number}` : `${base}bizcare/roadmap/#step-${step.number}`);
+  const columns = CARE_ROADMAP.map((step) => `${step.span}fr`).join(' ');
+  const steps = CARE_ROADMAP.map((step, index) => `<li${index < CARE_WINDOW.steps ? ' class="is-open"' : ''}>
+      <a href="${href(step)}">
+        <span class="care-ruler-mark">${esc(step.mark)}</span>
+        <span class="care-ruler-strip" aria-hidden="true"></span>
+        <strong>${esc(step.title)}</strong>
+        <small>${esc(step.period)}</small>
+      </a>
+    </li>`).join('');
+  return `<nav class="care-ruler" aria-label="수료 후 창업 로드맵" style="--ruler-columns: ${columns}; --ruler-open: ${CARE_WINDOW.steps}">
     <ol>${steps}</ol>
-  </a>`;
-}
-
-export function careStats() {
-  const items = [
-    { value: CARE_PROGRAMS.length, unit: '개', label: '수료생 프로그램' },
-    { value: CARE_ROADMAP.length, unit: '단계', label: '창업 로드맵' },
-    { value: MENTOR_METHODS.length, unit: '가지', label: '멘토링 방법' },
-  ];
-  return `<dl class="stats stats--care">${items.map((item) => `<div><dt>${item.label}</dt><dd>${item.value}<small>${item.unit}</small></dd></div>`).join('')}</dl>`;
+    <p class="care-ruler-window"><b>${esc(CARE_WINDOW.label)}</b> ${esc(CARE_WINDOW.note)}</p>
+  </nav>`;
 }
 
 // ── 프로그램 ────────────────────────────────────────────────────
@@ -93,7 +96,7 @@ export function careStats() {
 function programCard(program) {
   const open = program.status === '모집 중';
   const button = open
-    ? `<button type="button" class="btn care-notify" data-apply="${esc(program.id)}" data-soon="${esc(program.title)} 신청">프로젝트 신청하기 ${icon('arrow', 18)}</button>`
+    ? `<button type="button" class="btn care-notify" data-apply="${esc(program.id)}" data-soon="${esc(program.title)} 신청">프로젝트 신청하기</button>`
     : `<button type="button" class="btn care-notify" data-notify="${esc(program.id)}" data-soon="${esc(program.title)} 모집 알림">${icon('bell', 18)} 모집 알림 받기</button>`;
   const facts = program.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
   const strong = program.status === '상시 운영' || program.status === '모집 중';
@@ -127,8 +130,8 @@ export function careProgramNotes() {
 // ── 창업 로드맵 ─────────────────────────────────────────────────
 export function careRoadmap({ base }) {
   const steps = CARE_ROADMAP.map((step) => {
-    const links = step.links.map((link) => `<a href="${base}${link.path}">${esc(link.label)} ${icon('arrow', 16)}</a>`).join('');
-    return `<li class="care-step">
+    const links = step.links.map((link) => `<a href="${base}${link.path}">${esc(link.label)}</a>`).join('');
+    return `<li class="care-step" id="step-${step.number}">
       <div class="care-step-head">
         <span class="stage-number">${step.number}</span>
         <div>
@@ -155,8 +158,7 @@ export function careRoadmap({ base }) {
 
 // ── 멘토링 ──────────────────────────────────────────────────────
 export function mentorAreas() {
-  return `<ul class="care-areas">${MENTOR_AREAS.map((area, index) => `<li>
-    <span class="care-area-index">${String(index + 1).padStart(2, '0')}</span>
+  return `<ul class="care-areas">${MENTOR_AREAS.map((area) => `<li>
     <h3>${esc(area.title)}</h3>
     <p>${esc(area.text)}</p>
   </li>`).join('')}</ul>`;

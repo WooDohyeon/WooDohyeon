@@ -1,23 +1,40 @@
+@import '@fontsource-variable/hahmlet';
+
 /* ────────────────────────────────────────────────────────────
    OZ BizCare (수료생 공간) — main.css 위에 덧씌웁니다.
    색상 비율 60 · 30 · 10
-   - main   #F4EFE6 : 페이지 바탕 (따뜻한 크림)
-   - second #213B35 : 큰 면·강조 영역 (딥 포레스트 그린)
-   - accent #D9481F : 버튼·표시·포인트 (코랄)
+   - main   #DFEBE3 : 페이지 바탕 (청자색)
+   - second #163D32 : 큰 면·강조 영역 (솔잎색)
+   - accent #F6C72B : 버튼·표시·포인트 (개나리 노랑 — 글자색으로는 쓰지 않고 면으로만 씁니다)
+   글꼴: 제목은 함렛(Hahmlet, 명조 계열), 본문은 Pretendard
    ──────────────────────────────────────────────────────────── */
 :root[data-site='bizcare'] {
-  --main: #f4efe6;
-  --second: #213b35;
-  --on-second: #f4efe6;
-  --accent: #d9481f;
-  --on-accent: #ffffff;
-  --accent-soft: #ffa27e;
+  --main: #dfebe3;
+  --second: #163d32;
+  --on-second: #eef5f0;
+  --accent: #f6c72b;
+  --on-accent: #0f211b;
+  --accent-soft: #f6c72b;
 
-  --ink: #1a1d1b;
-  --ink-soft: #464b47;
-  --ink-faint: #6a6f6a;
-  --surface: #fbf8f2;
-  --line: rgba(26, 29, 27, 0.16);
+  --ink: #0f211b;
+  --ink-soft: #3b4a44;
+  --ink-faint: #5a6963;
+  --surface: #f2f7f3;
+  --line: rgba(15, 33, 27, 0.18);
+
+  --display: 'Hahmlet Variable', 'Nanum Myeongjo', 'Apple SD Gothic Neo', serif;
+}
+
+/* 제목: 명조 계열로, 본문(Pretendard)과 뚜렷이 구분합니다. */
+:root[data-site='bizcare'] :is(h1, h2) {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+
+/* 노랑은 밝은 바탕에서 잘 보이지 않아, 초점 표시는 먹색으로 (어두운 면에서는 main.css 의 노랑 규칙이 이깁니다) */
+:where(:root[data-site='bizcare']) :focus-visible {
+  outline-color: var(--ink);
 }
 
 /* BizCare 에서 BizLab 으로 넘어가는 버튼은 BizLab 의 파랑으로 */
@@ -25,7 +42,7 @@
   --switch-color: #2f5bff;
 }
 
-/* 수익화 프로젝트 모집: 네모 박스 + 코랄로 채워 가장 눈에 띄게 */
+/* 수익화 프로젝트 모집: 네모 박스 + 노랑으로 채워 가장 눈에 띄게 */
 .site-nav .nav-camp {
   margin-left: 8px;
   min-height: 40px;
@@ -51,126 +68,233 @@
 }
 
 /* ── 히어로 ───────────────────────────────────────────────── */
+.care-hero {
+  padding-block: clamp(40px, 7vw, 96px) clamp(48px, 7vw, 88px);
+}
+
 .care-hero h1 {
-  font-size: clamp(2.75rem, 10vw, 5.75rem);
+  font-size: clamp(2.75rem, 10.5vw, 7rem);
+  line-height: 1.1;
 }
 
-.stats--care {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-@media (max-width: 599px) {
-  .stats--care > div {
-    border-bottom: 0;
-  }
-}
-
-/* 수료 후 여정 미리보기 카드 */
-.care-journey {
+/* 둘째 줄을 들여 써서 '곁에' 나란히 선 모양을 만듭니다. */
+.care-hero h1 span {
   display: block;
-  width: min(100%, 460px);
-  margin-inline: auto;
-  padding: clamp(20px, 3vw, 28px);
-  border: var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--second);
-  color: var(--on-second);
-  box-shadow: 8px 8px 0 var(--accent);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  padding-left: 1.4em;
 }
 
-.care-journey:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 11px 11px 0 var(--accent);
-}
-
-.care-journey:focus-visible {
-  outline-color: var(--accent);
-}
-
-.care-journey-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-}
-
-.care-journey-head .icon {
-  transition: transform 0.18s ease;
-}
-
-.care-journey:hover .care-journey-head .icon {
-  transform: translateX(5px);
-}
-
-.care-journey ol {
-  position: relative;
-  display: grid;
-  gap: 10px;
-}
-
-/* 단계를 잇는 세로선 */
-.care-journey ol::before {
-  content: '';
-  position: absolute;
-  left: 21px;
-  top: 22px;
-  bottom: 22px;
-  border-left: 2px dashed color-mix(in srgb, var(--on-second) 40%, transparent);
-}
-
-.care-journey li {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 14px 10px 0;
-}
-
-.care-journey li b {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border: 1.5px solid var(--on-second);
-  border-radius: 50%;
-  background: var(--second);
-  font-variant-numeric: tabular-nums;
-}
-
-.care-journey li:last-child b {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.care-journey li span {
+.care-hero-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 2px 12px;
-  flex: 1;
-  min-width: 0;
-  padding-bottom: 10px;
-  border-bottom: 1px solid color-mix(in srgb, var(--on-second) 20%, transparent);
+  gap: 24px 48px;
+  margin-top: clamp(24px, 4vw, 44px);
 }
 
-.care-journey li:last-child span {
-  border-bottom: 0;
+.care-hero-row > p {
+  max-width: 30em;
+  font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+  color: var(--ink-soft);
+}
+
+.care-hero .hero-actions {
+  margin-top: 0;
+}
+
+/* ── 수료 후 시간 눈금자 ───────────────────────────────────── */
+.care-ruler {
+  margin-top: clamp(40px, 6vw, 76px);
+}
+
+.care-ruler ol {
+  display: grid;
+}
+
+.care-ruler a {
+  display: grid;
+  grid-template-columns: 4.25em 22px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 14px;
   padding-bottom: 0;
 }
 
-.care-journey strong {
-  font-size: 1.125rem;
+.care-ruler-mark {
+  grid-row: 1 / span 2;
+  padding-top: 2px;
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 자의 한 칸: 굵은 선이 축, 잔 눈금은 배경 무늬 */
+.care-ruler-strip {
+  grid-row: 1 / span 2;
+  border-top: 2px solid var(--ink);
+  border-left: 3px solid var(--ink);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 11px, var(--ink) 11px 12px);
+  background-size: 9px 100%;
+  background-repeat: no-repeat;
+}
+
+.care-ruler .is-open .care-ruler-strip {
+  background-color: var(--accent);
+}
+
+.care-ruler strong {
+  padding-top: 0;
+  font-family: var(--display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+}
+
+.care-ruler small {
+  padding-bottom: 26px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.care-ruler li:last-child small {
+  padding-bottom: 8px;
+}
+
+.care-ruler a:hover strong {
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+}
+
+/* 노란 띠 설명 */
+.care-ruler-window {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 18px;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.care-ruler-window::before {
+  content: '';
+  width: 22px;
+  height: 14px;
+  border: 1.5px solid var(--ink);
+  background: var(--accent);
+}
+
+.care-ruler-window b {
+  color: var(--ink);
   font-weight: 800;
 }
 
-.care-journey small {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--on-second) 72%, transparent);
+@media (min-width: 860px) {
+  .care-ruler ol {
+    grid-template-columns: var(--ruler-columns);
+  }
+
+  .care-ruler a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding-right: 16px;
+  }
+
+  .care-ruler-mark {
+    padding: 0 0 8px;
+    text-align: left;
+    transform: translateX(-1px);
+  }
+
+  .care-ruler-strip {
+    height: 30px;
+    margin-right: -16px;
+    border-top: 0;
+    border-bottom: 3px solid var(--ink);
+    border-left: 2px solid var(--ink);
+    background-image: repeating-linear-gradient(to right, transparent 0 13px, var(--ink) 13px 14px);
+    background-size: 100% 10px;
+    background-position: left bottom;
+  }
+
+  /* 1년 이후로 이어진다는 뜻으로 마지막 칸은 열어 둡니다. */
+  .care-ruler li:last-child .care-ruler-strip {
+    mask-image: linear-gradient(to right, #000 55%, transparent);
+  }
+
+  .care-ruler strong {
+    padding-top: 16px;
+    font-size: clamp(1.25rem, 1.9vw, 1.625rem);
+  }
+
+  .care-ruler small,
+  .care-ruler li:last-child small {
+    padding-bottom: 0;
+  }
+
+  /* 노란 띠 아래에 같은 폭으로 놓는 꺾쇠 */
+  .care-ruler {
+    display: grid;
+    grid-template-columns: var(--ruler-columns);
+  }
+
+  .care-ruler ol {
+    grid-column: 1 / -1;
+  }
+
+  .care-ruler-window {
+    grid-column: 1 / span var(--ruler-open);
+    margin: 20px 16px 0 0;
+    padding: 6px 12px 10px;
+    border: 2px solid var(--ink);
+    border-top: 0;
+  }
+
+  .care-ruler-window::before {
+    content: none;
+  }
+}
+
+/* 첫 화면에서 한 번, 자가 왼쪽부터 그어집니다. */
+@media (prefers-reduced-motion: no-preference) {
+  .care-hero .care-ruler-strip {
+    animation: care-rule 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    transform-origin: left top;
+  }
+
+  .care-hero li:nth-child(2) .care-ruler-strip { animation-delay: 0.12s; }
+  .care-hero li:nth-child(3) .care-ruler-strip { animation-delay: 0.24s; }
+  .care-hero li:nth-child(4) .care-ruler-strip { animation-delay: 0.36s; }
+  .care-hero li:nth-child(5) .care-ruler-strip { animation-delay: 0.48s; }
+
+  @keyframes care-rule {
+    from { clip-path: inset(0 100% 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+}
+
+/* 로드맵 페이지에서는 눈금자가 페이지 안 길잡이 역할을 합니다. */
+.page-hero .care-ruler {
+  margin-top: clamp(32px, 5vw, 56px);
+}
+
+.care-step {
+  scroll-margin-top: 110px;
+}
+
+/* 머리말(eyebrow)을 쓰지 않으므로, 머리말 아래 간격으로 잡혀 있던 제목 위 여백을 없앱니다. */
+:root[data-site='bizcare'] :is(.section-head h2, .cta-band h2, .page-hero h1, .next-card h3) {
+  margin-top: 0;
+}
+
+/* ── 둘러보기 카드: 번호 없이 ─────────────────────────────── */
+:root[data-site='bizcare'] .dest-card h3 {
+  margin-top: 0;
+  font-family: var(--display);
+  font-weight: 700;
 }
 
 /* ── 프로그램 카드 ─────────────────────────────────────────── */
@@ -232,7 +356,7 @@
   margin-top: auto;
   padding: 12px 20px;
   border-radius: 8px;
-  /* 색은 카드의 상태 태그와 같습니다. (모집 예정: 딥 그린 · 수익화 프로젝트의 모집 중: 코랄) */
+  /* 색은 카드의 상태 태그와 같습니다. (모집 예정: 솔잎색 · 수익화 프로젝트의 모집 중: 노랑) */
   background: var(--second);
   color: var(--on-second);
   font-family: inherit;
@@ -532,7 +656,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--second);
 }
 
 .care-step-links {
@@ -587,15 +711,8 @@
   background: var(--surface);
 }
 
-.care-area-index {
-  font-size: 0.875rem;
-  font-weight: 800;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-}
-
 .care-areas h3 {
-  margin-top: 18px;
+  margin-top: 0;
   font-size: 1.375rem;
 }
 
