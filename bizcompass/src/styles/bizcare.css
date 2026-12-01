@@ -202,7 +202,9 @@
   font-size: clamp(1.375rem, 2.4vw, 1.625rem);
 }
 
+/* 소개 글이 남는 높이를 차지해, 소개 길이가 달라도 주기 · 방식 구역이 카드마다 같은 높이에서 시작합니다. */
 .care-program > p {
+  flex: 1;
   margin-top: 10px;
   color: var(--ink-soft);
 }
@@ -210,7 +212,7 @@
 .care-program-info {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: none;
   margin-top: 20px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
