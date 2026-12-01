@@ -3,24 +3,24 @@
 /* ────────────────────────────────────────────────────────────
    OZ BizCare (수료생 공간) — main.css 위에 덧씌웁니다.
    색상 비율 60 · 30 · 10
-   - main   #DFEBE3 : 페이지 바탕 (청자색)
-   - second #163D32 : 큰 면·강조 영역 (솔잎색)
-   - accent #F6C72B : 버튼·표시·포인트 (개나리 노랑 — 글자색으로는 쓰지 않고 면으로만 씁니다)
+   - main   #F4EFE6 : 페이지 바탕 (따뜻한 크림)
+   - second #213B35 : 큰 면·강조 영역 (딥 포레스트 그린)
+   - accent #D9481F : 버튼·표시·포인트 (코랄)
    글꼴: 제목은 함렛(Hahmlet, 명조 계열), 본문은 Pretendard
    ──────────────────────────────────────────────────────────── */
 :root[data-site='bizcare'] {
-  --main: #dfebe3;
-  --second: #163d32;
-  --on-second: #eef5f0;
-  --accent: #f6c72b;
-  --on-accent: #0f211b;
-  --accent-soft: #f6c72b;
+  --main: #f4efe6;
+  --second: #213b35;
+  --on-second: #f4efe6;
+  --accent: #d9481f;
+  --on-accent: #ffffff;
+  --accent-soft: #ffa27e;
 
-  --ink: #0f211b;
-  --ink-soft: #3b4a44;
-  --ink-faint: #5a6963;
-  --surface: #f2f7f3;
-  --line: rgba(15, 33, 27, 0.18);
+  --ink: #1a1d1b;
+  --ink-soft: #464b47;
+  --ink-faint: #6a6f6a;
+  --surface: #fbf8f2;
+  --line: rgba(26, 29, 27, 0.16);
 
   --display: 'Hahmlet Variable', 'Nanum Myeongjo', 'Apple SD Gothic Neo', serif;
 }
@@ -32,17 +32,12 @@
   letter-spacing: -0.045em;
 }
 
-/* 노랑은 밝은 바탕에서 잘 보이지 않아, 초점 표시는 먹색으로 (어두운 면에서는 main.css 의 노랑 규칙이 이깁니다) */
-:where(:root[data-site='bizcare']) :focus-visible {
-  outline-color: var(--ink);
-}
-
 /* BizCare 에서 BizLab 으로 넘어가는 버튼은 BizLab 의 파랑으로 */
 :root[data-site='bizcare'] .nav-switch {
   --switch-color: #2f5bff;
 }
 
-/* 수익화 프로젝트 모집: 네모 박스 + 노랑으로 채워 가장 눈에 띄게 */
+/* 수익화 프로젝트 모집: 네모 박스 + 코랄로 채워 가장 눈에 띄게 */
 .site-nav .nav-camp {
   margin-left: 8px;
   min-height: 40px;
@@ -167,7 +162,7 @@
   text-underline-offset: 6px;
 }
 
-/* 노란 띠 설명 */
+/* 색 띠(프로그램 참여 기간) 설명 */
 .care-ruler-window {
   display: flex;
   flex-wrap: wrap;
@@ -235,7 +230,7 @@
     padding-bottom: 0;
   }
 
-  /* 노란 띠 아래에 같은 폭으로 놓는 꺾쇠 */
+  /* 색 띠 아래에 같은 폭으로 놓는 꺾쇠 */
   .care-ruler {
     display: grid;
     grid-template-columns: var(--ruler-columns);
@@ -356,7 +351,7 @@
   margin-top: auto;
   padding: 12px 20px;
   border-radius: 8px;
-  /* 색은 카드의 상태 태그와 같습니다. (모집 예정: 솔잎색 · 수익화 프로젝트의 모집 중: 노랑) */
+  /* 색은 카드의 상태 태그와 같습니다. (모집 예정: 딥 그린 · 수익화 프로젝트의 모집 중: 코랄) */
   background: var(--second);
   color: var(--on-second);
   font-family: inherit;
@@ -656,7 +651,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--second);
+  background: var(--accent);
 }
 
 .care-step-links {

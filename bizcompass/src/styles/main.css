@@ -405,10 +405,10 @@ h1, h2, h3 {
 }
 
 /* OZ BizCare ↔ OZ BizLab: 다른 공간으로 넘어가는 메뉴는 둥근 알약 모양 대신 네모 박스로 강조합니다.
-   그림자 색은 넘어갈 공간의 대표색입니다. (BizLab → BizCare 솔잎색, BizCare → BizLab 파랑) */
+   그림자 색은 넘어갈 공간의 대표색입니다. (BizLab → BizCare 코랄, BizCare → BizLab 파랑) */
 .site-nav .nav-soon,
 .site-nav .nav-switch {
-  --switch-color: #163d32;
+  --switch-color: #d9481f;
   margin-left: 8px;
   min-height: 40px;
   padding: 6px 14px;

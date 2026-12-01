@@ -40,7 +40,7 @@ Vercel 프로젝트는 Root Directory 를 `bizcompass` 로 지정해 연결하�
 ## 디자인
 
 - 색상 (60 · 30 · 10): 메인 `#ECEBE6`, 세컨드 `#2A2D34`, 어센트 `#2F5BFF` — `src/styles/main.css` 맨 위 `:root` 에서 바꿉니다.
-- OZ BizCare 색상: 메인 `#DFEBE3`(청자색), 세컨드 `#163D32`(솔잎색), 어센트 `#F6C72B`(개나리 노랑, 면으로만 사용) — `src/styles/bizcare.css` 맨 위에서 바꿉니다. 제목 글꼴은 함렛(Hahmlet). BizCare 페이지는 `<html data-site="bizcare">` 와 `<!--@head site="bizcare"-->`, `<!--@care-header-->` · `<!--@care-footer-->` 를 씁니다.
+- OZ BizCare 색상: 메인 `#F4EFE6`, 세컨드 `#213B35`, 어센트 `#D9481F` — `src/styles/bizcare.css` 맨 위에서 바꿉니다. 제목 글꼴은 함렛(Hahmlet). BizCare 페이지는 `<html data-site="bizcare">` 와 `<!--@head site="bizcare"-->`, `<!--@care-header-->` · `<!--@care-footer-->` 를 씁니다.
 - OZ BizCare 는 제목 위 머리말(eyebrow) · 제목 속 색 강조 · 순서가 아닌 번호 · 섹션마다 떠오르는 효과를 쓰지 않습니다. 대표 요소는 첫 화면의 '수료 후 시간 눈금자'(`<!--@care-ruler-->`) 하나입니다.
 - 폰트: Pretendard (npm 패키지로 함께 빌드)
 

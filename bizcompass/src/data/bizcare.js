@@ -57,7 +57,7 @@ export const CARE_PROGRAM_NOTES = [
 //   tasks  : 이 단계에서 할 일
 //   care   : BizCare 가 함께하는 것 (프로그램 · 멘토링)
 //   links  : OZ BizLab 에서 참고할 자료 [{ label, path }] — path 는 사이트 루트 기준
-// 프로그램에 참여할 수 있는 기간: 눈금자의 앞에서 몇 단계까지 노란 띠로 표시할지 (수료 후 6개월 이내 = 3단계)
+// 프로그램에 참여할 수 있는 기간: 눈금자의 앞에서 몇 단계까지 색 띠로 표시할지 (수료 후 6개월 이내 = 3단계)
 export const CARE_WINDOW = { steps: 3, label: '프로그램 참여 기간', note: '수료 후 6개월 이내, 1개' };
 
 export const CARE_ROADMAP = [

@@ -70,7 +70,7 @@ const list = (items) => items.map((item) => `<li>${esc(item)}</li>`).join('');
 
 // ── 수료 후 시간 눈금자 ──────────────────────────────────────────
 // 수료한 날부터 1년 뒤까지를 한 줄의 자로 그리고, 로드맵 다섯 단계를 그 위에 놓습니다.
-// 노란 띠는 프로그램에 참여할 수 있는 기간(수료 후 6개월 이내)입니다.
+// 색 띠는 프로그램에 참여할 수 있는 기간(수료 후 6개월 이내)입니다.
 // target="page" 이면 로드맵 페이지 안의 각 단계로, 아니면 로드맵 페이지로 이동합니다.
 export function careRuler({ base, target = '' }) {
   const href = (step) => (target === 'page' ? `#step-${step.number}` : `${base}bizcare/roadmap/#step-${step.number}`);

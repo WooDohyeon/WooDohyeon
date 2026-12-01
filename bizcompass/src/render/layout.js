@@ -41,7 +41,7 @@ export function head({ title = '', description, robots = '', site = '', base }) 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${esc(fullTitle)}</title>
     <meta name="description" content="${esc(description)}" />
-    <meta name="theme-color" content="${care ? '#DFEBE3' : '#ECEBE6'}" />${robots ? `
+    <meta name="theme-color" content="${care ? '#F4EFE6' : '#ECEBE6'}" />${robots ? `
     <meta name="robots" content="${esc(robots)}" />` : ''}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="${esc(brand.name)}" />
