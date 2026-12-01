@@ -22,8 +22,8 @@ export function careMark(size = 32) {
   </svg>`;
 }
 
-// 수익화 캠프 모집: 프로그램 페이지의 수익화 캠프 카드로 연결되는 네모 강조 메뉴
-const campLink = (base) => `<a class="nav-camp" href="${base}bizcare/programs/#${CAMP_ID}">수익화 캠프 모집</a>`;
+// 수익화 프로젝트 모집: 프로그램 페이지의 수익화 프로젝트 카드로 연결되는 네모 강조 메뉴
+const campLink = (base) => `<a class="nav-camp" href="${base}bizcare/programs/#${CAMP_ID}">수익화 프로젝트 모집</a>`;
 
 const navLinks = (base, active) => CARE_NAV.map((item) => `<a href="${base}${item.path}"${item.id === active ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`).join('');
 
@@ -54,7 +54,7 @@ export function careFooter({ base }) {
         </div>
         <nav class="footer-nav" aria-label="바닥글 메뉴">
           ${navLinks(base, '')}
-          <a href="${base}bizcare/programs/#${CAMP_ID}">수익화 캠프 모집</a>
+          <a href="${base}bizcare/programs/#${CAMP_ID}">수익화 프로젝트 모집</a>
           <a href="${base}">${esc(SITE.name)}</a>
         </nav>
       </div>
@@ -87,6 +87,8 @@ export function careStats() {
 }
 
 // ── 프로그램 ────────────────────────────────────────────────────
+// 모집 알림 받기 버튼: 알림 신청 데이터는 아직 연결하지 않았습니다. 지금은 '오픈 예정' 안내만 띄웁니다.
+// 연결할 때는 data-soon 을 지우고 data-notify(프로그램 id) 로 신청을 받으면 됩니다.
 function programCard(program) {
   const facts = program.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
   const strong = program.status === '상시 운영' || program.status === '모집 중';
@@ -97,7 +99,10 @@ function programCard(program) {
     </div>
     <h3>${esc(program.title)}</h3>
     <p>${esc(program.summary)}</p>
-    <dl>${facts}</dl>
+    <div class="care-program-info">
+      <dl>${facts}</dl>
+      <button type="button" class="btn care-notify" data-notify="${esc(program.id)}" data-soon="${esc(program.title)} 모집 알림">${icon('bell', 18)} 모집 알림 받기</button>
+    </div>
   </article>`;
 }
 
