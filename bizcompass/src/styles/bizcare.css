@@ -232,6 +232,9 @@
   margin-top: auto;
   padding: 12px 20px;
   border-radius: 8px;
+  /* 색은 카드의 상태 태그와 같습니다. (모집 예정: 딥 그린 · 수익화 프로젝트의 모집 중: 코랄) */
+  background: var(--second);
+  color: var(--on-second);
   font-family: inherit;
   font-size: 0.9375rem;
 }
