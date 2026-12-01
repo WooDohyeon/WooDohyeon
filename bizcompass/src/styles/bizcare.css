@@ -302,12 +302,6 @@
   border-top-color: color-mix(in srgb, var(--on-second) 24%, transparent);
 }
 
-/* 상단 메뉴에서 넘어왔을 때 카드를 잠깐 강조합니다. */
-.care-program:target {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
-}
-
 /* ── 멘토링 방법 ──────────────────────────────────────────── */
 .care-methods {
   display: grid;
