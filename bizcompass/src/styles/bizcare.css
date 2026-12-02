@@ -1272,3 +1272,271 @@
     transform: rotate(45deg);
   }
 }
+
+/* ════════════════════════════════════════════════════════════
+   사업 리서치 프로젝트 상세페이지 (/bizcare/programs/research/)
+   첫 화면 · 강조 문장 · 맨 아래 배너는 수익화 프로젝트 상세페이지의 스타일(mz-*)을 함께 씁니다.
+   ════════════════════════════════════════════════════════════ */
+.rs-tag {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--on-second);
+}
+
+/* 아이디어 → 근거 · 데이터 → 결정 */
+.rs-flow {
+  display: grid;
+  gap: 12px;
+}
+
+.rs-flow li {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 26px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+}
+
+.rs-flow strong {
+  font-size: clamp(1.375rem, 2.6vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.rs-flow span {
+  color: var(--ink-soft);
+}
+
+/* 가운데 칸(근거 · 데이터)이 이 프로젝트가 다루는 부분 */
+.rs-flow li:nth-child(2) {
+  background: var(--second);
+  color: var(--on-second);
+}
+
+.rs-flow li:nth-child(2) span {
+  color: var(--on-second-soft);
+}
+
+/* 사업의 기회: 시장 · 고객 · 경쟁 */
+.rs-views {
+  display: grid;
+  gap: 12px;
+}
+
+.rs-views li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(26px, 3.4vw, 36px) 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+}
+
+.rs-views h3 {
+  font-size: clamp(1.5rem, 2.8vw, 1.875rem);
+  font-weight: 800;
+}
+
+.rs-views p {
+  flex: 1;
+  max-width: 11em;
+  margin-top: 14px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.rs-views small {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  font-size: 0.875rem;
+  color: var(--ink-faint);
+}
+
+@media (min-width: 760px) {
+  .rs-views {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 한 주의 흐름 */
+.rs-week {
+  display: grid;
+  gap: 12px;
+}
+
+.rs-week li {
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.rs-week-when {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.rs-week h3 {
+  margin-top: 16px;
+  font-size: 1.125rem;
+}
+
+.rs-week p {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+/* 분석 내용 */
+.rs-items {
+  display: grid;
+  gap: 12px;
+}
+
+.rs-items > li {
+  padding: 24px 26px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.rs-items h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.125rem;
+}
+
+.rs-items h3 b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--second);
+  color: var(--on-second);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.rs-items ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.rs-items ul li {
+  position: relative;
+  padding-left: 14px;
+}
+
+.rs-items ul li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.68em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+}
+
+/* 좋은 리서치 vs 나쁜 리서치 */
+.rs-compare {
+  display: grid;
+  gap: 12px;
+}
+
+.rs-compare > div {
+  padding: clamp(22px, 3vw, 30px);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.rs-compare h3 {
+  font-size: 1.25rem;
+}
+
+.rs-compare ul {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+  font-weight: 600;
+}
+
+.rs-compare li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.rs-compare .icon {
+  margin-top: 3px;
+}
+
+.rs-compare > .rs-compare-good {
+  background: var(--second);
+  color: var(--on-second);
+}
+
+.rs-compare-good .icon {
+  color: var(--accent-soft);
+}
+
+.rs-compare-bad h3,
+.rs-compare-bad .icon {
+  color: var(--accent);
+}
+
+.rs-compare-bad li {
+  color: var(--ink-soft);
+}
+
+@media (min-width: 760px) {
+  .rs-flow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px;
+  }
+
+  /* 칸 사이를 잇는 선 */
+  .rs-flow li + li::before {
+    content: '';
+    position: absolute;
+    left: -36px;
+    top: 50%;
+    width: 36px;
+    border-top: 2px solid var(--ink);
+  }
+
+  .rs-week {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rs-items,
+  .rs-compare {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .rs-week {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .rs-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -1,7 +1,7 @@
 // OZ BizCare (수료생 공간) 의 공통 조각과 내용 렌더러
 import { esc, icon } from './util.js';
 import { SITE, CARE, siteHeader } from './layout.js';
-import { MONETIZATION, CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_ROADMAP, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
+import { MONETIZATION, RESEARCH, CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_ROADMAP, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
 
 
 export { CARE };
@@ -318,4 +318,57 @@ export function mzFaq() {
     <summary>${esc(item.q)}</summary>
     <p>${esc(item.a)}</p>
   </details>`).join('')}</div>`;
+}
+
+// ── 사업 리서치 프로젝트 상세페이지 ──────────────────────────────
+export function rsFacts() {
+  return `<dl class="mz-facts">${RESEARCH.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+}
+
+// 아이디어 → 근거 · 데이터 → 결정
+export function rsFlow() {
+  return `<ol class="rs-flow">${RESEARCH.flow.map((item) => `<li>
+    <strong>${esc(item.title)}</strong>
+    <span>${esc(item.text)}</span>
+  </li>`).join('')}</ol>`;
+}
+
+// 사업의 기회: 시장 · 고객 · 경쟁 세 관점
+export function rsViews() {
+  return `<ul class="rs-views">${RESEARCH.views.map((item) => `<li>
+    <h3>${esc(item.title)}</h3>
+    <p>${esc(item.question)}</p>
+    <small>${esc(item.keys)}</small>
+  </li>`).join('')}</ul>`;
+}
+
+// 한 주의 흐름: 월요일 안내 → 분석 → 제출 → 금요일 발표
+export function rsWeek() {
+  return `<ol class="rs-week">${RESEARCH.week.map((item) => `<li>
+    <span class="rs-week-when">${esc(item.when)}</span>
+    <h3>${esc(item.title)}</h3>
+    <p>${esc(item.text)}</p>
+  </li>`).join('')}</ol>`;
+}
+
+// 분석 내용 여섯 가지
+export function rsItems() {
+  return `<ol class="rs-items">${RESEARCH.items.map((item, index) => `<li>
+    <h3><b>${index + 1}</b>${esc(item.title)}</h3>
+    <ul>${list(item.points)}</ul>
+  </li>`).join('')}</ol>`;
+}
+
+// 좋은 리서치 vs 나쁜 리서치
+export function rsCompare() {
+  return `<div class="rs-compare">
+    <div class="rs-compare-good">
+      <h3>좋은 리서치</h3>
+      <ul>${RESEARCH.good.map((text) => `<li>${icon('check', 18)}${esc(text)}</li>`).join('')}</ul>
+    </div>
+    <div class="rs-compare-bad">
+      <h3>나쁜 리서치</h3>
+      <ul>${RESEARCH.bad.map((text) => `<li>${icon('close', 18)}${esc(text)}</li>`).join('')}</ul>
+    </div>
+  </div>`;
 }
