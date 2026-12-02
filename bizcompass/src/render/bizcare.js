@@ -1,7 +1,7 @@
 // OZ BizCare (수료생 공간) 의 공통 조각과 내용 렌더러
 import { esc, icon } from './util.js';
 import { SITE, CARE, siteHeader } from './layout.js';
-import { MONETIZATION, RESEARCH, CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_ROADMAP, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
+import { MONETIZATION, RESEARCH, NXR_LAB, CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_ROADMAP, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
 
 
 export { CARE };
@@ -270,8 +270,8 @@ export function mzLoop() {
 }
 
 // 참여 조건(사업자 등록 필수)과 그에 대한 질문 · 답
-export function mzRequirement() {
-  const item = MONETIZATION.requirement;
+// 참여 조건 제목 + 질문 · 답 말풍선 (수익화 프로젝트 · NXR-LAB 상세페이지 공용)
+function requirementBlock(item) {
   const pairs = item.qa.map((pair) => `<div class="mz-qa">
       <p class="mz-qa-q"><b aria-hidden="true">Q</b><span><span class="sr-only">질문: </span>${esc(pair.q)}</span></p>
       <div class="mz-qa-a">
@@ -290,6 +290,10 @@ export function mzRequirement() {
     </div>
     <div class="mz-qa-list">${pairs}</div>
   </div>`;
+}
+
+export function mzRequirement() {
+  return requirementBlock(MONETIZATION.requirement);
 }
 
 // 3주 커리큘럼: 주차마다 펼치고 접는 목록 (1주차는 펼쳐 둡니다)
@@ -371,4 +375,40 @@ export function rsCompare() {
       <ul>${RESEARCH.bad.map((text) => `<li>${icon('close', 18)}${esc(text)}</li>`).join('')}</ul>
     </div>
   </div>`;
+}
+
+// ── NXR-LAB 상세페이지 ──────────────────────────────────────────
+export function nxFacts() {
+  return `<dl class="mz-facts">${NXR_LAB.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+}
+
+// 혼자 할 때 → NXR-LAB에서
+export function nxChanges() {
+  const rows = NXR_LAB.changes.map((item) => `<tr>
+      <td>${esc(item.before)}</td>
+      <td>${esc(item.after)}</td>
+    </tr>`).join('');
+  return `<table class="mz-changes nx-changes">
+    <thead><tr><th scope="col">혼자 할 때</th><th scope="col">NXR-LAB에서</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+// 혜택 세 가지
+export function nxBenefits() {
+  return `<ul class="nx-benefits">${NXR_LAB.benefits.map((item) => `<li>
+    <span class="nx-benefit-label">${esc(item.label)}</span>
+    <h3>${esc(item.title)}</h3>
+    <ul>${list(item.points)}</ul>
+    ${item.note ? `<small>${esc(item.note)}</small>` : ''}
+  </li>`).join('')}</ul>`;
+}
+
+// 출결 · 상주 안내
+export function nxRules() {
+  return `<ol class="nx-rules">${NXR_LAB.rules.map((item) => `<li${item.strong ? ' class="is-strong"' : ''}>${esc(item.text)}</li>`).join('')}</ol>`;
+}
+
+export function nxRequirement() {
+  return requirementBlock(NXR_LAB.requirement);
 }
