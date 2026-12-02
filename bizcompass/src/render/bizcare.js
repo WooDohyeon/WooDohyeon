@@ -1,7 +1,7 @@
 // OZ BizCare (수료생 공간) 의 공통 조각과 내용 렌더러
 import { esc, icon } from './util.js';
 import { SITE, CARE, siteHeader } from './layout.js';
-import { CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_ROADMAP, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
+import { MONETIZATION, CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_ROADMAP, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
 
 
 export { CARE };
@@ -22,6 +22,9 @@ export function careMark(size = 32) {
   </svg>`;
 }
 
+// 수익화 프로젝트 상세페이지 주소
+const CAMP_DETAIL = CARE_PROGRAMS.find((program) => program.id === CAMP_ID)?.detail || `bizcare/programs/#${CAMP_ID}`;
+
 const navLinks = (base, active) => CARE_NAV.map((item) => `<a href="${base}${item.path}"${item.id === active ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`).join('');
 
 // 아랫줄 오른쪽의 신청 버튼: 프로그램 페이지의 수익화 프로젝트 카드로 연결됩니다.
@@ -34,7 +37,7 @@ export function careHeader({ active = '', base }) {
     pill: '수료생 공간',
     other: { href: base, label: SITE.name },
     links: navLinks(base, active),
-    cta: `<a class="btn btn--accent site-cta" href="${base}bizcare/programs/#${CAMP_ID}" aria-label="수익화 프로젝트 신청하기"><span class="site-cta-long">수익화 프로젝트 </span>신청하기</a>`,
+    cta: `<a class="btn btn--accent site-cta" href="${base}${CAMP_DETAIL}" aria-label="수익화 프로젝트 신청하기"><span class="site-cta-long">수익화 프로젝트 </span>신청하기</a>`,
   });
 }
 
@@ -48,7 +51,7 @@ export function careFooter({ base }) {
         </div>
         <nav class="footer-nav" aria-label="바닥글 메뉴">
           ${navLinks(base, '')}
-          <a href="${base}bizcare/programs/#${CAMP_ID}">수익화 프로젝트 모집</a>
+          <a href="${base}${CAMP_DETAIL}">수익화 프로젝트 모집</a>
           <a href="${base}">${esc(SITE.name)}</a>
         </nav>
       </div>
@@ -92,7 +95,7 @@ export function careHeroCard({ base }) {
     <h2>${esc(program.title)}</h2>
     <p>${esc(program.summary.split('\n')[0])}</p>
     <dl class="hero-facts">${facts}</dl>
-    <a class="btn btn--accent" href="${base}bizcare/programs/#${esc(program.id)}">자세히 보기</a>
+    <a class="btn btn--accent" href="${base}${program.detail || `bizcare/programs/#${esc(program.id)}`}">자세히 보기</a>
   </div>`;
 }
 
@@ -108,7 +111,7 @@ export function careProgramRows({ base }) {
         <p>${esc(program.summary).replace(/\n/g, ' ')}</p>
       </div>
       <dl>${facts}</dl>
-      <a class="btn ${open ? 'btn--accent' : ''}" href="${base}bizcare/programs/#${esc(program.id)}">${open ? '프로젝트 신청하기' : '모집 알림 받기'}</a>
+      <a class="btn ${open ? 'btn--accent' : ''}" href="${base}${program.detail || `bizcare/programs/#${esc(program.id)}`}">${program.detail ? '자세히 보기' : open ? '프로젝트 신청하기' : '모집 알림 받기'}</a>
     </li>`;
   }).join('');
   return `<ul class="care-rows">${rows}</ul>`;
@@ -128,7 +131,7 @@ export function careProgramRule() {
 // 버튼: 모집 중인 프로그램은 '프로젝트 신청하기', 그 밖에는 '모집 알림 받기'.
 // 신청 · 알림 데이터는 아직 연결하지 않았습니다. 지금은 '오픈 예정' 안내만 띄웁니다.
 // 연결할 때는 data-soon 을 지우고 data-apply / data-notify(프로그램 id) 로 신청을 받으면 됩니다.
-function programCard(program) {
+function programCard(program, base) {
   const open = program.status === '모집 중';
   const button = open
     ? `<button type="button" class="btn care-notify" data-apply="${esc(program.id)}" data-soon="${esc(program.title)} 신청">프로젝트 신청하기</button>`
@@ -144,14 +147,15 @@ function programCard(program) {
     <p>${esc(program.summary).replace(/\n/g, '<br />')}</p>
     <div class="care-program-info">
       <dl>${facts}</dl>
+      ${program.detail ? `<a class="care-program-more" href="${base}${program.detail}">상세 내용 보기 ${icon('arrow', 16)}</a>` : ''}
       ${button}
     </div>
   </article>`;
 }
 
-export function carePrograms({ limit }) {
+export function carePrograms({ limit, base }) {
   const items = limit ? CARE_PROGRAMS.slice(0, Number(limit)) : CARE_PROGRAMS;
-  return `<div class="care-program-grid">${items.map(programCard).join('')}</div>`;
+  return `<div class="care-program-grid">${items.map((program) => programCard(program, base)).join('')}</div>`;
 }
 
 // 프로그램 목록 아래 유의사항
@@ -218,6 +222,76 @@ export function mentorMethods() {
 
 export function mentorFaq() {
   return `<div class="care-faq">${MENTOR_FAQ.map((item) => `<details>
+    <summary>${esc(item.q)}</summary>
+    <p>${esc(item.a)}</p>
+  </details>`).join('')}</div>`;
+}
+
+// ── 수익화 프로젝트 상세페이지 ──────────────────────────────────
+// 첫 화면 아래 한 줄 요약 (기간 · 방식 · 대상 · 시작 · 일정)
+export function mzFacts() {
+  return `<dl class="mz-facts">${MONETIZATION.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+}
+
+// 수료 후 이런 상태라면: 수료생의 말로 적은 카드
+export function mzWorries() {
+  return `<ul class="mz-worries">${MONETIZATION.worries.map((item) => `<li>
+    <p>${esc(item.text)}</p>
+    <h3>${esc(item.title)}</h3>
+  </li>`).join('')}</ul>`;
+}
+
+// 수료 직후 → 3주 뒤 비교표
+export function mzChanges() {
+  const rows = MONETIZATION.changes.map((item) => `<tr>
+      <th scope="row">${esc(item.label)}</th>
+      <td>${esc(item.before)}</td>
+      <td>${esc(item.after)}</td>
+    </tr>`).join('');
+  return `<table class="mz-changes">
+    <thead><tr><th scope="col"><span class="sr-only">항목</span></th><th scope="col">수료 직후</th><th scope="col">3주 뒤</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+// 한 주의 흐름 (순서가 있는 반복) + 포함 내용
+export function mzLoop() {
+  const steps = MONETIZATION.loop.map((item, index) => `<li>
+    <span class="mz-loop-step">${index + 1}</span>
+    <h3>${esc(item.title)}</h3>
+    <p>${esc(item.text)}</p>
+  </li>`).join('');
+  const includes = MONETIZATION.includes.map((item) => `<li>${icon('check', 16)}${esc(item)}</li>`).join('');
+  return `<ol class="mz-loop">${steps}</ol>
+  <div class="mz-includes">
+    <h3>포함 내용</h3>
+    <ul>${includes}</ul>
+  </div>`;
+}
+
+// 3주 커리큘럼: 주차마다 펼치고 접는 목록 (1주차는 펼쳐 둡니다)
+export function mzCurriculum() {
+  const weeks = MONETIZATION.weeks.map((week, index) => {
+    const lessons = week.lessons.map((lesson) => `<li>
+        <h4>${esc(lesson.title)}</h4>
+        <p>${lesson.points.map(esc).join(' · ')}</p>
+      </li>`).join('');
+    return `<details class="mz-week"${index === 0 ? ' open' : ''}>
+      <summary>
+        <span class="mz-week-no">${index + 1}<small>주차</small></span>
+        <span class="mz-week-title"><strong>${esc(week.title)}</strong>${esc(week.goal)}</span>
+      </summary>
+      <div class="mz-week-body">
+        <p>${esc(week.summary)}</p>
+        <ol>${lessons}</ol>
+      </div>
+    </details>`;
+  }).join('');
+  return `<div class="mz-curriculum">${weeks}</div>`;
+}
+
+export function mzFaq() {
+  return `<div class="care-faq">${MONETIZATION.faq.map((item) => `<details>
     <summary>${esc(item.q)}</summary>
     <p>${esc(item.a)}</p>
   </details>`).join('')}</div>`;

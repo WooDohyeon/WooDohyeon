@@ -11,7 +11,7 @@ import { FORM_CATALOG } from '../data/forms.catalog.js';
 import { CAMPS, COHORTS } from '../data/membership.js';
 import { esc, icon, brandMark } from './util.js';
 import { KAKAO_MENTORING_URL } from '../data/bizcare.js';
-import { careHeader, careFooter, careMark, careRuler, careHeroCard, careProgramRows, careProgramRule, carePrograms, careProgramNotes, careRoadmap, mentorAreas, mentorMethods, mentorFaq } from './bizcare.js';
+import { careHeader, careFooter, careMark, careRuler, careHeroCard, careProgramRows, careProgramRule, carePrograms, careProgramNotes, careRoadmap, mentorAreas, mentorMethods, mentorFaq, mzFacts, mzWorries, mzChanges, mzLoop, mzCurriculum, mzFaq } from './bizcare.js';
 
 function stats() {
   const items = [
@@ -61,4 +61,11 @@ export const renderers = {
   'mentor-methods': mentorMethods,
   'kakao-mentoring-url': () => KAKAO_MENTORING_URL,
   'mentor-faq': mentorFaq,
+  // 수익화 프로젝트 상세페이지
+  'mz-facts': mzFacts,
+  'mz-worries': mzWorries,
+  'mz-changes': mzChanges,
+  'mz-loop': mzLoop,
+  'mz-curriculum': mzCurriculum,
+  'mz-faq': mzFaq,
 };

@@ -732,3 +732,423 @@
     grid-column: 2;
   }
 }
+
+/* ════════════════════════════════════════════════════════════
+   수익화 프로젝트 상세페이지 (/bizcare/programs/monetization/)
+   ════════════════════════════════════════════════════════════ */
+.care-program-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.care-program-more + .care-notify {
+  margin-top: 14px;
+}
+
+/* 첫 화면: 가운데 정렬 */
+.mz-hero {
+  text-align: center;
+}
+
+.mz-hero h1 {
+  margin-top: 18px;
+  font-size: clamp(2.125rem, 5.6vw, 3.25rem);
+}
+
+.mz-hero .hero-lead {
+  margin-inline: auto;
+}
+
+.mz-hero .hero-actions {
+  justify-content: center;
+  align-items: center;
+  gap: 12px 22px;
+}
+
+.mz-hero-link {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--on-second-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.mz-hero-link:hover {
+  color: var(--on-second);
+}
+
+/* 한 줄 요약 */
+.mz-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: clamp(36px, 5vw, 56px);
+  border-radius: var(--radius-lg);
+  background: var(--second-2);
+  text-align: left;
+}
+
+.mz-facts > div {
+  padding: 18px 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mz-facts > div:nth-child(-n + 2) {
+  border-top: 0;
+}
+
+.mz-facts dt {
+  font-size: 0.8125rem;
+  color: var(--on-second-soft);
+}
+
+.mz-facts dd {
+  margin-top: 2px;
+  font-weight: 700;
+}
+
+.mz-link {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.mz-narrow {
+  --wrap: 880px;
+}
+
+/* 수료생의 말 */
+.mz-worries {
+  display: grid;
+  gap: 14px;
+}
+
+.mz-worries li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 26px 22px;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px;
+  background: var(--surface);
+}
+
+.mz-worries p {
+  flex: 1;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.mz-worries h3 {
+  margin-top: 18px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.mz-statement {
+  margin-top: clamp(40px, 6vw, 64px);
+  font-size: clamp(1.375rem, 3vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.mz-statement strong {
+  color: var(--ink);
+  box-shadow: inset 0 -0.45em 0 color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+/* 수료 직후 → 3주 뒤 */
+.mz-changes {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  font-size: 0.9375rem;
+}
+
+.mz-changes th,
+.mz-changes td {
+  padding: 18px clamp(14px, 2.4vw, 28px);
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.mz-changes thead th {
+  border-top: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ink-faint);
+}
+
+.mz-changes tbody th {
+  width: 7em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mz-changes td:nth-child(2) {
+  color: var(--ink-faint);
+}
+
+/* '3주 뒤' 열을 짙게 */
+.mz-changes thead th:last-child,
+.mz-changes td:last-child {
+  background: var(--second);
+  color: var(--on-second);
+  font-weight: 600;
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+.mz-changes thead th:last-child {
+  color: var(--accent-soft);
+}
+
+/* 한 주의 흐름 */
+.mz-loop {
+  display: grid;
+  gap: 14px;
+}
+
+.mz-loop li {
+  position: relative;
+  padding: 26px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mz-loop-step {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.mz-loop h3 {
+  margin-top: 18px;
+  font-size: 1.125rem;
+}
+
+.mz-loop p {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.mz-includes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  margin-top: 14px;
+  padding: 20px 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.mz-includes h3 {
+  font-size: 0.875rem;
+  color: var(--ink-faint);
+}
+
+.mz-includes ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.mz-includes li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mz-includes .icon {
+  color: var(--accent);
+}
+
+/* 커리큘럼: 주차마다 펼치고 접기 */
+.mz-curriculum {
+  display: grid;
+  gap: 12px;
+}
+
+.mz-week {
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mz-week summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 3vw, 24px);
+  padding: 22px 56px 22px clamp(20px, 3vw, 28px);
+  cursor: pointer;
+  list-style: none;
+}
+
+.mz-week summary::-webkit-details-marker {
+  display: none;
+}
+
+.mz-week summary::after {
+  content: '+';
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+
+.mz-week[open] summary::after {
+  content: '−';
+}
+
+.mz-week-no {
+  flex: none;
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.mz-week-no small {
+  margin-left: 2px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.mz-week-title {
+  display: grid;
+  gap: 2px;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.mz-week-title strong {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.mz-week-body {
+  padding: 0 clamp(20px, 3vw, 28px) 26px;
+}
+
+.mz-week-body > p {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.mz-week-body ol {
+  margin-top: 16px;
+  counter-reset: lesson;
+}
+
+.mz-week-body li {
+  position: relative;
+  padding: 14px 0 14px 34px;
+  border-top: 1px solid var(--line);
+  counter-increment: lesson;
+}
+
+.mz-week-body li::before {
+  content: counter(lesson);
+  position: absolute;
+  left: 0;
+  top: 15px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.mz-week-body h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.mz-week-body li p {
+  margin-top: 2px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+/* 신청 배너: 가운데 정렬 */
+.mz-apply {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-block: clamp(40px, 6vw, 64px);
+  text-align: center;
+}
+
+.mz-apply h2 {
+  margin-top: 0;
+  font-size: clamp(1.625rem, 3.6vw, 2.25rem);
+}
+
+.mz-apply .cta-actions {
+  justify-content: center;
+  margin-top: 12px;
+}
+
+@media (min-width: 760px) {
+  .mz-facts {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .mz-facts > div {
+    border-top: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .mz-facts > div:first-child {
+    border-left: 0;
+  }
+
+  .mz-worries,
+  .mz-loop {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* 순서를 잇는 화살표 */
+  .mz-loop li + li::before {
+    content: '';
+    position: absolute;
+    left: -11px;
+    top: 36px;
+    width: 8px;
+    height: 8px;
+    border-top: 2px solid var(--ink-faint);
+    border-right: 2px solid var(--ink-faint);
+    transform: rotate(45deg);
+  }
+}
