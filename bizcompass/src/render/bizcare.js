@@ -269,6 +269,29 @@ export function mzLoop() {
   </div>`;
 }
 
+// 참여 조건(사업자 등록 필수)과 그에 대한 질문 · 답
+export function mzRequirement() {
+  const item = MONETIZATION.requirement;
+  const pairs = item.qa.map((pair) => `<div class="mz-qa">
+      <p class="mz-qa-q"><b aria-hidden="true">Q</b><span><span class="sr-only">질문: </span>${esc(pair.q)}</span></p>
+      <div class="mz-qa-a">
+        <b aria-hidden="true">A</b>
+        <div>
+          <span class="sr-only">답: </span>
+          ${pair.a.map((line, index) => `<p${index === 0 ? ' class="mz-qa-lead"' : ''}>${esc(line)}</p>`).join('')}
+          ${pair.note ? `<small>${esc(pair.note)}</small>` : ''}
+        </div>
+      </div>
+    </div>`).join('');
+  return `<div class="mz-require">
+    <div class="mz-require-head">
+      <span class="tag tag--accent">참여 조건</span>
+      <h2 id="require-title">${esc(item.title)}</h2>
+    </div>
+    <div class="mz-qa-list">${pairs}</div>
+  </div>`;
+}
+
 // 3주 커리큘럼: 주차마다 펼치고 접는 목록 (1주차는 펼쳐 둡니다)
 export function mzCurriculum() {
   const weeks = MONETIZATION.weeks.map((week, index) => {
