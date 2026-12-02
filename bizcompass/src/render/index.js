@@ -11,7 +11,7 @@ import { FORM_CATALOG } from '../data/forms.catalog.js';
 import { CAMPS, COHORTS } from '../data/membership.js';
 import { esc, icon, brandMark } from './util.js';
 import { KAKAO_MENTORING_URL } from '../data/bizcare.js';
-import { careHeader, careFooter, careMark, careRuler, careHeroCard, careProgramRows, careProgramRule, carePrograms, careProgramNotes, careRoadmap, mentorAreas, mentorMethods, mentorFaq, mzFacts, mzWorries, mzChanges, mzLoop, mzRequirement, mzCurriculum, mzFaq, rsFacts, rsFlow, rsViews, rsWeek, rsItems, rsCompare, nxFacts, nxChanges, nxBenefits, nxRules, nxRequirement } from './bizcare.js';
+import { careHeader, careFooter, careMark, careRuler, careHeroCard, careProgramRows, careProgramRule, carePrograms, careProgramNotes, careRoadmap, mentorAreas, mentorMethods, mentorFaq, mzFacts, mzWorries, mzChanges, mzLoop, mzRequirement, mzCurriculum, mzFaq, rsFacts, rsFlow, rsViews, rsWeek, rsItems, rsCompare, nxFacts, nxChanges, nxBenefits, nxRules, nxRequirement, plFacts, plWorries, plSteps, plParts, plLinks, plFaq } from './bizcare.js';
 
 function stats() {
   const items = [
@@ -82,4 +82,11 @@ export const renderers = {
   'nx-benefits': nxBenefits,
   'nx-rules': nxRules,
   'nx-requirement': nxRequirement,
+  // 사업계획서 특화 프로젝트 상세페이지
+  'pl-facts': plFacts,
+  'pl-worries': plWorries,
+  'pl-steps': plSteps,
+  'pl-parts': plParts,
+  'pl-links': plLinks,
+  'pl-faq': plFaq,
 };
