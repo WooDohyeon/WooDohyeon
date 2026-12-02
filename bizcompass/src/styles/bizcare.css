@@ -732,3 +732,395 @@
     grid-column: 2;
   }
 }
+
+/* ════════════════════════════════════════════════════════════
+   수익화 프로젝트 상세페이지 (/bizcare/programs/monetization/)
+   ════════════════════════════════════════════════════════════ */
+.care-program-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.care-program-more + .care-notify {
+  margin-top: 14px;
+}
+
+/* 페이지 안 이동 */
+.mz-jump {
+  border-bottom: 1px solid var(--line);
+}
+
+.mz-jump .wrap {
+  display: flex;
+  gap: 26px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mz-jump .wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.mz-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.mz-jump a:hover {
+  color: var(--ink);
+}
+
+.mz-link {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* 이런 고민 */
+.mz-worries {
+  padding: 4px clamp(20px, 3vw, 36px);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mz-worries li {
+  display: grid;
+  gap: 6px;
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+}
+
+.mz-worries li:first-child {
+  border-top: 0;
+}
+
+.mz-worries h3 {
+  font-size: 1.0625rem;
+}
+
+.mz-worries p {
+  font-size: 1.0625rem;
+  color: var(--ink-soft);
+}
+
+/* 진행 방식 */
+.mz-support {
+  padding: 4px clamp(20px, 3vw, 36px);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mz-support li {
+  display: grid;
+  gap: 8px;
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+}
+
+.mz-support li:first-child {
+  border-top: 0;
+}
+
+.mz-support span {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.mz-support h3 {
+  font-size: 1.0625rem;
+  color: var(--accent);
+}
+
+.mz-support p {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+/* 커리큘럼 */
+.mz-curriculum {
+  display: grid;
+  gap: 16px;
+}
+
+.mz-week-tabs {
+  display: none;
+  gap: 8px;
+}
+
+.is-tabbed .mz-week-tabs {
+  display: grid;
+}
+
+.mz-week-tab {
+  display: block;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--band);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mz-week-tab span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-faint);
+}
+
+.mz-week-tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.mz-week-tab[aria-selected='true'] span {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.mz-week-panels {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.mz-week {
+  padding: clamp(20px, 3vw, 28px);
+  border-radius: var(--radius-lg);
+  background: var(--band);
+}
+
+.mz-week-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mz-week-mode {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.mz-week h3 {
+  margin-top: 12px;
+  font-size: 1.25rem;
+}
+
+.mz-week > p {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.mz-lessons {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.mz-lessons > li {
+  padding: 18px 20px;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+}
+
+.mz-lessons h4 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.mz-lessons h4 b {
+  margin-right: 4px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.mz-lessons ul {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.mz-lessons ul li {
+  position: relative;
+  padding-left: 12px;
+}
+
+.mz-lessons ul li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+}
+
+/* 맨 아래 신청 영역 */
+.mz-final {
+  padding-block: clamp(56px, 8vw, 88px);
+  background: var(--second);
+  color: var(--on-second);
+}
+
+.mz-final :focus-visible {
+  outline-color: var(--accent-soft);
+}
+
+.mz-final-head {
+  display: grid;
+  gap: 28px;
+  align-items: center;
+}
+
+.mz-final h2 {
+  margin-top: 14px;
+  font-size: clamp(1.875rem, 4.4vw, 2.75rem);
+}
+
+.mz-final-action {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-lg);
+  background: var(--second-2);
+}
+
+.mz-final-action .btn {
+  width: 100%;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.mz-final-action a {
+  font-size: 0.9375rem;
+  color: var(--on-second-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.mz-apply {
+  display: grid;
+  gap: 36px;
+  margin-top: clamp(36px, 5vw, 56px);
+  padding-top: clamp(28px, 4vw, 40px);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.mz-apply h3 {
+  font-size: 1.0625rem;
+}
+
+.mz-includes {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  font-weight: 600;
+}
+
+.mz-includes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.mz-includes .icon {
+  margin-top: 3px;
+  color: var(--accent-soft);
+}
+
+.mz-schedule {
+  display: grid;
+  margin-top: 18px;
+  border-block: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.mz-schedule li {
+  display: grid;
+  grid-template-columns: 3.5em minmax(0, 1fr);
+  gap: 14px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.mz-schedule li:first-child {
+  border-top: 0;
+}
+
+.mz-schedule span {
+  font-size: 0.875rem;
+  color: var(--accent-soft);
+  font-weight: 700;
+}
+
+.mz-schedule strong {
+  font-weight: 600;
+}
+
+.mz-apply p {
+  margin-top: 14px;
+  font-size: 0.9375rem;
+  color: var(--on-second-soft);
+}
+
+@media (min-width: 760px) {
+  .mz-worries li {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 28px;
+    align-items: baseline;
+  }
+
+  .mz-support li {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .mz-lessons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mz-final-head {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 56px;
+  }
+
+  .mz-apply {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 56px;
+  }
+}
+
+@media (min-width: 960px) {
+  .mz-curriculum.is-tabbed {
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+  }
+}
