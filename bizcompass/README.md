@@ -37,6 +37,7 @@ Vercel 프로젝트는 Root Directory 를 `bizcompass` 로 지정해 연결하�
 | `/bizcare/programs/monetization/` | 수익화 프로젝트 상세페이지 (3주 온라인 커리큘럼) | `src/data/bizcare.js` 의 `MONETIZATION` |
 | `/bizcare/programs/research/` | 사업 리서치 프로젝트 상세페이지 (4주, 매주 기업 2곳 분석 · 발표) | `src/data/bizcare.js` 의 `RESEARCH` |
 | `/bizcare/programs/nxr-lab/` | NXR-LAB 상세페이지 (3개월 오프라인 상주) | `src/data/bizcare.js` 의 `NXR_LAB` |
+| `/bizcare/programs/business-plan/` | 사업계획서 특화 프로젝트 상세페이지 (초안 제출 → 첨삭 → 1:1 리뷰) | `src/data/bizcare.js` 의 `PLAN` |
 | `/bizcare/roadmap/` | 수료 후 창업 로드맵 | `src/data/bizcare.js` |
 | `/bizcare/mentoring/` | 멘토링 (카톡 멘토링 · 1:1 온라인 멘토링 · 자주 묻는 질문) | `src/data/bizcare.js` |
 

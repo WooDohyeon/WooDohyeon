@@ -1,7 +1,7 @@
 // OZ BizCare (수료생 공간) 의 공통 조각과 내용 렌더러
 import { esc, icon } from './util.js';
 import { SITE, CARE, siteHeader } from './layout.js';
-import { MONETIZATION, RESEARCH, NXR_LAB, CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_ROADMAP, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
+import { MONETIZATION, RESEARCH, NXR_LAB, PLAN, CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_ROADMAP, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
 
 
 export { CARE };
@@ -411,4 +411,49 @@ export function nxRules() {
 
 export function nxRequirement() {
   return requirementBlock(NXR_LAB.requirement);
+}
+
+// ── 사업계획서 특화 프로젝트 상세페이지 ──────────────────────────
+export function plFacts() {
+  return `<dl class="mz-facts">${PLAN.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+}
+
+export function plWorries() {
+  return `<ul class="mz-worries">${PLAN.worries.map((item) => `<li>
+    <p>${esc(item.text)}</p>
+    <h3>${esc(item.title)}</h3>
+  </li>`).join('')}</ul>`;
+}
+
+// 진행 흐름: 초안 제출 → 서면 첨삭 → 수정 → 1:1 리뷰
+export function plSteps() {
+  return `<ol class="rs-week">${PLAN.steps.map((item) => `<li>
+    <span class="rs-week-when">${esc(item.when)}</span>
+    <h3>${esc(item.title)}</h3>
+    <p>${esc(item.text)}</p>
+  </li>`).join('')}</ol>`;
+}
+
+// 함께 다듬는 부분 (PSST)
+export function plParts() {
+  return `<ul class="rs-items pl-parts">${PLAN.parts.map((item) => `<li>
+    <h3><b>${esc(item.mark)}</b><span>${esc(item.title)}<small>${esc(item.sub)}</small></span></h3>
+    <ul>${list(item.points)}</ul>
+  </li>`).join('')}</ul>`;
+}
+
+// OZ BizLab 자료 링크
+export function plLinks({ base }) {
+  return `<div class="pl-links">${PLAN.links.map((item) => `<a class="next-card" href="${base}${item.path}">
+    <h3>${esc(item.title)}</h3>
+    <p>${esc(item.text)}</p>
+    <span class="dest-more">바로가기 ${icon('arrow', 18)}</span>
+  </a>`).join('')}</div>`;
+}
+
+export function plFaq() {
+  return `<div class="care-faq">${PLAN.faq.map((item) => `<details>
+    <summary>${esc(item.q)}</summary>
+    <p>${esc(item.a)}</p>
+  </details>`).join('')}</div>`;
 }

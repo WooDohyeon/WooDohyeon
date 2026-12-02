@@ -1671,3 +1671,50 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ════════════════════════════════════════════════════════════
+   사업계획서 특화 프로젝트 상세페이지 (/bizcare/programs/business-plan/)
+   다른 상세페이지의 스타일(mz-* · rs-*)을 함께 쓰고, 달라지는 부분만 적습니다.
+   ════════════════════════════════════════════════════════════ */
+/* PSST 네 부분: 한 줄에 네 칸, 글자 표시 */
+.pl-parts h3 span {
+  display: grid;
+}
+
+.pl-parts h3 small {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink-faint);
+}
+
+.pl-parts h3 b {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.125rem;
+}
+
+/* OZ BizLab 자료 링크 */
+.pl-links {
+  display: grid;
+  gap: 12px;
+}
+
+.pl-links .next-card {
+  border-radius: var(--radius-lg);
+}
+
+@media (min-width: 760px) {
+  .pl-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .rs-items.pl-parts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
