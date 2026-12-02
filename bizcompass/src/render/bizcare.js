@@ -228,66 +228,66 @@ export function mentorFaq() {
 }
 
 // ── 수익화 프로젝트 상세페이지 ──────────────────────────────────
-const factList = (facts) => facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
-
-// 첫 화면 오른쪽: 한눈에 보기
-export function mzSummary() {
-  return `<div class="hero-card">
-    <span class="tag tag--accent">모집 중</span>
-    <h2>한눈에 보기</h2>
-    <dl class="hero-facts">${factList(MONETIZATION.facts)}</dl>
-    <button type="button" class="btn btn--accent" data-apply="${CAMP_ID}" data-soon="수익화 프로젝트 신청">프로젝트 신청하기</button>
-  </div>`;
+// 첫 화면 아래 한 줄 요약 (기간 · 방식 · 대상 · 시작 · 일정)
+export function mzFacts() {
+  return `<dl class="mz-facts">${MONETIZATION.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
 }
 
+// 수료 후 이런 상태라면: 수료생의 말로 적은 카드
 export function mzWorries() {
   return `<ul class="mz-worries">${MONETIZATION.worries.map((item) => `<li>
+    <p>${esc(item.text)}</p>
+    <h3>${esc(item.title)}</h3>
+  </li>`).join('')}</ul>`;
+}
+
+// 수료 직후 → 3주 뒤 비교표
+export function mzChanges() {
+  const rows = MONETIZATION.changes.map((item) => `<tr>
+      <th scope="row">${esc(item.label)}</th>
+      <td>${esc(item.before)}</td>
+      <td>${esc(item.after)}</td>
+    </tr>`).join('');
+  return `<table class="mz-changes">
+    <thead><tr><th scope="col"><span class="sr-only">항목</span></th><th scope="col">수료 직후</th><th scope="col">3주 뒤</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+// 한 주의 흐름 (순서가 있는 반복) + 포함 내용
+export function mzLoop() {
+  const steps = MONETIZATION.loop.map((item, index) => `<li>
+    <span class="mz-loop-step">${index + 1}</span>
     <h3>${esc(item.title)}</h3>
     <p>${esc(item.text)}</p>
-  </li>`).join('')}</ul>`;
-}
-
-export function mzOutcomes() {
-  return `<ul class="care-areas">${MONETIZATION.outcomes.map((item) => `<li>
-    <h3>${esc(item.title)}</h3>
-    <p>${esc(item.text)}</p>
-  </li>`).join('')}</ul>`;
-}
-
-export function mzSupport() {
-  return `<ul class="mz-support">${MONETIZATION.support.map((item) => `<li>
-    <span>${esc(item.when)}</span>
-    <div>
-      <h3>${esc(item.title)}</h3>
-      <p>${esc(item.text)}</p>
-    </div>
-  </li>`).join('')}</ul>`;
-}
-
-// 3주 커리큘럼: 왼쪽 주차 탭 + 오른쪽 내용. 스크립트가 꺼져 있으면 세 주차가 모두 펼쳐져 보입니다.
-export function mzCurriculum() {
-  const tabs = MONETIZATION.weeks.map((week, index) => `<button type="button" class="mz-week-tab" role="tab" id="mz-tab-${index + 1}" aria-controls="mz-week-${index + 1}" aria-selected="${index === 0}">
-      <span>${index + 1}주차</span>${esc(week.title)}
-    </button>`).join('');
-  const panels = MONETIZATION.weeks.map((week, index) => {
-    const lessons = week.lessons.map((lesson, n) => `<li>
-        <h4><b>${index + 1}.${n + 1}</b> ${esc(lesson.title)}</h4>
-        <ul>${list(lesson.points)}</ul>
-      </li>`).join('');
-    return `<section class="mz-week" role="tabpanel" id="mz-week-${index + 1}" aria-labelledby="mz-tab-${index + 1}">
-      <div class="mz-week-head">
-        <span class="tag tag--second">${index + 1}주차</span>
-        <span class="mz-week-mode">온라인</span>
-      </div>
-      <h3>${esc(week.title)}</h3>
-      <p>${esc(week.summary)}</p>
-      <ol class="mz-lessons">${lessons}</ol>
-    </section>`;
-  }).join('');
-  return `<div class="mz-curriculum">
-    <div class="mz-week-tabs" role="tablist" aria-label="주차 선택">${tabs}</div>
-    <div class="mz-week-panels">${panels}</div>
+  </li>`).join('');
+  const includes = MONETIZATION.includes.map((item) => `<li>${icon('check', 16)}${esc(item)}</li>`).join('');
+  return `<ol class="mz-loop">${steps}</ol>
+  <div class="mz-includes">
+    <h3>포함 내용</h3>
+    <ul>${includes}</ul>
   </div>`;
+}
+
+// 3주 커리큘럼: 주차마다 펼치고 접는 목록 (1주차는 펼쳐 둡니다)
+export function mzCurriculum() {
+  const weeks = MONETIZATION.weeks.map((week, index) => {
+    const lessons = week.lessons.map((lesson) => `<li>
+        <h4>${esc(lesson.title)}</h4>
+        <p>${lesson.points.map(esc).join(' · ')}</p>
+      </li>`).join('');
+    return `<details class="mz-week"${index === 0 ? ' open' : ''}>
+      <summary>
+        <span class="mz-week-no">${index + 1}<small>주차</small></span>
+        <span class="mz-week-title"><strong>${esc(week.title)}</strong>${esc(week.goal)}</span>
+      </summary>
+      <div class="mz-week-body">
+        <p>${esc(week.summary)}</p>
+        <ol>${lessons}</ol>
+      </div>
+    </details>`;
+  }).join('');
+  return `<div class="mz-curriculum">${weeks}</div>`;
 }
 
 export function mzFaq() {
@@ -295,20 +295,4 @@ export function mzFaq() {
     <summary>${esc(item.q)}</summary>
     <p>${esc(item.a)}</p>
   </details>`).join('')}</div>`;
-}
-
-// 맨 아래 신청 영역: 포함 내용 + 주차 요약
-export function mzApply() {
-  const weeks = MONETIZATION.weeks.map((week, index) => `<li><span>${index + 1}주차</span><strong>${esc(week.title)}</strong></li>`).join('');
-  return `<div class="mz-apply">
-    <div>
-      <h3>포함 내용</h3>
-      <ul class="mz-includes">${MONETIZATION.includes.map((item) => `<li>${icon('check', 18)}${esc(item)}</li>`).join('')}</ul>
-    </div>
-    <div>
-      <h3>3주 일정</h3>
-      <ol class="mz-schedule">${weeks}</ol>
-      <p>각 기수 수료 직후 시작 · 온라인 · 정확한 일정은 추후 안내</p>
-    </div>
-  </div>`;
 }
