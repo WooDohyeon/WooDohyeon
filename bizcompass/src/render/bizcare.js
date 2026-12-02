@@ -205,12 +205,12 @@ export function mentorAreas() {
 
 // 멘토링 방법 (카톡 멘토링 · 1:1 온라인 멘토링)
 export function mentorMethods() {
-  return `<div class="care-methods">${MENTOR_METHODS.map((method) => {
+  return `<div class="care-methods">${MENTOR_METHODS.map((method, index) => {
     const facts = method.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
     const action = method.url
       ? `<a class="btn btn--accent" href="${esc(method.url)}" target="_blank" rel="noopener noreferrer">${esc(method.action)} ${icon('external', 18)}</a>`
       : `<span class="btn care-method-wait" aria-disabled="true">${esc(method.status)}</span>`;
-    return `<article class="care-method${method.url ? ' care-method--open' : ''}" id="${esc(method.id)}">
+    return `<article class="care-method${method.url && index === 0 ? ' care-method--open' : ''}" id="${esc(method.id)}">
       <span class="tag ${method.url ? 'tag--accent' : 'tag--plain'}">${esc(method.status)}</span>
       <h3>${esc(method.title)}</h3>
       <p>${esc(method.text)}</p>
