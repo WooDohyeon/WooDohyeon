@@ -443,6 +443,12 @@
   background: #ffffff;
 }
 
+/* 밝은 카드의 연결 버튼은 강조색으로 */
+.care-method:not(.care-method--open) .btn--accent {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 .care-method--open {
   background: var(--second);
   color: var(--on-second);
