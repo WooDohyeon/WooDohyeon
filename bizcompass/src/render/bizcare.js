@@ -37,7 +37,7 @@ export function careHeader({ active = '', base }) {
     pill: '수료생 공간',
     other: { href: base, label: SITE.name },
     links: navLinks(base, active),
-    cta: `<a class="btn btn--accent site-cta" href="${base}${CAMP_DETAIL}" aria-label="수익화 프로젝트 신청하기"><span class="site-cta-long">수익화 프로젝트 </span>신청하기</a>`,
+    cta: `<a class="btn btn--accent site-cta" href="${base}${CAMP_DETAIL}" aria-label="수익화 프로젝트 신청하기"><span class="site-cta-long">수익화 프로젝트</span>신청하기</a>`,
   });
 }
 

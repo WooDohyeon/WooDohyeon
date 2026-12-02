@@ -450,6 +450,11 @@ h1, h2, h3 {
   margin-left: auto;
 }
 
+/* '수익화 프로젝트' 와 '신청하기' 사이는 글자 한 칸만 띄웁니다. */
+.site-cta.btn {
+  gap: 0.28em;
+}
+
 @media (max-width: 599px) {
   .site-top .wrap {
     gap: 10px;
