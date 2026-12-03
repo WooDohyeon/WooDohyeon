@@ -133,8 +133,12 @@ export function careProgramRule() {
 // 연결할 때는 data-soon 을 지우고 data-apply / data-notify(프로그램 id) 로 신청을 받으면 됩니다.
 function programCard(program, base) {
   const open = program.status === '모집 중';
+  // 모집 중: 상세페이지로 이동해 신청합니다. (상세페이지가 없으면 '오픈 예정' 안내)
+  const apply = program.detail
+    ? `<a class="btn care-notify" href="${base}${program.detail}">프로젝트 신청하기</a>`
+    : `<button type="button" class="btn care-notify" data-apply="${esc(program.id)}" data-soon="${esc(program.title)} 신청">프로젝트 신청하기</button>`;
   const button = open
-    ? `<button type="button" class="btn care-notify" data-apply="${esc(program.id)}" data-soon="${esc(program.title)} 신청">프로젝트 신청하기</button>`
+    ? apply
     : `<button type="button" class="btn care-notify" data-notify="${esc(program.id)}" data-soon="${esc(program.title)} 모집 알림">${icon('bell', 18)} 모집 알림 받기</button>`;
   const facts = program.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
   const strong = program.status === '상시 운영' || program.status === '모집 중';
@@ -143,11 +147,13 @@ function programCard(program, base) {
       <span class="tag tag--plain">${esc(program.category)}</span>
       <span class="tag ${strong ? 'tag--accent' : 'tag--second'}">${esc(program.status)}</span>
     </div>
-    <h3>${esc(program.title)}</h3>
+    <div class="care-program-title">
+      <h3>${esc(program.title)}</h3>
+      ${program.detail ? `<a class="care-program-more" href="${base}${program.detail}" aria-label="${esc(program.title)} 상세 내용 보기">상세 내용 보기 ${icon('arrow', 16)}</a>` : ''}
+    </div>
     <p>${esc(program.summary).replace(/\n/g, '<br />')}</p>
     <div class="care-program-info">
       <dl>${facts}</dl>
-      ${program.detail ? `<a class="care-program-more" href="${base}${program.detail}">상세 내용 보기 ${icon('arrow', 16)}</a>` : ''}
       ${button}
     </div>
   </article>`;
