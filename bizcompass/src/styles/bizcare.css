@@ -810,6 +810,129 @@
   color: var(--on-second);
 }
 
+/* 큰 문구 위의 한 줄 */
+.mz-hero-over {
+  margin-top: 16px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--on-second-soft);
+}
+
+.mz-hero-over + h1 {
+  margin-top: 6px;
+}
+
+/* 창업지원금: 첫 수익 1,000원 → 100만 원 */
+.mz-reward {
+  display: grid;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.mz-reward-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: clamp(28px, 5vw, 52px) 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+}
+
+.mz-reward-side span {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.mz-reward-side strong {
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.mz-reward-side small {
+  margin-left: 4px;
+  font-size: 0.34em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.mz-reward-side em {
+  font-style: normal;
+  font-size: 0.9375rem;
+  color: var(--ink-faint);
+}
+
+.mz-reward-to {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.mz-reward-to span,
+.mz-reward-to em {
+  color: inherit;
+  opacity: 0.92;
+}
+
+.mz-reward-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--ink-faint);
+}
+
+.mz-reward-arrow .icon {
+  transform: rotate(90deg);
+}
+
+.mz-reward-points {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.mz-reward-points li {
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.mz-reward-points h3 {
+  font-size: 1.0625rem;
+}
+
+.mz-reward-points p {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.mz-reward-note {
+  margin-top: 16px;
+  font-size: 0.875rem;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+@media (min-width: 760px) {
+  .mz-reward {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr);
+    gap: 18px;
+  }
+
+  .mz-reward-arrow .icon {
+    transform: none;
+  }
+
+  .mz-reward-points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* 한 줄 요약 */
 .mz-facts {
   display: grid;

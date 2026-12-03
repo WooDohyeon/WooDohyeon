@@ -240,6 +240,26 @@ export function mzFacts() {
   return `<dl class="mz-facts">${MONETIZATION.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
 }
 
+// 창업지원금: 첫 수익 1,000원 → 창업지원금 100만 원
+export function mzReward() {
+  const item = MONETIZATION.reward;
+  const side = (data, cls) => `<div class="mz-reward-side ${cls}">
+      <span>${esc(data.label)}</span>
+      <strong>${esc(data.value)}<small>${esc(data.unit)}</small></strong>
+      <em>${esc(data.note)}</em>
+    </div>`;
+  return `<div class="mz-reward">
+    ${side(item.from, 'mz-reward-from')}
+    <span class="mz-reward-arrow" aria-hidden="true">${icon('arrow', 28)}</span>
+    ${side(item.to, 'mz-reward-to')}
+  </div>
+  <ul class="mz-reward-points">${item.points.map((point) => `<li>
+    <h3>${esc(point.title)}</h3>
+    <p>${esc(point.text)}</p>
+  </li>`).join('')}</ul>
+  <p class="mz-reward-note">${esc(item.note)}</p>`;
+}
+
 // 수료 후 이런 상태라면: 수료생의 말로 적은 카드
 export function mzWorries() {
   return `<ul class="mz-worries">${MONETIZATION.worries.map((item) => `<li>
