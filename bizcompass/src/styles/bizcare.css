@@ -56,6 +56,17 @@
   text-align: right;
 }
 
+/* 눈금자 오른쪽 끝 시점: 넓은 화면에서만 막대 끝에 적습니다. */
+.care-ruler-end {
+  display: none;
+}
+
+@media (min-width: 860px) {
+  .care-ruler-end {
+    display: inline;
+  }
+}
+
 .care-ruler-strip {
   grid-row: 1 / span 2;
   background: var(--line);
@@ -148,7 +159,13 @@
   }
 
   .care-ruler-mark {
+    display: flex;
+    justify-content: space-between;
     text-align: left;
+  }
+
+  .care-ruler li:last-child a {
+    padding-right: 0;
   }
 
   .care-ruler-strip {
