@@ -65,6 +65,9 @@ export const CARE_PROGRAM_NOTES = [
 // 프로그램에 참여할 수 있는 기간: 눈금자의 앞에서 몇 단계까지 색 띠로 표시할지 (수료 후 6개월 이내 = 3단계)
 export const CARE_WINDOW = { steps: 3, label: '프로그램 참여 기간', note: '수료 후 6개월 이내, 1개' };
 
+// 눈금자의 오른쪽 끝에 적는 시점 (여기까지만 보여 줍니다)
+export const CARE_ROADMAP_END = '6개월';
+
 export const CARE_ROADMAP = [
   {
     number: '01',
@@ -80,46 +83,24 @@ export const CARE_ROADMAP = [
   {
     number: '02',
     mark: '1개월',
-    span: 1.3,
-    title: '사업 준비',
+    span: 2,
+    title: '사업 시작',
     period: '1 ~ 3개월',
-    summary: '팀과 계획을 정리하고, 지원사업에 낼 사업계획서 초안을 만듭니다.',
-    tasks: ['사업계획서 초안 작성', '팀 구성과 역할 · 지분 정리', '사업자등록 시점 정하기 (예비창업자 자격 확인)'],
-    care: ['사업계획서 특화 프로젝트', '카톡 멘토링'],
-    links: [{ label: '동업 계약서', path: 'forms/' }, { label: '준비서류', path: 'programs/documents/' }],
+    summary: '사업자를 내고 첫 고객 · 첫 매출을 만듭니다.',
+    tasks: ['개인 · 법인 사업자 결정 후 등록', '팀 구성과 역할 · 지분 정리, 첫 계약과 외주 · 협업 정리', '첫 매출과 고객 반응 기록'],
+    care: ['수익화 프로젝트', 'NXR-LAB'],
+    links: [{ label: '동업 계약서 · 표준 용역 계약서 · NDA', path: 'forms/' }],
   },
   {
     number: '03',
     mark: '3개월',
-    span: 1.6,
+    span: 3,
     title: '지원사업 도전',
     period: '3 ~ 6개월',
-    summary: '내 단계에 맞는 정부지원사업을 골라 신청합니다.',
-    tasks: ['단계에 맞는 지원사업 고르기', '공고 일정과 자격 조건 확인', '서류 준비 후 신청 · 발표 평가 대비'],
+    summary: '사업계획서를 쓰고, 내 단계에 맞는 정부지원사업을 골라 신청합니다.',
+    tasks: ['사업계획서 초안 작성', '단계에 맞는 지원사업 고르기, 공고 일정과 자격 조건 확인', '서류 준비 후 신청 · 발표 평가 대비'],
     care: ['사업계획서 특화 프로젝트', '카톡 멘토링'],
-    links: [{ label: '지원사업 로드맵', path: 'programs/' }, { label: '지원사업 공고', path: 'programs/notices/' }],
-  },
-  {
-    number: '04',
-    mark: '6개월',
-    span: 2,
-    title: '사업 시작',
-    period: '6개월 ~',
-    summary: '사업자를 내고 첫 고객 · 첫 매출을 만듭니다.',
-    tasks: ['개인 · 법인 사업자 결정 후 등록', '첫 계약과 외주 · 협업 정리', '첫 매출과 고객 반응 기록'],
-    care: ['NXR-LAB', '수익화 프로젝트'],
-    links: [{ label: '표준 용역 계약서 · NDA', path: 'forms/' }],
-  },
-  {
-    number: '05',
-    mark: '1년',
-    span: 1.1,
-    title: '성장 · 투자',
-    period: '1년 ~',
-    summary: '성과를 바탕으로 다음 단계 지원사업과 투자를 준비합니다.',
-    tasks: ['핵심 지표 정리 (매출 · 고객 · 재구매)', '초기창업패키지 · TIPS 등 다음 단계 검토', 'IR 자료 준비와 투자자 만남'],
-    care: ['수익화 프로젝트', '카톡 멘토링'],
-    links: [{ label: 'TIPS 연계 흐름', path: 'programs/' }],
+    links: [{ label: '지원사업 로드맵', path: 'programs/' }, { label: '지원사업 공고', path: 'programs/notices/' }, { label: '준비서류', path: 'programs/documents/' }],
   },
 ];
 
