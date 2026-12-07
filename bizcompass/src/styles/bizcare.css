@@ -2065,3 +2065,99 @@
     grid-template-columns: 7.5em minmax(0, 1fr);
   }
 }
+
+/* 신청서 — 창업지원금 사용 예정 표 */
+.apply-label {
+  font-weight: 600;
+}
+.apply-budget {
+  border: var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.apply-budget-head,
+.apply-budget-row {
+  display: grid;
+  grid-template-columns: 36px minmax(130px, 180px) 1fr 32px;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+}
+.apply-budget-head {
+  background: var(--band);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.apply-budget-row + .apply-budget-row {
+  border-top: var(--border);
+}
+.apply-budget-no {
+  text-align: center;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.apply-budget-amount {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.apply-budget-amount .input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.apply-budget-remove {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-faint);
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+.apply-budget-remove:hover {
+  background: var(--band);
+  color: var(--ink);
+}
+.apply-budget-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: var(--border);
+  background: var(--band);
+}
+.apply-budget-add {
+  padding: 8px 14px;
+  font-size: 0.875rem;
+}
+.apply-budget-total {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+.apply-budget-total b {
+  color: var(--accent);
+}
+.apply-budget-total span {
+  margin-left: 12px;
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+}
+@media (max-width: 640px) {
+  .apply-budget-head {
+    display: none;
+  }
+  .apply-budget-row {
+    grid-template-columns: 24px 1fr 32px;
+  }
+  .apply-budget-row > [data-budget-reason] {
+    grid-column: 2 / 3;
+    grid-row: 2;
+  }
+}
