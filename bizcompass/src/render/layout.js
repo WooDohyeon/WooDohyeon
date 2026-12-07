@@ -75,7 +75,7 @@ export function head({ title = '', description, robots = '', site = '', base }) 
     <meta property="og:description" content="${esc(description)}" />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="${base}favicon.svg" />
-    <script>try{var h=JSON.parse(localStorage.getItem('bizcompass.auth')||'null');if(h&&h.status==='approved')document.documentElement.setAttribute('data-member','')}catch(e){}</script>
+    <script>try{var h=JSON.parse(localStorage.getItem('bizcompass.auth')||'null');if(h&&h.status==='approved')document.documentElement.setAttribute('data-member','');document.documentElement.setAttribute('data-tier',(h&&h.tier)||'guest')}catch(e){}</script>
     <link rel="stylesheet" href="/src/styles/main.css" />${care ? `
     <link rel="stylesheet" href="/src/styles/bizcare.css" />` : ''}`;
 }

@@ -1,5 +1,5 @@
 // 관리자 페이지 — 사이트의 회원 로그인과 별개로, 관리자 계정으로 따로 로그인해야 열립니다.
-import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, listApplications } from '../lib/admin.js';
+import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, listApplications } from '../lib/admin.js';
 import { authMessage } from '../lib/auth.js';
 import { MEMBER_TYPES } from '../data/membership.js';
 import { APPLICATION } from '../data/application.js';
@@ -65,12 +65,19 @@ function memberRow(member) {
   const action = status === 'approved'
     ? `<button type="button" class="adm-btn" data-uid="${esc(member.uid)}" data-next="pending"${busy ? ' disabled' : ''}>승인 취소</button>`
     : `<button type="button" class="adm-btn adm-btn--primary" data-uid="${esc(member.uid)}" data-next="approved"${busy ? ' disabled' : ''}>승인</button>`;
+  // 사업자등록증 제출 확인은 승인된 수료생에게만 해당합니다.
+  const canVerify = status === 'approved' && member.memberType === '수료생';
+  const biz = member.bizVerified === true;
+  const bizCell = !canVerify ? '<span class="adm-muted">–</span>'
+    : `<span class="adm-pill adm-pill--${biz ? 'approved' : 'none'}">${biz ? '제출 확인' : '미제출'}</span>
+       <button type="button" class="adm-btn adm-btn--small" data-uid="${esc(member.uid)}" data-biz="${biz ? 'off' : 'on'}"${busy ? ' disabled' : ''}>${biz ? '확인 취소' : '제출 확인'}</button>`;
   return `<tr>
     <td data-label="회원"><div class="adm-person"><strong>${esc(member.name || '(이름 없음)')}</strong><span>${esc(member.email || '')}</span></div></td>
     <td data-label="가입 유형">${esc(member.memberType || '–')}</td>
     <td data-label="캠프 / 기수"><div class="adm-person"><strong>${esc(member.camp || '–')}</strong><span>${member.cohort ? `${esc(member.cohort)}기` : ''}</span></div></td>
     <td data-label="가입일">${esc(formatDate(member.createdAt))}</td>
     <td data-label="상태"><span class="adm-pill adm-pill--${status}">${status === 'approved' ? '승인됨' : '승인 대기'}</span></td>
+    <td data-label="사업자등록증"><div class="adm-biz">${bizCell}</div></td>
     <td class="adm-cell-action">${action}</td>
   </tr>`;
 }
@@ -344,9 +351,25 @@ $('admin-logout').addEventListener('click', async () => {
 list.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-uid]');
   if (!button || button.disabled) return;
-  const { uid, next } = button.dataset;
+  const { uid, next, biz } = button.dataset;
   const member = state.members.find((item) => item.uid === uid);
   if (!member) return;
+
+  if (biz) {
+    say('');
+    state.busy.add(uid);
+    render();
+    try {
+      await setMemberBusiness(uid, biz === 'on');
+      member.bizVerified = biz === 'on';
+    } catch (error) {
+      say(`${member.name || member.email}: ${authMessage(error)}`);
+    } finally {
+      state.busy.delete(uid);
+      render();
+    }
+    return;
+  }
 
   say('');
   state.busy.add(uid);

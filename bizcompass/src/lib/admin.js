@@ -52,6 +52,17 @@ export async function setMemberStatus(uid, status) {
   if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'status-save-failed');
 }
 
+/** 사업자등록증 제출 확인: true 면 서식 상세 · 다운로드가 열립니다. (수료생만 해당) */
+export async function setMemberBusiness(uid, verified) {
+  const token = await currentToken();
+  const response = await fetch(`${USERS_URL}/${encodeURIComponent(uid)}/bizVerified.json?auth=${encodeURIComponent(token)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Boolean(verified)),
+  });
+  if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'status-save-failed');
+}
+
 /** 프로그램 신청서 목록 (applications/{program}). 관리자 계정이 아니면 'not-admin' 오류가 납니다. */
 export async function listApplications(program) {
   const token = await currentToken();
