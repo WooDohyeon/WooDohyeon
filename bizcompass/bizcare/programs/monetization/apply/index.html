@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko" data-site="bizcare">
+  <head>
+    <!--@head site="bizcare" title="신청서 작성" description="수익화 프로젝트 신청서를 작성합니다." robots="noindex"-->
+  </head>
+  <body data-page="bizcare-apply">
+    <!--@care-header active="programs"-->
+    <main id="main">
+      <section class="page-hero">
+        <div class="wrap apply-wrap">
+          <a class="apply-back" href="{{base}}bizcare/programs/monetization/"><!--@icon name="back" size="16"--> 수익화 프로젝트</a>
+          <h1>신청서 작성</h1>
+          <p class="page-hero-lead">수익화 프로젝트 신청서입니다. 모든 항목을 작성한 뒤 제출해 주세요.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap apply-wrap">
+          <!-- 로그인 상태를 확인하는 동안 -->
+          <p class="apply-loading" id="apply-loading" role="status">계정 정보를 불러오는 중입니다…</p>
+
+          <!-- 로그인하지 않았을 때 -->
+          <div id="apply-gate" hidden></div>
+
+          <!-- 이미 신청했을 때 · 제출을 마쳤을 때 -->
+          <div class="apply-done" id="apply-done" hidden tabindex="-1">
+            <span class="tag tag--accent">접수 완료</span>
+            <h2 id="apply-done-title">신청서가 접수되었습니다</h2>
+            <p id="apply-done-text"></p>
+            <dl class="apply-summary" id="apply-summary"></dl>
+            <div class="auth-actions">
+              <a class="btn btn--accent" href="{{base}}bizcare/programs/monetization/">수익화 프로젝트로 돌아가기</a>
+              <a class="btn" href="{{base}}bizcare/">BizCare 홈</a>
+            </div>
+          </div>
+
+          <form id="apply-form" class="apply-form" novalidate hidden>
+            <!-- 섹션 1: 신청자 정보 -->
+            <fieldset class="apply-section">
+              <legend><span>1</span>신청자 정보</legend>
+              <p class="apply-section-hint">로그인한 계정 정보를 불러왔습니다. 다른 부분이 있으면 고쳐 주세요.</p>
+              <div class="field-row">
+                <div class="field">
+                  <label for="apply-name">이름</label>
+                  <input class="input" type="text" id="apply-name" name="name" autocomplete="name" maxlength="40" required />
+                </div>
+                <div class="field">
+                  <label for="apply-phone">전화번호</label>
+                  <input class="input" type="tel" id="apply-phone" name="phone" autocomplete="tel" inputmode="tel" maxlength="13" placeholder="010-0000-0000" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="apply-email">이메일</label>
+                <input class="input" type="email" id="apply-email" name="email" autocomplete="email" inputmode="email" maxlength="120" required />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="apply-camp">캠프</label>
+                  <div class="select select--field">
+                    <select id="apply-camp" name="camp" required>
+                      <option value="">캠프 선택</option>
+                      <!--@camp-options-->
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="apply-cohort">기수</label>
+                  <div class="select select--field">
+                    <select id="apply-cohort" name="cohort" required>
+                      <option value="">기수 선택</option>
+                      <!--@cohort-options-->
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- 섹션 2: 신청 동기 및 프로젝트 계획 -->
+            <fieldset class="apply-section">
+              <legend><span>2</span>신청 동기 및 프로젝트 계획</legend>
+              <div class="field">
+                <label for="apply-motivation">신청 동기</label>
+                <textarea class="input apply-text" id="apply-motivation" name="motivation" rows="6" required aria-describedby="apply-motivation-count" placeholder="수익화 프로젝트에 신청하는 이유를 적어 주세요."></textarea>
+                <p class="apply-count" id="apply-motivation-count" data-count-for="motivation"></p>
+              </div>
+              <div class="field">
+                <label for="apply-plan">프로젝트 계획</label>
+                <textarea class="input apply-text" id="apply-plan" name="plan" rows="10" required aria-describedby="apply-plan-count" placeholder="내 서비스가 무엇인지, 3주 동안 어떻게 수익을 낼 계획인지 적어 주세요."></textarea>
+                <p class="apply-count" id="apply-plan-count" data-count-for="plan"></p>
+              </div>
+            </fieldset>
+
+            <p class="form-message" id="apply-message" role="alert" hidden></p>
+
+            <button type="submit" class="btn btn--accent btn--block apply-submit" id="apply-submit"><span>신청서 제출하기</span></button>
+            <p class="apply-note">제출한 신청서는 수정할 수 없습니다. 제출 전에 내용을 한 번 더 확인해 주세요.</p>
+          </form>
+        </div>
+      </section>
+    </main>
+    <!--@care-footer-->
+    <script type="module" src="/src/pages/apply.js"></script>
+  </body>
+</html>
