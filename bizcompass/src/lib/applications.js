@@ -1,5 +1,5 @@
 // 프로젝트 신청서 저장 · 조회 — Realtime Database 의 applications/{프로그램}/{회원 uid}
-// 한 사람이 한 프로그램에 한 번만 신청할 수 있고, 본인과 관리자만 읽을 수 있습니다. (firebase/database.rules.example.json)
+// 승인된 회원만, 한 프로그램에 한 번만 신청할 수 있고, 본인과 관리자만 읽을 수 있습니다. (firebase/database.rules.example.json)
 import { firebaseConfig } from './firebase-config.js';
 import { getIdToken } from './auth.js';
 

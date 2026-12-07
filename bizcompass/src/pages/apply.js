@@ -1,4 +1,4 @@
-// 수익화 프로젝트 신청서 작성 — 로그인한 계정 정보를 채워 넣고, 글자 수를 확인한 뒤 저장합니다.
+// 수익화 프로젝트 신청서 작성 — 승인된 회원의 계정 정보를 채워 넣고, 글자 수를 확인한 뒤 저장합니다.
 import { gateBox } from './common.js';
 import { watchSession, readHint } from '../lib/auth.js';
 import { loadApplication, submitApplication, applicationMessage } from '../lib/applications.js';
@@ -121,6 +121,12 @@ async function start(account) {
   session = account;
   if (!account) {
     gate.innerHTML = gateBox('guest', { title: '로그인 후 신청서를 작성할 수 있어요', text: '신청자 정보는 로그인한 계정에서 불러옵니다. 로그인하면 이 페이지로 돌아옵니다.' });
+    show('gate');
+    return;
+  }
+  // 운영진 승인을 받은 회원만 신청할 수 있습니다. (데이터베이스 규칙도 같은 조건으로 막습니다)
+  if (account.status !== 'approved') {
+    gate.innerHTML = gateBox('pending', {});
     show('gate');
     return;
   }
