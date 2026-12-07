@@ -5,4 +5,6 @@ export const APPLICATION = {
   title: '수익화 프로젝트',
   motivation: { min: 50, max: 500 },
   plan: { min: 100, max: 1000 },
+  // 창업지원금 사용 예정: 금액 합계는 total 을 넘을 수 없습니다.
+  budget: { total: 1000000, rows: 3, maxRows: 10, reasonMax: 200 },
 };
