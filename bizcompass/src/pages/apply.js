@@ -1,7 +1,7 @@
 // 수익화 프로젝트 신청서 작성 — 승인된 회원의 계정 정보를 채워 넣고, 글자 수를 확인한 뒤 저장합니다.
 import { gateBox, tierGateBox } from './common.js';
 import { watchSession, readHint, tierOf } from '../lib/auth.js';
-import { loadApplication, submitApplication, applicationMessage } from '../lib/applications.js';
+import { submitApplication, applicationMessage } from '../lib/applications.js';
 import { APPLICATION } from '../data/application.js';
 import { CAMPS, COHORTS } from '../data/membership.js';
 
@@ -208,11 +208,6 @@ async function start(account) {
     show('gate');
     return;
   }
-  const existing = await loadApplication(APPLICATION.program, account.uid);
-  if (existing) {
-    showDone(existing, { fresh: false });
-    return;
-  }
   fill(account);
   show('form');
 }
@@ -239,6 +234,19 @@ form.addEventListener('submit', async (event) => {
     submit.disabled = false;
     submit.querySelector('span').textContent = '신청서 제출하기';
   }
+});
+
+// 신청서를 여러 번 낼 수 있습니다: 접수 화면에서 누르면 계획 부분만 비우고 다시 작성합니다.
+document.getElementById('apply-again').addEventListener('click', () => {
+  ['motivation', 'plan'].forEach((name) => {
+    form.elements[name].value = '';
+    updateCount(name);
+  });
+  budgetRows.innerHTML = '';
+  for (let index = 0; index < BUDGET.rows; index += 1) addBudgetRow();
+  message.hidden = true;
+  show('form');
+  scrollTo({ top: 0 });
 });
 
 // 로그인한 적이 없는 브라우저에서는 인증 모듈을 부르지 않고 바로 로그인 안내를 보여 줍니다.
