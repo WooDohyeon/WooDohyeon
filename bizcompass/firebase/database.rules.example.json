@@ -76,6 +76,12 @@
               "reason": {
                 ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
               },
+              "category": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+              },
+              "item": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+              },
               "$other": {
                 ".validate": false
               }

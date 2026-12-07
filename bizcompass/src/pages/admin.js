@@ -111,6 +111,7 @@ function renderApplications() {
 
 const won = (value) => `${Number(value || 0).toLocaleString('ko-KR')}원`;
 const budgetOf = (item) => Object.values(item.budget || {});
+const budgetLabel = (row, index) => (row.item ? `${row.category} · ${row.item}` : `${index + 1}.`);
 const budgetSum = (item) => budgetOf(item).reduce((total, row) => total + Number(row.amount || 0), 0);
 
 // ── 엑셀로 내려받기: 지금 목록에 보이는 신청서(검색 결과)를 .xlsx 파일로 저장합니다. ──
@@ -124,7 +125,7 @@ const EXPORT_COLUMNS = [
   { header: '신청일', width: 24, value: (item) => (typeof item.createdAt === 'number' ? formatDate(item.createdAt) : '') },
   { header: '신청 동기', width: 60, value: (item) => item.motivation },
   { header: '프로젝트 계획', width: 80, value: (item) => item.plan },
-  { header: '창업지원금 사용 예정', width: 60, value: (item) => budgetOf(item).map((row, index) => `${index + 1}. ${won(row.amount)} - ${row.reason}`).join('\n') },
+  { header: '창업지원금 사용 예정', width: 60, value: (item) => budgetOf(item).map((row, index) => `${budgetLabel(row, index)} : ${won(row.amount)} - ${row.reason}`).join('\n') },
   { header: '사용 예정 합계', width: 16, value: (item) => (budgetOf(item).length ? won(budgetSum(item)) : '') },
 ];
 
@@ -175,7 +176,7 @@ function openApplication(uid) {
   $('admin-app-name').textContent = item.name || '(이름 없음)';
   $('admin-app-meta').textContent = `${item.camp || '–'}${item.cohort ? ` ${item.cohort}기` : ''} · ${formatDate(item.createdAt)} 신청`;
   const rows = [['이메일', item.email], ['전화번호', item.phone], ['신청 동기', item.motivation], ['프로젝트 계획', item.plan]];
-  if (budgetOf(item).length) rows.push(['창업지원금 사용 예정', [...budgetOf(item).map((row, index) => `${index + 1}. ${won(row.amount)} — ${row.reason}`), `합계 ${won(budgetSum(item))}`].join('\n')]);
+  if (budgetOf(item).length) rows.push(['창업지원금 사용 예정', [...budgetOf(item).map((row, index) => `${budgetLabel(row, index)} : ${won(row.amount)} — ${row.reason}`), `합계 ${won(budgetSum(item))}`].join('\n')]);
   $('admin-app-detail').innerHTML = rows.map(([name, value]) => `<div><dt>${name}</dt><dd>${esc(value || '–')}</dd></div>`).join('');
   appDialog.showModal();
 }

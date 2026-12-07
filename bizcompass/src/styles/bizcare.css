@@ -2066,7 +2066,7 @@
   }
 }
 
-/* 신청서 — 창업지원금 사용 예정 표 */
+/* 신청서 — 창업지원금 사용 예정 표 (비목 · 세목 · 금액 · 상세 근거) */
 .apply-label {
   font-weight: 600;
 }
@@ -2079,8 +2079,8 @@
 .apply-budget-head,
 .apply-budget-row {
   display: grid;
-  grid-template-columns: 36px minmax(130px, 180px) 1fr 32px;
-  gap: 10px;
+  grid-template-columns: 104px minmax(0, 1.1fr) 150px minmax(0, 1.3fr);
+  gap: 12px;
   align-items: center;
   padding: 10px 14px;
 }
@@ -2090,13 +2090,28 @@
   font-weight: 600;
   color: var(--ink-soft);
 }
-.apply-budget-row + .apply-budget-row {
+.apply-budget-row {
+  position: relative;
+}
+/* 같은 비목 안에서는 세목 칸부터, 비목이 바뀌면 줄 전체에 선을 긋습니다. */
+.apply-budget-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 130px;
   border-top: var(--border);
 }
-.apply-budget-no {
-  text-align: center;
-  color: var(--ink-faint);
-  font-variant-numeric: tabular-nums;
+.apply-budget-row.is-first::before {
+  left: 0;
+}
+.apply-budget-category {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.apply-budget-item {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+  word-break: keep-all;
 }
 .apply-budget-amount {
   display: flex;
@@ -2108,33 +2123,18 @@
   font-variant-numeric: tabular-nums;
   min-width: 0;
 }
-.apply-budget-remove {
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--ink-faint);
-  font-size: 1.125rem;
-  cursor: pointer;
-}
-.apply-budget-remove:hover {
-  background: var(--band);
-  color: var(--ink);
-}
 .apply-budget-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 14px;
   border-top: var(--border);
   background: var(--band);
 }
-.apply-budget-add {
-  padding: 8px 14px;
-  font-size: 0.875rem;
+.apply-budget-total-label {
+  font-weight: 600;
 }
 .apply-budget-total {
   margin-left: auto;
@@ -2149,15 +2149,19 @@
   font-size: 0.8125rem;
   color: var(--ink-faint);
 }
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .apply-budget-head {
     display: none;
   }
   .apply-budget-row {
-    grid-template-columns: 24px 1fr 32px;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 14px;
   }
-  .apply-budget-row > [data-budget-reason] {
-    grid-column: 2 / 3;
-    grid-row: 2;
+  .apply-budget-row::before {
+    left: 0;
+  }
+  .apply-budget-row:not(.is-first) .apply-budget-category {
+    display: none;
   }
 }
