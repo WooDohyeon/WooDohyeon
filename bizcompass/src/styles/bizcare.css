@@ -1868,3 +1868,200 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ════════════════════════════════════════════════════════════
+   신청서 작성 (/bizcare/programs/monetization/apply/)
+   입력란 · 선택란 · 안내 문구는 회원가입과 같은 스타일(main.css)을 씁니다.
+   ════════════════════════════════════════════════════════════ */
+.apply-wrap {
+  --wrap: 760px;
+}
+
+.apply-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--on-second-soft);
+}
+
+.apply-back:hover {
+  color: var(--on-second);
+}
+
+.apply-loading {
+  padding: 48px 0;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+.apply-form {
+  display: grid;
+  gap: 20px;
+}
+
+.apply-section {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(22px, 4vw, 36px);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.apply-section legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  float: left; /* legend 를 구역 안쪽에 두기 위함 */
+  width: 100%;
+  padding: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.apply-section legend + * {
+  clear: both;
+}
+
+.apply-section legend span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--second);
+  color: var(--on-second);
+  font-size: 0.875rem;
+}
+
+.apply-section-hint {
+  margin-top: -8px;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+/* 회색 구역 안의 입력란은 흰색으로 */
+.apply-section .input,
+.apply-section .select--field select {
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.apply-section .input:focus,
+.apply-section .select--field select:focus {
+  background: #ffffff;
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.apply-text {
+  min-height: 160px;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.6;
+}
+
+/* 글자 수 */
+.apply-count {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.apply-count em {
+  font-style: normal;
+}
+
+.apply-count b,
+.apply-count span {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.apply-count.is-ok b,
+.apply-count.is-ok span {
+  color: var(--ink-soft);
+}
+
+.apply-submit {
+  justify-content: center;
+  width: 100%;
+  min-height: 58px;
+  font-size: 1.0625rem;
+}
+
+.apply-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.apply-note {
+  font-size: 0.875rem;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+/* 접수 완료 · 이미 신청함 */
+.apply-done {
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.apply-done:focus {
+  outline: none;
+}
+
+.apply-done h2 {
+  margin-top: 14px;
+  font-size: clamp(1.5rem, 3.4vw, 2rem);
+}
+
+.apply-done > p {
+  margin-top: 8px;
+  color: var(--ink-soft);
+}
+
+.apply-summary {
+  display: grid;
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.apply-summary > div {
+  display: grid;
+  gap: 4px 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.apply-summary dt {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-faint);
+}
+
+.apply-summary dd {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.apply-done .auth-actions {
+  margin-top: 24px;
+}
+
+@media (min-width: 600px) {
+  .apply-summary > div {
+    grid-template-columns: 7.5em minmax(0, 1fr);
+  }
+}

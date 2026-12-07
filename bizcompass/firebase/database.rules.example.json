@@ -35,6 +35,43 @@
           ".validate": false
         }
       }
+    },
+    "applications": {
+      "$program": {
+        ".read": "auth != null && auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3'",
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
+          ".write": "auth != null && ((auth.uid === $uid && !data.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved') || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
+          ".validate": "newData.hasChildren(['name', 'phone', 'email', 'camp', 'cohort', 'motivation', 'plan', 'createdAt'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          },
+          "phone": {
+            ".validate": "newData.isString() && newData.val().length >= 9 && newData.val().length <= 13"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length > 3 && newData.val().length <= 120"
+          },
+          "camp": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          },
+          "cohort": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20"
+          },
+          "motivation": {
+            ".validate": "newData.isString() && newData.val().length >= 50 && newData.val().length <= 500"
+          },
+          "plan": {
+            ".validate": "newData.isString() && newData.val().length >= 100 && newData.val().length <= 1000"
+          },
+          "createdAt": {
+            ".validate": "newData.val() === data.val() || newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
