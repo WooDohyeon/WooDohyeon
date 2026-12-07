@@ -723,3 +723,87 @@ button.adm-stat[aria-pressed='true'] {
     transition: none;
   }
 }
+
+/* ── 신청서 상세 ── */
+.adm-dialog {
+  width: min(calc(100% - 32px), 720px);
+  max-height: min(calc(100% - 32px), 820px);
+  padding: 0;
+  border: 1px solid var(--adm-line);
+  border-radius: 16px;
+  background: var(--adm-card);
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+}
+
+.adm-dialog::backdrop {
+  background: rgba(21, 23, 28, 0.5);
+}
+
+.adm-dialog-body {
+  display: grid;
+  gap: 20px;
+  padding: clamp(20px, 4vw, 28px);
+}
+
+.adm-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.adm-dialog-head h2 {
+  font-size: 1.375rem;
+}
+
+.adm-dialog-head p {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.adm-detail {
+  display: grid;
+  border-top: 1px solid var(--adm-line);
+}
+
+.adm-detail > div {
+  display: grid;
+  gap: 4px 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--adm-line);
+}
+
+.adm-detail dt {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.adm-detail dd {
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.adm-dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (min-width: 700px) {
+  .adm-detail > div {
+    grid-template-columns: 7.5em minmax(0, 1fr);
+  }
+}
+
+/* 엑셀로 내려받기 */
+.adm-export {
+  margin-left: auto;
+}
+
+.adm-export:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

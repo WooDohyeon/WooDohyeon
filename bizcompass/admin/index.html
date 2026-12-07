@@ -57,6 +57,9 @@
           <button type="button" class="adm-nav-item" data-tab="approved"><!--@icon name="userCheck" size="18"--><span>승인된 회원</span></button>
           <button type="button" class="adm-nav-item" data-tab="all"><!--@icon name="users" size="18"--><span>전체 회원</span></button>
 
+          <p class="adm-nav-label">신청서</p>
+          <button type="button" class="adm-nav-item" data-tab="applications"><!--@icon name="file" size="18"--><span>수익화 프로젝트</span><b class="adm-badge" id="admin-nav-applications" hidden>0</b></button>
+
           <p class="adm-nav-label">바로가기</p>
           <a class="adm-nav-item" href="{{base}}" target="_blank" rel="noopener noreferrer"><!--@icon name="external" size="18"--><span>사이트 열기</span></a>
         </nav>
@@ -82,6 +85,7 @@
             <h2 id="admin-heading">가입 대기</h2>
           </div>
 
+          <div id="admin-members-view">
           <div class="adm-card adm-stats" id="admin-stats" role="group" aria-label="회원 현황"></div>
 
           <section class="adm-card">
@@ -114,9 +118,52 @@
             </div>
             <p class="adm-empty" id="admin-empty" hidden>가입 대기 중인 계정이 없습니다.</p>
           </section>
+          </div>
+
+          <!-- 신청서 목록 -->
+          <section class="adm-card" id="admin-apps-view" hidden>
+            <div class="adm-card-head">
+              <h3>수익화 프로젝트 신청서</h3>
+              <p>접수된 신청서를 확인합니다. ‘내용 보기’를 누르면 신청 동기와 프로젝트 계획을 볼 수 있습니다.</p>
+            </div>
+
+            <div class="adm-filters">
+              <label class="adm-search">
+                <!--@icon name="search" size="18"-->
+                <span class="sr-only">신청서 검색</span>
+                <input type="search" id="admin-apps-search" placeholder="이름, 이메일, 전화번호, 캠프 검색" autocomplete="off" />
+              </label>
+              <button type="button" class="adm-btn adm-export" id="admin-apps-export"><!--@icon name="download" size="16"--><span>엑셀로 내려받기</span></button>
+            </div>
+
+            <p class="adm-alert" id="admin-apps-message" role="alert" hidden></p>
+            <p class="adm-count" id="admin-apps-summary" aria-live="polite"></p>
+
+            <div class="adm-table-wrap" id="admin-apps-table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr><th scope="col">신청자</th><th scope="col">전화번호</th><th scope="col">캠프 / 기수</th><th scope="col">신청일</th><th scope="col"><span class="sr-only">보기</span></th></tr>
+                </thead>
+                <tbody id="admin-apps-list"></tbody>
+              </table>
+            </div>
+            <p class="adm-empty" id="admin-apps-empty" hidden>아직 접수된 신청서가 없습니다.</p>
+          </section>
         </main>
       </div>
     </div>
+
+    <!-- 신청서 상세 -->
+    <dialog class="adm-dialog" id="admin-app-dialog" aria-labelledby="admin-app-name">
+      <div class="adm-dialog-body">
+        <div class="adm-dialog-head">
+          <div><h2 id="admin-app-name"></h2><p id="admin-app-meta"></p></div>
+          <button type="button" class="adm-icon-btn" data-dialog-close aria-label="닫기"><!--@icon name="close" size="18"--></button>
+        </div>
+        <dl class="adm-detail" id="admin-app-detail"></dl>
+        <div class="adm-dialog-foot"><button type="button" class="adm-btn" data-dialog-close>닫기</button></div>
+      </div>
+    </dialog>
 
     <script type="module" src="/src/pages/admin.js"></script>
   </body>

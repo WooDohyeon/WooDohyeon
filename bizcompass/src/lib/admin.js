@@ -52,6 +52,15 @@ export async function setMemberStatus(uid, status) {
   if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'status-save-failed');
 }
 
+/** 프로그램 신청서 목록 (applications/{program}). 관리자 계정이 아니면 'not-admin' 오류가 납니다. */
+export async function listApplications(program) {
+  const token = await currentToken();
+  const response = await fetch(`${firebaseConfig.databaseURL}/applications/${encodeURIComponent(program)}.json?auth=${encodeURIComponent(token)}`);
+  if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'applications-load-failed');
+  const data = (await response.json()) || {};
+  return Object.entries(data).map(([uid, application]) => ({ uid, ...application }));
+}
+
 export async function adminSignIn(email, password) {
   const firebase = await sdk();
   await firebase.signInWithEmailAndPassword(firebase.auth, email, password);
