@@ -137,8 +137,7 @@ async function exportApplications() {
     const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    // 파일 이름은 영문으로: 한글 이름은 일부 환경에서 'download' 로 바뀌어 저장됩니다.
-    link.download = `${APPLICATION.program}-applications-${date}.xlsx`;
+    link.download = `${APPLICATION.title} 신청서 ${date}.xlsx`;
     document.body.append(link);
     link.click();
     link.remove();
