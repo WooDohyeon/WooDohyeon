@@ -1,5 +1,6 @@
 // 프로젝트 신청서 저장 · 조회 — Realtime Database 의 applications/{프로그램}/{회원 uid}
-// 승인된 회원만, 한 프로그램에 한 번만 신청할 수 있고, 본인과 관리자만 읽을 수 있습니다. (firebase/database.rules.example.json)
+// 승인된 수료생만 신청할 수 있고, 본인과 관리자만 읽을 수 있습니다. 지금은 한 사람이 여러 번 낼 수 있어,
+// 신청서마다 '{회원 uid}-{제출 시각}' 이름으로 따로 저장합니다. (firebase/database.rules.example.json)
 import { firebaseConfig } from './firebase-config.js';
 import { getIdToken } from './auth.js';
 
@@ -30,7 +31,7 @@ export async function submitApplication(program, uid, values) {
   if (!token) throw new ApplicationError('login-required');
   let response;
   try {
-    response = await fetch(url(program, uid, token), {
+    response = await fetch(url(program, `${uid}-${Date.now()}`, token), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...values, createdAt: { '.sv': 'timestamp' } }),
@@ -45,7 +46,7 @@ export async function submitApplication(program, uid, values) {
 const MESSAGES = {
   'login-required': '로그인이 필요합니다. 다시 로그인한 뒤 신청해 주세요.',
   network: '네트워크 연결을 확인한 뒤 다시 시도해 주세요.',
-  'not-allowed': '신청서를 접수하지 못했습니다. 이미 신청했거나 접수 준비 중일 수 있습니다. 잠시 후 다시 시도해 주세요.',
+  'not-allowed': '신청서를 접수하지 못했습니다. 수료생 계정인지 확인한 뒤 잠시 후 다시 시도해 주세요.',
   'save-failed': '신청서를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',
 };
 

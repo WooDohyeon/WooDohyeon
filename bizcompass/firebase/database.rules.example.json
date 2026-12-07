@@ -43,8 +43,8 @@
       "$program": {
         ".read": "auth != null && auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3'",
         "$uid": {
-          ".read": "auth != null && (auth.uid === $uid || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
-          ".write": "auth != null && ((auth.uid === $uid && !data.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved' && root.child('users').child(auth.uid).child('memberType').val() === '수료생') || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
+          ".read": "auth != null && (auth.uid === $uid || $uid.beginsWith(auth.uid + '-') || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
+          ".write": "auth != null && (((auth.uid === $uid || $uid.beginsWith(auth.uid + '-')) && !data.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved' && root.child('users').child(auth.uid).child('memberType').val() === '수료생') || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
           ".validate": "newData.hasChildren(['name', 'phone', 'email', 'camp', 'cohort', 'motivation', 'plan', 'budget', 'budgetTotal', 'createdAt'])",
           "name": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
