@@ -797,3 +797,13 @@ button.adm-stat[aria-pressed='true'] {
     grid-template-columns: 7.5em minmax(0, 1fr);
   }
 }
+
+/* 엑셀로 내려받기 */
+.adm-export {
+  margin-left: auto;
+}
+
+.adm-export:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

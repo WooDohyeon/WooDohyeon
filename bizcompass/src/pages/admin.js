@@ -93,6 +93,7 @@ function applicationRow(item) {
 
 function renderApplications() {
   const result = filteredApplications();
+  $('admin-apps-export').disabled = result.length === 0;
   $('admin-apps-list').innerHTML = result.map(applicationRow).join('');
   $('admin-apps-table-wrap').hidden = result.length === 0;
   const empty = $('admin-apps-empty');
@@ -100,6 +101,59 @@ function renderApplications() {
   empty.textContent = state.appQuery ? '조건에 맞는 신청서가 없습니다.' : '아직 접수된 신청서가 없습니다.';
   $('admin-apps-summary').textContent = `${result.length}건`;
 }
+
+// ── 엑셀로 내려받기: 지금 목록에 보이는 신청서(검색 결과)를 .xlsx 파일로 저장합니다. ──
+const EXPORT_COLUMNS = [
+  { header: '번호', width: 6, value: (item, index) => index + 1 },
+  { header: '이름', width: 12, value: (item) => item.name },
+  { header: '전화번호', width: 16, value: (item) => item.phone },
+  { header: '이메일', width: 28, value: (item) => item.email },
+  { header: '캠프', width: 18, value: (item) => item.camp },
+  { header: '기수', width: 8, value: (item) => (item.cohort ? `${item.cohort}기` : '') },
+  { header: '신청일', width: 24, value: (item) => (typeof item.createdAt === 'number' ? formatDate(item.createdAt) : '') },
+  { header: '신청 동기', width: 60, value: (item) => item.motivation },
+  { header: '프로젝트 계획', width: 80, value: (item) => item.plan },
+];
+
+async function exportApplications() {
+  const items = filteredApplications();
+  if (!items.length) return;
+  const button = $('admin-apps-export');
+  const label = button.querySelector('span');
+  const appMessage = $('admin-apps-message');
+  appMessage.hidden = true;
+  button.disabled = true;
+  label.textContent = '파일 만드는 중…';
+  try {
+    // 내려받을 때만 엑셀 모듈을 불러옵니다.
+    const { default: writeExcelFile } = await import('write-excel-file/browser');
+    const header = EXPORT_COLUMNS.map((column) => ({ value: column.header, fontWeight: 'bold' }));
+    // 값은 모두 글자로 넣어, 입력한 내용이 수식으로 실행되지 않게 합니다.
+    const rows = items.map((item, index) => EXPORT_COLUMNS.map((column) => {
+      const value = column.value(item, index);
+      return typeof value === 'number' ? value : { value: String(value ?? ''), type: String, wrap: true, alignVertical: 'top' };
+    }));
+    const blob = await writeExcelFile([header, ...rows], { columns: EXPORT_COLUMNS.map((column) => ({ width: column.width })) }).toBlob();
+    const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    // 파일 이름은 영문으로: 한글 이름은 일부 환경에서 'download' 로 바뀌어 저장됩니다.
+    link.download = `${APPLICATION.program}-applications-${date}.xlsx`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  } catch (error) {
+    console.error('[export]', error);
+    appMessage.textContent = '엑셀 파일을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    appMessage.hidden = false;
+  } finally {
+    label.textContent = '엑셀로 내려받기';
+    button.disabled = filteredApplications().length === 0;
+  }
+}
+
+$('admin-apps-export').addEventListener('click', exportApplications);
 
 const appDialog = $('admin-app-dialog');
 
