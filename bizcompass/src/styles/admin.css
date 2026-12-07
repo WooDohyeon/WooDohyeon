@@ -790,6 +790,8 @@ button.adm-stat[aria-pressed='true'] {
 .adm-dialog-foot {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 @media (min-width: 700px) {
