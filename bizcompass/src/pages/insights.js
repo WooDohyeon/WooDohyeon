@@ -1,5 +1,5 @@
 // 인사이트 — 카드뉴스(목록 · 넘겨 보는 뷰어)와 아티클 목록
-import { BASE } from './common.js';
+import { BASE, watchAccess, gateBox } from './common.js';
 import { loadInsights, fileSrc } from '../lib/insights.js';
 import { cardnewsButton, articleItem } from '../render/insights.js';
 import { esc, icon } from '../render/util.js';
@@ -52,8 +52,19 @@ tabs.addEventListener('click', (event) => {
 });
 
 // ── 카드뉴스 뷰어: 옆으로 넘겨 봅니다. (버튼 · 방향키 · 터치 스와이프) ──
+// 비회원 · 승인 대기: 3번째 장부터는 흐리게 가리고 로그인을 안내합니다. (4번째 장부터는 불러오지 않습니다)
+const FREE_SLIDES = 2;
+let level = null;
+let opened = null;
+watchAccess((access) => {
+  const changed = level !== null && level !== access.level;
+  level = access.level;
+  if (changed && opened && dialog?.open) openViewer(opened);
+});
+
 let dialog;
 function openViewer(post) {
+  opened = post;
   if (!dialog) {
     dialog = document.createElement('dialog');
     dialog.className = 'modal insight-viewer';
@@ -71,12 +82,17 @@ function openViewer(post) {
     dialog.addEventListener('close', () => history.replaceState(null, '', location.pathname + location.hash));
   }
   const total = post.slides.length;
+  const gated = level !== 'member' && total > FREE_SLIDES;
+  const slides = gated ? post.slides.slice(0, FREE_SLIDES + 1) : post.slides;
+  const last = slides.length - 1;
   dialog.innerHTML = `<div class="insight-viewer-head">
       <div><span class="tag tag--second">${esc(post.category || '인사이트')}</span><h2 id="insight-viewer-title">${esc(post.title)}</h2></div>
       <button type="button" class="modal-close" data-modal-close aria-label="닫기">×</button>
     </div>
     <div class="insight-stage">
-      <div class="insight-track" tabindex="0" aria-label="카드뉴스 ${total}장">${post.slides.map((file, index) => `<figure class="insight-slide"><img src="${esc(src(post, file))}" alt="${esc(post.title)} ${index + 1}번째 장" ${index ? 'loading="lazy"' : ''} /></figure>`).join('')}</div>
+      <div class="insight-track" tabindex="0" aria-label="카드뉴스 ${total}장">${slides.map((file, index) => (gated && index === last
+        ? `<figure class="insight-slide insight-slide--locked"><img src="${esc(src(post, file))}" alt="" aria-hidden="true" loading="lazy" /><div class="insight-lock">${gateBox(level || 'guest', { title: `${index + 1}번째 장부터는 로그인 후 볼 수 있어요`, text: `로그인하면 카드뉴스 ${total}장을 모두 볼 수 있습니다.` })}</div></figure>`
+        : `<figure class="insight-slide"><img src="${esc(src(post, file))}" alt="${esc(post.title)} ${index + 1}번째 장" ${index ? 'loading="lazy"' : ''} /></figure>`)).join('')}</div>
       <button type="button" class="insight-nav insight-nav--prev" data-step="-1" aria-label="이전 장">${icon('back', 20)}</button>
       <button type="button" class="insight-nav insight-nav--next" data-step="1" aria-label="다음 장">${icon('arrow', 20)}</button>
     </div>
@@ -86,7 +102,7 @@ function openViewer(post) {
     const index = Math.round(track.scrollLeft / track.clientWidth);
     dialog.querySelector('[data-current]').textContent = String(index + 1);
     dialog.querySelector('.insight-nav--prev').disabled = index <= 0;
-    dialog.querySelector('.insight-nav--next').disabled = index >= total - 1;
+    dialog.querySelector('.insight-nav--next').disabled = index >= last;
   };
   track.addEventListener('scroll', update, { passive: true });
   dialog.showModal();

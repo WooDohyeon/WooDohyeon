@@ -1,6 +1,6 @@
 // 수익화 프로젝트 신청서 작성 — 승인된 회원의 계정 정보를 채워 넣고, 글자 수를 확인한 뒤 저장합니다.
-import { gateBox } from './common.js';
-import { watchSession, readHint } from '../lib/auth.js';
+import { gateBox, tierGateBox } from './common.js';
+import { watchSession, readHint, tierOf } from '../lib/auth.js';
 import { loadApplication, submitApplication, applicationMessage } from '../lib/applications.js';
 import { APPLICATION } from '../data/application.js';
 import { CAMPS, COHORTS } from '../data/membership.js';
@@ -127,6 +127,12 @@ async function start(account) {
   // 운영진 승인을 받은 회원만 신청할 수 있습니다. (데이터베이스 규칙도 같은 조건으로 막습니다)
   if (account.status !== 'approved') {
     gate.innerHTML = gateBox('pending', {});
+    show('gate');
+    return;
+  }
+  // 수료생 전용 프로그램입니다. (수강생은 신청할 수 없습니다)
+  if (!['alumni', 'verified'].includes(tierOf(account))) {
+    gate.innerHTML = tierGateBox('bizcare');
     show('gate');
     return;
   }

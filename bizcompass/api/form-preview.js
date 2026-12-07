@@ -1,11 +1,14 @@
-// GET /api/form-preview/?path=forms/nda.pdf — 서식 PDF 의 첫 쪽만 잘라서 내려 줍니다. (비회원 미리보기용)
+// GET /api/form-preview/?path=forms/nda.pdf — 서식 PDF 의 첫 쪽만 잘라서 내려 줍니다.
+// 서식은 목록까지만 공개하므로, 미리보기도 사업자등록증을 제출한 수료생만 받을 수 있습니다. (지금 화면에서는 쓰지 않습니다)
 import { PDFDocument } from 'pdf-lib';
 import { isFormPath } from '../server/forms.js';
+import { isVerifiedAlumni } from '../server/member.js';
 import { fetchFile } from '../server/firebase-service.js';
 
 const PREVIEW_PAGES = 1;
 
 export async function GET(request) {
+  if (!(await isVerifiedAlumni(request))) return new Response('사업자등록증을 제출한 수료생만 볼 수 있습니다.', { status: 401, headers: { 'Cache-Control': 'private, no-store' } });
   const path = new URL(request.url).searchParams.get('path') || '';
   // 서식 폴더 안의 PDF 만 허용합니다.
   const valid = isFormPath(path) && path.toLowerCase().endsWith('.pdf');
@@ -26,7 +29,7 @@ export async function GET(request) {
         'Content-Type': 'application/pdf',
         'Content-Disposition': 'inline; filename="preview.pdf"',
         'X-Total-Pages': String(original.getPageCount()),
-        'Cache-Control': 'public, max-age=0, s-maxage=86400, stale-while-revalidate=604800',
+        'Cache-Control': 'private, no-store',
       },
     });
   } catch (error) {

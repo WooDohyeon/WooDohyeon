@@ -807,3 +807,22 @@ button.adm-stat[aria-pressed='true'] {
   opacity: 0.5;
   cursor: default;
 }
+
+/* 사업자등록증 제출 확인 */
+.adm-biz {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.adm-pill--none {
+  background: #f1f2f4;
+  color: #6b7280;
+}
+.adm-btn--small {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.adm-muted {
+  color: #9aa1ac;
+}

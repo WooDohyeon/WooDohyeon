@@ -29,3 +29,29 @@ export async function isApprovedMember(request) {
     return false;
   }
 }
+
+/**
+ * 서식 원본을 받을 수 있는 사람인지 확인합니다: 사업자등록증을 제출한 수료생(또는 관리자).
+ * 회원 정보(승인 상태 · 가입 유형 · 사업자 확인)는 본인 토큰으로만 읽히므로, 토큰이 가짜면 통과하지 못합니다.
+ */
+export async function isVerifiedAlumni(request) {
+  const token = bearerToken(request);
+  if (!token) return false;
+  let uid = '';
+  try {
+    uid = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')).user_id;
+  } catch {
+    return false;
+  }
+  if (!/^[A-Za-z0-9_-]{6,128}$/.test(uid || '')) return false;
+  try {
+    const auth = `auth=${encodeURIComponent(token)}`;
+    const response = await fetch(`${firebaseConfig.databaseURL}/users/${uid}.json?${auth}`, { signal: AbortSignal.timeout(10000) });
+    const profile = response.ok ? await response.json() : null;
+    if (profile?.status === 'approved' && profile.memberType === '수료생' && profile.bizVerified === true) return true;
+    const admin = await fetch(`${firebaseConfig.databaseURL}/users.json?shallow=true&${auth}`, { signal: AbortSignal.timeout(10000) });
+    return admin.ok;
+  } catch {
+    return false;
+  }
+}
