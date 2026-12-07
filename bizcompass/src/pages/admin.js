@@ -170,6 +170,50 @@ $('admin-apps-export').addEventListener('click', exportApplications);
 
 const appDialog = $('admin-app-dialog');
 
+let opened = null; // 상세 창에 띄운 신청서
+
+// ── 사용 예정 표를 이미지(PNG)로 저장 ──
+// 새 양식(비목 · 세목)은 9개 세목을 모두 그리고, 이전 양식은 적은 줄만 그립니다.
+function budgetTable(item) {
+  const filled = budgetOf(item);
+  if (!filled.some((row) => row.item)) return filled.map((row, index) => ({ category: String(index + 1), item: '', amount: row.amount, reason: row.reason }));
+  return APPLICATION.budget.items.map(([category, name]) => {
+    const row = filled.find((entry) => entry.category === category && entry.item === name);
+    return { category, item: name, amount: row?.amount || 0, reason: row?.reason || '' };
+  });
+}
+
+$('admin-app-image').addEventListener('click', async (event) => {
+  const item = opened;
+  if (!item) return;
+  const button = event.currentTarget;
+  const label = button.querySelector('span');
+  button.disabled = true;
+  try {
+    const { budgetImage } = await import('../lib/budget-image.js');
+    const blob = await budgetImage({
+      title: `${APPLICATION.title} 창업지원금 사용 예정`,
+      subtitle: `${item.name || '(이름 없음)'} · ${item.camp || '–'}${item.cohort ? ` ${item.cohort}기` : ''} · ${formatDate(item.createdAt)} 신청`,
+      rows: budgetTable(item),
+      total: budgetSum(item),
+      limit: APPLICATION.budget.total,
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${APPLICATION.title} 사용 예정 표 ${item.name || '신청자'}.png`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  } catch (error) {
+    console.error(error);
+    label.textContent = '저장하지 못했어요. 다시 눌러 주세요';
+    setTimeout(() => { label.textContent = '사용 예정 표 이미지로 저장'; }, 3000);
+  } finally {
+    button.disabled = false;
+  }
+});
+
 function openApplication(uid) {
   const item = state.applications.find((application) => application.uid === uid);
   if (!item) return;
@@ -177,6 +221,8 @@ function openApplication(uid) {
   $('admin-app-meta').textContent = `${item.camp || '–'}${item.cohort ? ` ${item.cohort}기` : ''} · ${formatDate(item.createdAt)} 신청`;
   const rows = [['이메일', item.email], ['전화번호', item.phone], ['신청 동기', item.motivation], ['프로젝트 계획', item.plan]];
   if (budgetOf(item).length) rows.push(['창업지원금 사용 예정', [...budgetOf(item).map((row, index) => `${budgetLabel(row, index)} : ${won(row.amount)} — ${row.reason}`), `합계 ${won(budgetSum(item))}`].join('\n')]);
+  opened = item;
+  $('admin-app-image').hidden = budgetOf(item).length === 0;
   $('admin-app-detail').innerHTML = rows.map(([name, value]) => `<div><dt>${name}</dt><dd>${esc(value || '–')}</dd></div>`).join('');
   appDialog.showModal();
 }
