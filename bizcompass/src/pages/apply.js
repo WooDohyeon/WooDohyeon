@@ -50,6 +50,7 @@ const budgetRows = document.getElementById('apply-budget-rows');
 const budgetTotal = document.getElementById('apply-budget-total');
 const won = (value) => `${Number(value || 0).toLocaleString('ko-KR')}원`;
 const amountOf = (input) => Number(input.value.replace(/\D/g, '')) || 0;
+document.getElementById('apply-budget-field').hidden = !BUDGET.enabled;
 const amountInputs = () => [...budgetRows.querySelectorAll('[data-budget-amount]')];
 
 // 비목 · 세목은 정해져 있고, 쓸 세목에만 금액과 상세 근거를 적습니다.
@@ -87,6 +88,7 @@ updateBudget();
 
 /** 표에 적은 항목들. 아무것도 적지 않은 줄은 뺍니다. */
 function readBudget() {
+  if (!BUDGET.enabled) return [];
   return [...budgetRows.children].map((row) => ({
     category: row.dataset.category,
     item: row.dataset.item,
@@ -137,6 +139,7 @@ function validate(values) {
     if (count < min) return [`${LABELS[name][0]} ${min}자 이상 적어 주세요. (지금 ${count}자)`, form.elements[name]];
     if (count > max) return [`${LABELS[name][1]} ${max}자까지 적을 수 있습니다.`, form.elements[name]];
   }
+  if (!BUDGET.enabled) return null;
   const first = budgetRows.querySelector('[data-budget-amount]');
   if (!values.budget.length) return ['창업지원금 사용 예정 표에 쓸 세목의 금액과 상세 근거를 적어 주세요.', first];
   for (const item of values.budget) {
@@ -216,6 +219,10 @@ form.addEventListener('submit', async (event) => {
   try {
     const budget = values.budget.map(({ category, item, amount, reason }) => ({ category, item, amount, reason }));
     const data = { ...values, budget, budgetTotal: budget.reduce((total, item) => total + item.amount, 0) };
+    if (!BUDGET.enabled) {
+      delete data.budget;
+      delete data.budgetTotal;
+    }
     await submitApplication(APPLICATION.program, session.uid, data);
     showDone(data, { fresh: true });
   } catch (error) {

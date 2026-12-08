@@ -88,7 +88,8 @@
                 <textarea class="input apply-text" id="apply-plan" name="plan" rows="10" required aria-describedby="apply-plan-count" placeholder="내 서비스가 무엇인지, 3주 동안 어떻게 수익을 낼 계획인지 적어 주세요."></textarea>
                 <p class="apply-count" id="apply-plan-count" data-count-for="plan"></p>
               </div>
-              <div class="field" role="group" aria-labelledby="apply-budget-label">
+              <!-- 창업지원금 사용 예정 표: 보관 중이면 숨긴 채로 둡니다. (src/data/application.js 의 budget.enabled) -->
+              <div class="field" id="apply-budget-field" role="group" aria-labelledby="apply-budget-label" hidden>
                 <span class="apply-label" id="apply-budget-label">창업지원금 사용 예정</span>
                 <p class="apply-section-hint">창업지원금 총 1,000,000원을 어디에 얼마나 쓸지, 사용할 세목에만 금액과 상세 근거를 적어 주세요. 금액 합계는 1,000,000원을 넘을 수 없습니다.</p>
                 <div class="apply-budget">

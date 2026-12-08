@@ -24,6 +24,7 @@ export const CARE_PROGRAMS = [
   },
   {
     id: 'research-project',
+    archived: true, // 보관 중: 목록 · 로드맵에 보이지 않습니다. 다시 열려면 이 줄을 지우면 됩니다. (상세페이지는 주소로만 열립니다)
     category: '시장 분석',
     status: '모집 예정',
     title: '사업 리서치 프로젝트',
@@ -33,6 +34,7 @@ export const CARE_PROGRAMS = [
   },
   {
     id: 'nxr-lab',
+    archived: true, // 보관 중: 목록 · 로드맵에 보이지 않습니다. 다시 열려면 이 줄을 지우면 됩니다. (상세페이지는 주소로만 열립니다)
     category: '실전 창업',
     status: '모집 예정',
     title: 'NXR-LAB',
@@ -42,6 +44,7 @@ export const CARE_PROGRAMS = [
   },
   {
     id: 'plan-camp',
+    archived: true, // 보관 중: 목록 · 로드맵에 보이지 않습니다. 다시 열려면 이 줄을 지우면 됩니다. (상세페이지는 주소로만 열립니다)
     category: '지원사업',
     status: '모집 예정',
     title: '사업계획서 특화 프로젝트',
