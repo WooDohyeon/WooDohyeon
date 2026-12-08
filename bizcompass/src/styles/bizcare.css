@@ -1391,8 +1391,11 @@
 }
 
 @media (min-width: 760px) {
+  /* 항목 수(5~6개)에 맞춰 한 줄로 나눕니다. */
   .mz-facts {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
   }
 
   .mz-facts > div {
