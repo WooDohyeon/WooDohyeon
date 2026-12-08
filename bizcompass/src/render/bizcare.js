@@ -23,6 +23,10 @@ export function careMark(size = 32) {
 }
 
 // 수익화 프로젝트 상세페이지 주소
+// 보관(archived)한 프로그램은 목록과 로드맵에서 뺍니다.
+const PROGRAMS = CARE_PROGRAMS.filter((program) => !program.archived);
+const ARCHIVED = new Set(CARE_PROGRAMS.filter((program) => program.archived).map((program) => program.title));
+
 const CAMP_DETAIL = CARE_PROGRAMS.find((program) => program.id === CAMP_ID)?.detail || `bizcare/programs/#${CAMP_ID}`;
 
 const navLinks = (base, active) => CARE_NAV.map((item) => `<a href="${base}${item.path}"${item.id === active ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`).join('');
@@ -89,7 +93,7 @@ export function careRuler({ base, target = '' }) {
 
 // ── 메인: 첫 화면 오른쪽 카드 (지금 모집 중인 프로그램) ──────────
 export function careHeroCard({ base }) {
-  const program = CARE_PROGRAMS.find((item) => item.status === '모집 중') || CARE_PROGRAMS[0];
+  const program = PROGRAMS.find((item) => item.status === '모집 중') || PROGRAMS[0];
   const facts = program.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
   return `<div class="hero-card">
     <span class="tag tag--accent">${esc(program.status)}</span>
@@ -102,7 +106,7 @@ export function careHeroCard({ base }) {
 
 // ── 메인: 프로그램을 한 줄씩 보여 주는 목록 ──────────────────────
 export function careProgramRows({ base }) {
-  const rows = CARE_PROGRAMS.map((program) => {
+  const rows = PROGRAMS.map((program) => {
     const open = program.status === '모집 중';
     const facts = program.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
     return `<li class="care-row">
@@ -161,7 +165,7 @@ function programCard(program, base) {
 }
 
 export function carePrograms({ limit, base }) {
-  const items = limit ? CARE_PROGRAMS.slice(0, Number(limit)) : CARE_PROGRAMS;
+  const items = limit ? PROGRAMS.slice(0, Number(limit)) : PROGRAMS;
   return `<div class="care-program-grid">${items.map((program) => programCard(program, base)).join('')}</div>`;
 }
 
@@ -193,7 +197,7 @@ export function careRoadmap({ base }) {
         </div>
         <div>
           <h4>BizCare가 함께해요</h4>
-          <ul class="care-with">${list(step.care)}</ul>
+          <ul class="care-with">${list(step.care.filter((name) => !ARCHIVED.has(name)))}</ul>
         </div>
       </div>
       <div class="care-step-links"><span>BizLab 자료</span>${links}</div>
