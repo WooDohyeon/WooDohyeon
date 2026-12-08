@@ -313,6 +313,7 @@
 .care-program-top {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start; /* 줄이 높아져도 태그는 제 크기를 지킵니다. */
   gap: 6px;
 }
 
@@ -722,6 +723,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     column-gap: 44px;
+    /* 오른쪽 정보 칸이 길어져도 왼쪽의 태그 · 제목 줄은 늘어나지 않고, 남는 높이는 설명 줄이 받습니다. */
+    grid-template-rows: auto auto 1fr;
     padding: 36px;
   }
 
