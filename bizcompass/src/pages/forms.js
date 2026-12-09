@@ -2,6 +2,7 @@ import { BASE } from './common.js';
 import { loadForms, catalogForms } from '../lib/forms.js';
 import { formCards } from '../render/forms.js';
 import { esc } from '../render/util.js';
+import { IR_CATEGORY } from '../lib/firebase-config.js';
 
 const grid = document.getElementById('form-grid');
 const tabs = document.getElementById('form-tabs');
@@ -17,14 +18,17 @@ const state = { forms: catalogForms(), category: '', query: '', loaded: false };
 function filtered() {
   const keyword = state.query.trim().toLowerCase();
   return state.forms.filter((form) => {
-    if (state.category && form.category !== state.category) return false;
+    // '전체'는 문서 서식만 보여 주고, IR자료는 그 분류를 눌렀을 때만 보여 줍니다.
+    if (state.category ? form.category !== state.category : form.category === IR_CATEGORY) return false;
     if (!keyword) return true;
     return [form.title, form.description, form.category, form.formats.join(' ')].join(' ').toLowerCase().includes(keyword);
   });
 }
 
 function renderTabs() {
-  const categories = [...new Set(state.forms.map((form) => form.category))];
+  const all = [...new Set(state.forms.map((form) => form.category))];
+  // IR자료는 문서 서식 분류 뒤, 맨 끝에 둡니다.
+  const categories = [...all.filter((name) => name !== IR_CATEGORY), ...all.filter((name) => name === IR_CATEGORY)];
   if (state.category && !categories.includes(state.category)) state.category = '';
   tabs.innerHTML = [['', '전체'], ...categories.map((name) => [name, name])]
     .map(([value, label]) => `<button type="button" class="chip" data-category="${esc(value)}" aria-pressed="${value === state.category}">${esc(label)}</button>`)

@@ -1,13 +1,16 @@
-// 서식 목록 만들기 (서버 전용) — Firebase Storage 의 forms/ 폴더를 읽습니다.
+// 서식 목록 만들기 (서버 전용) — Firebase Storage 의 forms/ 폴더(문서 서식)와 IR 자료/ 폴더(IR자료)를 읽습니다.
 import { FORM_CATALOG, FORMAT_ORDER } from '../src/data/forms.catalog.js';
-import { FORMS_FOLDER } from '../src/lib/firebase-config.js';
+import { FORMS_FOLDER, IR_FOLDER, IR_CATEGORY } from '../src/lib/firebase-config.js';
 import { listFiles, fileMetadata } from './firebase-service.js';
 
 const catalogById = new Map(FORM_CATALOG.map((form) => [form.id, form]));
 
-/** 서식 폴더 안의 파일 경로만 허용합니다. */
+// 읽는 폴더들. category 가 있으면 그 폴더의 파일은 모두 그 분류가 됩니다.
+const FOLDERS = [{ folder: FORMS_FOLDER }, { folder: IR_FOLDER, category: IR_CATEGORY }];
+
+/** 서식 · IR자료 폴더 안의 파일 경로만 허용합니다. */
 export function isFormPath(path) {
-  return typeof path === 'string' && path.startsWith(`${FORMS_FOLDER}/`) && path.length <= 200 && !path.includes('..') && !/[\u0000-\u001f\\]/.test(path) && !path.endsWith('/');
+  return typeof path === 'string' && FOLDERS.some(({ folder }) => path.startsWith(`${folder}/`)) && path.length <= 200 && !path.includes('..') && !/[\u0000-\u001f\\]/.test(path) && !path.endsWith('/');
 }
 
 function formatMonth(iso) {
@@ -32,15 +35,19 @@ function sortFormats(files) {
  */
 export async function loadForms() {
   const groups = new Map();
-  (await listFiles(FORMS_FOLDER)).forEach((path) => {
-    const parts = path.slice(FORMS_FOLDER.length + 1).split('/');
+  // 문서 서식 폴더를 읽지 못하면 실패로 보고, IR자료 폴더는 읽지 못해도 문서 서식은 그대로 보여 줍니다.
+  const lists = await Promise.all(FOLDERS.map(({ folder, category }) => (category
+    ? listFiles(folder).catch((error) => { console.error('[forms]', folder, error); return []; })
+    : listFiles(folder))));
+  FOLDERS.forEach(({ folder, category }, index) => lists[index].forEach((path) => {
+    const parts = path.slice(folder.length + 1).split('/');
     const fileName = parts.pop();
     const dot = fileName.lastIndexOf('.');
     if (dot <= 0 || !isFormPath(path)) return;
     const id = fileName.slice(0, dot);
-    if (!groups.has(id)) groups.set(id, { files: {}, category: parts[0] || '' });
+    if (!groups.has(id)) groups.set(id, { files: {}, category: category || parts[0] || '' });
     groups.get(id).files[fileName.slice(dot + 1).toLowerCase()] = { path };
-  });
+  }));
 
   const forms = await Promise.all([...groups.entries()].map(async ([id, group]) => {
     const known = catalogById.get(id);
@@ -53,7 +60,8 @@ export async function loadForms() {
     return {
       id,
       title: known?.title || id.replace(/[_-]+/g, ' '),
-      category: known?.category || group.category || '기타',
+      // 폴더로 정해진 분류(IR자료)가 카탈로그보다 우선합니다.
+      category: group.category === IR_CATEGORY ? IR_CATEGORY : known?.category || group.category || '기타',
       description: known?.description || '',
       updated,
       pages: known?.pages || null,
