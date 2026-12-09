@@ -244,7 +244,7 @@ export function mzFacts() {
   return `<dl class="mz-facts">${MONETIZATION.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
 }
 
-// 창업지원금: 첫 수익 1,000원 → 창업지원금 100만 원
+// 창업지원금: 첫 수익 1,000원 → 창업지원금 50만 원
 export function mzReward() {
   const item = MONETIZATION.reward;
   const side = (data, cls) => `<div class="mz-reward-side ${cls}">
