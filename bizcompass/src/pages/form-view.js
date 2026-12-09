@@ -1,8 +1,9 @@
-import { BASE, watchAccess, gateBox, openLoginModal } from './common.js';
+import { BASE, watchAccess, tierGateBox, openTierModal } from './common.js';
 import { loadForm, fetchFormFile } from '../lib/forms.js';
 import { getIdToken } from '../lib/auth.js';
 import { FORM_CATALOG, FORMAT_INFO } from '../data/forms.catalog.js';
 import { esc, icon } from '../render/util.js';
+import { IR_CATEGORY } from '../lib/firebase-config.js';
 
 const id = new URLSearchParams(location.search).get('id') || '';
 const title = document.getElementById('form-title');
@@ -27,6 +28,8 @@ function showInfo(form) {
   ].filter(([, value]) => value);
   facts.innerHTML = rows.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('');
   facts.hidden = rows.length === 0;
+  // IR자료는 정보 칸을 위에 가로로 두고 뷰어를 넓게 씁니다. (문서 서식은 왼쪽 정보 칸 + 오른쪽 뷰어)
+  document.querySelector('.form-view').classList.toggle('form-view--ir', form.category === IR_CATEGORY);
   document.title = `${form.title} | OZ BizLab`;
 }
 
@@ -39,19 +42,25 @@ function showState(heading, text) {
   </div>`;
 }
 
-const PREVIEW_PAGES = 1;
-let level = 'guest';
+// 서식 상세 · 다운로드는 사업자등록증을 제출한 수료생(verified)에게만 열립니다. 서버(api/form-file)도 같은 조건으로 막습니다.
+let open = false;
 
 let current = null; // 지금 보고 있는 서식
-let previewUrl = '';
+let closeViewer = null; // 띄워 둔 PDF 뷰어를 치우는 함수
+
+const IR_NOTICE = 'IR 자료는 무분별한 공유 및 유출을 방지하기 위해 다운로드 기능을 제공하지 않습니다.';
 
 function showDownloads(form) {
+  // IR자료는 화면에서 보기만 할 수 있고 내려받을 수 없습니다.
+  if (form.category === IR_CATEGORY) {
+    downloads.innerHTML = `<p class="download-note">${icon('lock', 16)}<span>${esc(IR_NOTICE)}</span></p>`;
+    return;
+  }
   downloads.innerHTML = form.formats.map((ext) => {
     const body = `${icon('download', 18)}<span><b>${esc(formatLabel(ext))}</b><small>${esc(formatHint(ext))}</small></span>`;
-    // 비회원은 누르면 로그인 안내가 뜨고, 회원은 서버에서 파일을 받아 저장합니다.
-    return level === 'member'
+    return open
       ? `<button type="button" class="download-btn" data-download="${esc(ext)}">${body}</button>`
-      : `<button type="button" class="download-btn" data-needs-login>${body}</button>`;
+      : `<button type="button" class="download-btn" data-needs-tier>${body}</button>`;
   }).join('');
 }
 
@@ -66,12 +75,12 @@ function saveBlob(blob, fileName) {
 }
 
 downloads.addEventListener('click', async (event) => {
-  if (event.target.closest('[data-needs-login]')) {
-    openLoginModal(level, '서식 다운로드는 회원만 이용할 수 있습니다.');
+  if (event.target.closest('[data-needs-tier]')) {
+    openTierModal('forms');
     return;
   }
   const button = event.target.closest('[data-download]');
-  if (!button || button.disabled || !current) return;
+  if (!button || button.disabled || !current || current.category === IR_CATEGORY) return;
   const ext = button.dataset.download;
   const small = button.querySelector('small');
   button.disabled = true;
@@ -88,10 +97,14 @@ downloads.addEventListener('click', async (event) => {
   }
 });
 
-// toolbar=0 · navpanes=0: 브라우저 PDF 뷰어의 도구 모음(확대·인쇄·저장 등)과 옆 패널을 숨깁니다.
-const frame = (src, name) => `<iframe class="viewer-frame" src="${esc(src)}#toolbar=0&navpanes=0&view=FitH" title="${esc(name)} 미리보기"></iframe>`;
-
 async function showViewer(form, run) {
+  if (!open) {
+    viewer.setAttribute('aria-busy', 'false');
+    viewer.innerHTML = `<div class="viewer-state viewer-state--gate">${tierGateBox('forms')}
+      <a class="btn" href="${BASE}forms/">${icon('back', 18)} 서식 목록으로</a>
+    </div>`;
+    return;
+  }
   const pdf = form.files.pdf;
   if (!pdf) {
     viewer.setAttribute('aria-busy', 'false');
@@ -101,57 +114,23 @@ async function showViewer(form, run) {
     </div>`;
     return;
   }
-  if (level === 'member') {
-    // 회원: 로그인 토큰으로 전체 PDF 를 받아 보여 줍니다.
-    try {
-      const blob = await fetchFormFile(pdf.path, await getIdToken(), BASE);
-      if (run !== rendered) return;
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      previewUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
-      viewer.innerHTML = frame(previewUrl, form.title);
-    } catch (error) {
-      console.error(error);
-      if (run !== rendered) return;
-      viewer.innerHTML = `<div class="viewer-state">
-        <h2>미리보기를 불러오지 못했어요</h2>
-        <p>잠시 후 새로고침해 주세요.</p>
-      </div>`;
-    }
-    viewer.setAttribute('aria-busy', 'false');
-    return;
+  try {
+    const blob = await fetchFormFile(pdf.path, await getIdToken(), BASE);
+    if (run !== rendered) return;
+    const { showPdf } = await import('../lib/pdf-viewer.js');
+    const close = await showPdf(viewer, await blob.arrayBuffer(), { base: BASE, title: form.title });
+    closeViewer?.();
+    closeViewer = close;
+  } catch (error) {
+    console.error(error);
+    if (run !== rendered) return;
+    viewer.innerHTML = `<div class="viewer-state">
+      <h2>미리보기를 불러오지 못했어요</h2>
+      <p>잠시 후 새로고침해 주세요.</p>
+    </div>`;
   }
   viewer.setAttribute('aria-busy', 'false');
-  // 비회원 · 승인 대기: 서버에서 첫 쪽만 잘라 온 미리보기.
-  // 첫 쪽을 지나 더 내려가면 뷰어 전체를 가리고 로그인 안내를 띄웁니다.
-  const rest = form.pages ? Math.max(0, form.pages - PREVIEW_PAGES) : null;
-  viewer.innerHTML = `<div class="viewer-lock" data-lock>
-      ${frame(`${BASE}api/form-preview/?path=${encodeURIComponent(pdf.path)}`, form.title).replace('class="viewer-frame"', 'class="viewer-frame viewer-frame--page" tabindex="-1"')}
-      <div data-lock-end></div>
-      <div class="viewer-next" aria-hidden="true"><div class="page-blank"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
-      <div class="viewer-cover" data-lock-cover hidden>
-        <div class="viewer-cover-box">${gateBox(level, {
-          title: rest ? `나머지 ${rest}페이지는 로그인 후 볼 수 있어요` : `${PREVIEW_PAGES}페이지 이후는 로그인 후 볼 수 있어요`,
-          text: '로그인하면 전체 내용을 보고 PDF · DOCX 파일을 내려받을 수 있습니다.',
-        })}</div>
-      </div>
-    </div>`;
-  updateLock();
 }
-
-/** 첫 쪽의 끝이 화면 가운데를 지나 올라가면 뷰어를 가립니다. 한 번 가려지면 다시 올라가도 그대로 둡니다. */
-let locked = false;
-function updateLock() {
-  const end = viewer.querySelector('[data-lock-end]');
-  const cover = viewer.querySelector('[data-lock-cover]');
-  if (!end || !cover) return;
-  if (!locked && end.getBoundingClientRect().top < innerHeight * 0.5) locked = true;
-  if (cover.hidden === !locked) return;
-  cover.hidden = !locked;
-  viewer.querySelector('[data-lock]').classList.toggle('is-locked', locked);
-}
-
-addEventListener('scroll', updateLock, { passive: true });
-addEventListener('resize', updateLock);
 
 let rendered = 0;
 async function init() {
@@ -176,6 +155,12 @@ async function init() {
 
   showInfo(form);
   current = form;
+  if (!open) {
+    // 등급이 모자라면 파일이 있든 없든 안내만 보여 줍니다.
+    downloads.innerHTML = '';
+    showViewer(form, run);
+    return;
+  }
   if (!form.available) {
     showState('서식 파일을 준비하고 있어요', '파일이 등록되면 이곳에서 미리 보고 내려받을 수 있습니다.');
     return;
@@ -185,6 +170,6 @@ async function init() {
 }
 
 watchAccess((access) => {
-  level = access.level;
+  open = access.tier === 'verified';
   init();
 });

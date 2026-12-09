@@ -11,7 +11,7 @@ import { FORM_CATALOG } from '../data/forms.catalog.js';
 import { CAMPS, COHORTS } from '../data/membership.js';
 import { esc, icon, brandMark } from './util.js';
 import { KAKAO_MENTORING_URL } from '../data/bizcare.js';
-import { careHeader, careFooter, careMark, careJourney, careStats, carePrograms, careRoadmap, mentorAreas, mentorMethods, mentorFaq } from './bizcare.js';
+import { careHeader, careFooter, careMark, careRuler, careHeroCard, careProgramRows, careProgramRule, carePrograms, careProgramNotes, careRoadmap, mentorAreas, mentorMethods, mentorFaq, mzFacts, mzReward, mzWorries, mzChanges, mzLoop, mzRequirement, mzCurriculum, mzFaq, rsFacts, rsFlow, rsViews, rsWeek, rsItems, rsCompare, nxFacts, nxChanges, nxBenefits, nxRules, nxRequirement, plFacts, plWorries, plSteps, plParts, plLinks, plFaq } from './bizcare.js';
 
 function stats() {
   const items = [
@@ -50,12 +50,44 @@ export const renderers = {
   'care-header': careHeader,
   'care-footer': careFooter,
   'care-mark': ({ size }) => careMark(Number(size) || 32),
-  'care-journey': careJourney,
-  'care-stats': careStats,
+  'care-ruler': careRuler,
+  'care-hero-card': careHeroCard,
+  'care-program-rows': careProgramRows,
+  'care-program-rule': careProgramRule,
   'care-programs': carePrograms,
+  'care-program-notes': careProgramNotes,
   'care-roadmap': careRoadmap,
   'mentor-areas': mentorAreas,
   'mentor-methods': mentorMethods,
   'kakao-mentoring-url': () => KAKAO_MENTORING_URL,
   'mentor-faq': mentorFaq,
+  // 수익화 프로젝트 상세페이지
+  'mz-facts': mzFacts,
+  'mz-reward': mzReward,
+  'mz-worries': mzWorries,
+  'mz-changes': mzChanges,
+  'mz-loop': mzLoop,
+  'mz-requirement': mzRequirement,
+  'mz-curriculum': mzCurriculum,
+  'mz-faq': mzFaq,
+  // 사업 리서치 프로젝트 상세페이지
+  'rs-facts': rsFacts,
+  'rs-flow': rsFlow,
+  'rs-views': rsViews,
+  'rs-week': rsWeek,
+  'rs-items': rsItems,
+  'rs-compare': rsCompare,
+  // NXR-LAB 상세페이지
+  'nx-facts': nxFacts,
+  'nx-changes': nxChanges,
+  'nx-benefits': nxBenefits,
+  'nx-rules': nxRules,
+  'nx-requirement': nxRequirement,
+  // 사업계획서 특화 프로젝트 상세페이지
+  'pl-facts': plFacts,
+  'pl-worries': plWorries,
+  'pl-steps': plSteps,
+  'pl-parts': plParts,
+  'pl-links': plLinks,
+  'pl-faq': plFaq,
 };

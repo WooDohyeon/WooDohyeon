@@ -6,6 +6,18 @@ const HINT_KEY = 'bizcompass.auth';
 export const REFERENCES_CACHE_KEY = 'bizcompass.references';
 const USERS_URL = `${firebaseConfig.databaseURL}/users`;
 
+// ── 회원 등급 ───────────────────────────────────────────────────
+// guest    : 비회원 (로그인하지 않았거나 승인 대기 중)
+// student  : 승인된 수강생
+// alumni   : 승인된 수료생 — OZ BizCare 전체 이용
+// verified : 사업자등록증을 제출한 수료생 (관리자 포함) — 서식 상세 · 다운로드까지 모든 기능 이용
+export function tierOf(session) {
+  if (!session || session.status !== 'approved') return 'guest';
+  if (session.isAdmin) return 'verified';
+  if (session.memberType !== '수료생') return 'student';
+  return session.bizVerified ? 'verified' : 'alumni';
+}
+
 // ── 로그인 상태 힌트 ────────────────────────────────────────────
 // 로그인한 적이 없는 방문자에게는 인증 SDK 를 내려받지 않도록, 로그인 여부만 브라우저에 적어 둡니다.
 export function readHint() {
@@ -18,7 +30,7 @@ export function readHint() {
 
 function writeHint(session) {
   try {
-    if (session) localStorage.setItem(HINT_KEY, JSON.stringify({ name: session.name, status: session.status }));
+    if (session) localStorage.setItem(HINT_KEY, JSON.stringify({ name: session.name, status: session.status, tier: session.tier || tierOf(session) }));
     else {
       localStorage.removeItem(HINT_KEY);
       sessionStorage.removeItem(REFERENCES_CACHE_KEY); // 로그아웃하면 이 탭에 보관한 회원 전용 목록도 지웁니다.
@@ -90,14 +102,14 @@ async function isAdmin(user) {
 async function loadSession(user) {
   const profile = await loadProfile(user);
   const session = toSession(user, profile);
-  if (session.status !== 'approved' && (await isAdmin(user))) {
-    return { ...session, name: profile?.name || '관리자', status: 'approved', isAdmin: true };
+  if (session.tier !== 'verified' && (await isAdmin(user))) {
+    return { ...session, name: profile?.name || '관리자', status: 'approved', isAdmin: true, tier: 'verified' };
   }
   return session;
 }
 
 function toSession(user, profile) {
-  return {
+  const session = {
     uid: user.uid,
     email: user.email,
     name: profile?.name || user.displayName || user.email,
@@ -105,9 +117,11 @@ function toSession(user, profile) {
     camp: profile?.camp || '',
     cohort: profile?.cohort || null,
     status: profile?.status || 'pending',
+    bizVerified: profile?.bizVerified === true, // 관리자가 사업자등록증 제출을 확인한 수료생
     hasProfile: Boolean(profile),
     isAdmin: false,
   };
+  return { ...session, tier: tierOf(session) };
 }
 
 /** 회원가입: 계정을 만들고 가입 정보를 승인 대기 상태로 저장합니다. */
@@ -192,6 +206,7 @@ const MESSAGES = {
   'profile-write-failed': '가입 정보를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',
   'not-admin': '관리자 계정이 아닙니다. 관리자 계정으로 로그인해 주세요.',
   'members-load-failed': '회원 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
+  'applications-load-failed': '신청서 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
   'status-save-failed': '상태를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',
 };
 

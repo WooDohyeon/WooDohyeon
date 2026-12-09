@@ -1,5 +1,6 @@
 import { esc, icon } from './util.js';
 import { FORM_CATALOG, FORMAT_INFO } from '../data/forms.catalog.js';
+import { FORM_THUMBS } from '../data/form-thumbs.js';
 
 const formatLabel = (ext) => FORMAT_INFO[ext]?.label || ext.toUpperCase();
 
@@ -11,13 +12,18 @@ const formatLabel = (ext) => FORMAT_INFO[ext]?.label || ext.toUpperCase();
 export function formCard(form, base) {
   const formats = form.formats?.length ? form.formats.map(formatLabel) : ['PDF'];
   const pending = form.available === false;
-  return `<a class="form-card${pending ? ' is-pending' : ''}" href="${base}forms/view/?id=${encodeURIComponent(form.id)}">
-    <div class="form-preview" aria-hidden="true">
+  // IR자료는 PDF 첫 장 썸네일로, 문서 서식(과 썸네일이 없는 자료)은 기본 문서 그림으로 보여 줍니다.
+  const thumb = FORM_THUMBS[String(form.id).normalize('NFC')];
+  const preview = thumb
+    ? `<div class="form-preview form-preview--wide" aria-hidden="true"><img src="${base}form-thumbs/${thumb.file}" alt="" loading="lazy" decoding="async" /><span class="form-file">${esc(formats[0])}</span></div>`
+    : `<div class="form-preview" aria-hidden="true">
       <div class="form-sheet">
         <span></span><span></span><span></span><span></span><span></span>
       </div>
       <span class="form-file">${esc(formats[0])}</span>
-    </div>
+    </div>`;
+  return `<a class="form-card${pending ? ' is-pending' : ''}" href="${base}forms/view/?id=${encodeURIComponent(form.id)}">
+    ${preview}
     <div class="form-body">
       <div class="form-meta">
         <span class="tag tag--second">${esc(form.category)}</span>

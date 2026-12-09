@@ -31,16 +31,23 @@ Vercel 프로젝트는 Root Directory 를 `bizcompass` 로 지정해 연결하�
 | `/references/` | 레퍼런스 | **Firebase Realtime Database** |
 | `/forms/`, `/forms/view/?id=…` | 서식 | **Firebase Storage** |
 | `/signup/`, `/login/` | 회원가입 · 로그인(내 계정) | **Firebase Authentication** + Realtime Database |
-| `/admin/` | 관리자 페이지: 회원 승인 관리 (관리자 계정으로 따로 로그인) | Realtime Database `users` |
+| `/admin/` | 관리자 페이지: 회원 승인 관리, 수익화 프로젝트 신청서 목록 (관리자 계정으로 따로 로그인) | Realtime Database `users`, `applications` |
 | `/bizcare/` | **OZ BizCare** (수료생 공간) 메인 | `src/data/bizcare.js` |
 | `/bizcare/programs/` | 수료생 프로그램 | `src/data/bizcare.js` |
+| `/bizcare/programs/monetization/` | 수익화 프로젝트 상세페이지 (3주 온라인 커리큘럼) | `src/data/bizcare.js` 의 `MONETIZATION` |
+| `/bizcare/programs/monetization/apply/` | 수익화 프로젝트 신청서 작성 (승인된 회원만) | Realtime Database `applications/monetization-camp/{uid}` |
+| `/bizcare/programs/research/` | 사업 리서치 프로젝트 상세페이지 (4주, 매주 기업 2곳 분석 · 발표) | `src/data/bizcare.js` 의 `RESEARCH` |
+| `/bizcare/programs/nxr-lab/` | NXR-LAB 상세페이지 (3개월 오프라인 상주) | `src/data/bizcare.js` 의 `NXR_LAB` |
+| `/bizcare/programs/business-plan/` | 사업계획서 특화 프로젝트 상세페이지 (초안 제출 → 첨삭 → 1:1 리뷰) | `src/data/bizcare.js` 의 `PLAN` |
 | `/bizcare/roadmap/` | 수료 후 창업 로드맵 | `src/data/bizcare.js` |
 | `/bizcare/mentoring/` | 멘토링 (카톡 멘토링 · 1:1 온라인 멘토링 · 자주 묻는 질문) | `src/data/bizcare.js` |
 
 ## 디자인
 
-- 색상 (60 · 30 · 10): 메인 `#ECEBE6`, 세컨드 `#2A2D34`, 어센트 `#2F5BFF` — `src/styles/main.css` 맨 위 `:root` 에서 바꿉니다.
-- OZ BizCare 색상: 메인 `#F4EFE6`, 세컨드 `#213B35`, 어센트 `#D9481F` — `src/styles/bizcare.css` 맨 위에서 바꿉니다. BizCare 페이지는 `<html data-site="bizcare">` 와 `<!--@head site="bizcare"-->`, `<!--@care-header-->` · `<!--@care-footer-->` 를 씁니다.
+- 구성: 짙은 첫 화면 → 흰색 구간과 옅은 회색 띠 구간을 번갈아 배치합니다. 카드는 테두리 · 그림자 없이 둥글게, 버튼은 살짝 둥근 네모입니다.
+- 헤더: 두 줄입니다. 윗줄은 로고 · 지금 공간 · 다른 공간으로 가는 링크 · 로그인, 아랫줄은 메뉴와 (BizCare 만) 신청 버튼. `src/render/layout.js` 의 `siteHeader` 를 두 공간이 함께 씁니다.
+- OZ BizLab 색: 짙은 면 `#1B212B`, 강조 `#2F5BFF`(파랑), 회색 띠 `#F2F4F6` — `src/styles/main.css` 맨 위 `:root` 에서 바꿉니다.
+- OZ BizCare 색: 짙은 면 `#1B2B27`(딥 그린), 강조 `#D9481F`(코랄), 회색 띠 `#F3F4F1` — `src/styles/bizcare.css` 맨 위에서 바꿉니다. BizCare 페이지는 `<html data-site="bizcare">` 와 `<!--@head site="bizcare"-->`, `<!--@care-header-->` · `<!--@care-footer-->` 를 씁니다.
 - 폰트: Pretendard (npm 패키지로 함께 빌드)
 
 ## Firebase

@@ -25,10 +25,36 @@ export const NAV = [
   { id: 'bizcare', label: 'OZ BizCare', note: '수료생 공간', path: 'bizcare/', switch: true },
 ];
 
+// 상단 메뉴에는 넣지 않고(윗줄의 공간 이동 링크로 따로 보여 줍니다) 바닥글에만 넣는 메뉴: switch
 function navItem(item, base, active) {
-  if (item.switch) return `<a class="nav-switch" href="${base}${item.path}" aria-label="${esc(item.label)} (${esc(item.note)})으로 이동">${esc(item.label)}</a>`;
   if (item.soon) return `<button type="button" class="nav-soon" data-soon="${esc(item.label)}" aria-haspopup="dialog">${esc(item.label)}</button>`;
   return `<a href="${base}${item.path}"${item.id === active ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`;
+}
+
+/**
+ * 두 줄 헤더 (OZ BizLab · OZ BizCare 공용)
+ * - 윗줄: 로고 · 지금 공간 · 다른 공간으로 가는 링크 · 로그인
+ * - 아랫줄: 메뉴 · (있으면) 신청 버튼
+ */
+export function siteHeader({ base, home, name, mark, pill, other, links, cta = '' }) {
+  return `<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <div class="site-top">
+    <div class="wrap">
+      <a class="brand" href="${home}" aria-label="${name} 홈">${mark}<span>${name}</span></a>
+      <span class="site-pill">${pill}</span>
+      <a class="site-other" href="${other.href}">${other.label}</a>
+      <div class="site-auth" data-auth>
+        <a class="auth-link" href="${base}login/">${icon('user', 18)}<span>로그인</span></a>
+        <a class="auth-join" href="${base}signup/">회원가입</a>
+      </div>
+    </div>
+  </div>
+  <div class="site-sub">
+    <div class="wrap">
+      <nav class="site-nav" aria-label="주요 메뉴">${links}</nav>
+      ${cta}
+    </div>
+  </div>`;
 }
 
 export function head({ title = '', description, robots = '', site = '', base }) {
@@ -49,24 +75,22 @@ export function head({ title = '', description, robots = '', site = '', base }) 
     <meta property="og:description" content="${esc(description)}" />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="${base}favicon.svg" />
-    <script>try{var h=JSON.parse(localStorage.getItem('bizcompass.auth')||'null');if(h&&h.status==='approved')document.documentElement.setAttribute('data-member','')}catch(e){}</script>
+    <script>try{var h=JSON.parse(localStorage.getItem('bizcompass.auth')||'null');if(h&&h.status==='approved')document.documentElement.setAttribute('data-member','');document.documentElement.setAttribute('data-tier',(h&&h.tier)||'guest')}catch(e){}</script>
     <link rel="stylesheet" href="/src/styles/main.css" />${care ? `
     <link rel="stylesheet" href="/src/styles/bizcare.css" />` : ''}`;
 }
 
 export function header({ active = '', base }) {
-  const links = NAV.map((item) => navItem(item, base, active)).join('');
-  return `<a class="skip-link" href="#main">본문으로 건너뛰기</a>
-  <header class="site-header">
-    <div class="wrap site-header-inner">
-      <a class="brand" href="${base}" aria-label="${SITE.name} 홈">${brandMark(32)}<span>${SITE.name}</span></a>
-      <nav class="site-nav" aria-label="주요 메뉴">${links}</nav>
-      <div class="site-auth" data-auth>
-        <a class="auth-link" href="${base}login/">${icon('user', 18)}<span>로그인</span></a>
-        <a class="auth-join" href="${base}signup/">회원가입</a>
-      </div>
-    </div>
-  </header>`;
+  const links = NAV.filter((item) => !item.switch).map((item) => navItem(item, base, active)).join('');
+  return siteHeader({
+    base,
+    home: base,
+    name: SITE.name,
+    mark: brandMark(28),
+    pill: '수강생 공간',
+    other: { href: `${base}bizcare/`, label: CARE.name },
+    links,
+  });
 }
 
 export function footer({ base }) {

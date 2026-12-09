@@ -2,30 +2,33 @@
 
 /* ────────────────────────────────────────────────────────────
    디자인 토큰
-   색상 비율 60 · 30 · 10
-   - main   #ECEBE6 : 페이지 바탕 (60%)
-   - second #2A2D34 : 큰 면·강조 영역 (30%)
-   - accent #2F5BFF : 버튼·표시·포인트 (10%)
+   - 바탕은 흰색, 구간을 나눌 때는 옅은 회색 띠(--band)를 번갈아 씁니다.
+   - second : 첫 화면 · 배너 같은 짙은 면
+   - accent : 버튼 · 강조 (OZ BizLab 파랑 #2F5BFF)
+   - 굵은 테두리 · 그림자는 쓰지 않습니다. 카드는 테두리 없이 둥글게.
    ──────────────────────────────────────────────────────────── */
 :root {
-  --main: #ecebe6;
-  --second: #2a2d34;
-  --on-second: #ecebe6; /* 세컨드 위에 올라가는 글자·아이콘 */
+  --main: #ffffff;
+  --band: #f2f4f6; /* 회색 띠 구간 · 흰 바탕 위의 카드 */
+  --second: #1b212b;
+  --second-2: #272f3b; /* 짙은 면 위의 카드 */
+  --on-second: #ffffff; /* 세컨드 위에 올라가는 글자·아이콘 */
+  --on-second-soft: #b0b8c1;
   --accent: #2f5bff;
   --on-accent: #ffffff; /* 어센트 위에 올라가는 글자·아이콘 */
-  --accent-soft: #8fa6ff; /* 어두운 면 위에서 쓰는 밝은 어센트 */
+  --accent-soft: #a9bcff; /* 어두운 면 위에서 쓰는 밝은 어센트 */
 
-  --ink: #15171c;
-  --ink-soft: #474a52;
-  --ink-faint: #6b6e76;
-  --surface: #f6f5f1;
-  --line: rgba(21, 23, 28, 0.16);
+  --ink: #191f28;
+  --ink-soft: #4e5968;
+  --ink-faint: #6b7684;
+  --surface: var(--band); /* 카드 면: 흰 바탕에서는 회색, 회색 띠 안에서는 흰색 */
+  --line: #e5e8eb;
 
-  --radius-lg: 32px;
-  --radius: 22px;
-  --radius-sm: 14px;
-  --border: 1.5px solid var(--ink);
-  --shadow: 5px 5px 0 var(--ink);
+  --radius-lg: 20px;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --border: 1px solid var(--line);
+  --shadow: none;
   --wrap: 1200px;
   --gutter: clamp(16px, 4vw, 40px);
 
@@ -142,28 +145,30 @@ h1, h2, h3 {
   font-weight: 800;
 }
 
+/* 제목 위의 짧은 머리말 */
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  display: block;
   font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
-  color: inherit;
+  color: var(--accent);
 }
 
-.eyebrow::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: 1.5px solid currentColor;
+.hero .eyebrow,
+.page-hero .eyebrow,
+.cta-band .eyebrow,
+.dest-card--second .eyebrow {
+  color: var(--on-second-soft);
 }
 
 /* 강조 단어 */
 .hl {
   color: var(--accent);
+}
+
+.hero .hl,
+.page-hero .hl,
+.cta-band .hl {
+  color: var(--accent-soft);
 }
 
 /* ── 버튼 · 태그 · 칩 ─────────────────────────────────────── */
@@ -172,50 +177,47 @@ h1, h2, h3 {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 52px;
-  padding: 12px 24px;
-  border: var(--border);
-  border-radius: 999px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 10px;
   background: var(--surface);
   color: var(--ink);
+  font-size: 0.9375rem;
   font-weight: 700;
   line-height: 1.2;
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  transition: filter 0.16s ease;
 }
 
 .btn:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: var(--shadow);
-}
-
-.btn:active {
-  transform: none;
-  box-shadow: none;
+  filter: brightness(0.95);
 }
 
 .btn--accent { background: var(--accent); color: var(--on-accent); }
+.btn--accent:hover { filter: brightness(1.08); }
 .btn--second { background: var(--second); color: var(--on-second); }
-.btn--main { background: var(--main); }
-.btn--ink { background: var(--ink); color: var(--main); }
-.btn--ink:hover { box-shadow: 5px 5px 0 var(--accent); }
+.btn--second:hover { filter: brightness(1.25); }
+.btn--main { background: #ffffff; color: var(--ink); }
+.btn--ink { background: var(--ink); color: #ffffff; }
 
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
-  border: 1px solid var(--ink);
-  border-radius: 999px;
-  background: transparent;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  /* 반투명이라 흰 면 · 회색 면 어디에 올려도 보입니다. */
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
   line-height: 1.4;
   white-space: nowrap;
 }
 
 .tag--second { background: var(--second); color: var(--on-second); }
 .tag--accent { background: var(--accent); color: var(--on-accent); }
-.tag--plain { border-color: var(--line); color: var(--ink-soft); }
+.tag--plain { color: var(--ink-soft); }
 
 .chips {
   display: flex;
@@ -268,49 +270,55 @@ h1, h2, h3 {
   color: var(--ink-soft);
 }
 
-/* ── 헤더 ─────────────────────────────────────────────────── */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: color-mix(in srgb, var(--main) 88%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: var(--border);
+/* ── 헤더: 두 줄 (윗줄: 로고 · 공간 이동 · 로그인 / 아랫줄: 메뉴 · 신청 버튼) ── */
+.site-top {
+  background: var(--main);
+  border-bottom: 1px solid var(--line);
 }
 
-.site-header-inner {
+.site-top .wrap {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 68px;
+  gap: 14px;
+  min-height: 56px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-size: 1.1875rem;
+  gap: 8px;
+  font-size: 1.0625rem;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
 .brand-mark {
   flex: none;
-  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.brand:hover .brand-mark {
-  transform: rotate(-14deg);
+/* 지금 있는 공간 */
+.site-pill {
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: var(--band);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-.site-nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
+/* 다른 공간(OZ BizLab ↔ OZ BizCare)으로 이동 */
+.site-other {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.site-other:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* 로그인 · 회원가입 / 내 계정 */
@@ -318,20 +326,20 @@ h1, h2, h3 {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding-left: 12px;
-  border-left: 1px solid var(--line);
+  margin-left: auto;
 }
 
 .auth-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 8px 12px;
+  min-height: 40px;
+  padding: 6px 10px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 8px;
   background: none;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -340,48 +348,45 @@ h1, h2, h3 {
   display: none;
 }
 
-.auth-link:hover span {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.auth-link:hover {
+  background: var(--band);
 }
 
 .auth-join {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding: 6px 16px;
-  border: var(--border);
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--band);
+  font-size: 0.875rem;
   font-weight: 700;
   white-space: nowrap;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .auth-join:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--line);
 }
 
 .auth-user {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 40px;
+  font-size: 0.875rem;
   font-weight: 700;
-  white-space: nowrap;
 }
 
 .auth-avatar {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border: var(--border);
+  flex: none;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--second);
+  color: var(--on-second);
+  font-size: 0.8125rem;
   font-weight: 800;
 }
 
@@ -389,64 +394,93 @@ h1, h2, h3 {
   max-width: 9em;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.site-nav a,
-.site-nav .nav-soon {
+/* 아랫줄: 스크롤해도 위에 붙어 있습니다. */
+.site-sub {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--main);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-sub .wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.site-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.site-nav a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 8px 16px;
-  border: 1.5px solid transparent;
-  border-radius: 999px;
-  font-weight: 700;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink-soft);
   white-space: nowrap;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
-/* OZ BizCare ↔ OZ BizLab: 다른 공간으로 넘어가는 메뉴는 둥근 알약 모양 대신 네모 박스로 강조합니다.
-   그림자 색은 넘어갈 공간의 대표색입니다. (BizLab → BizCare 코랄, BizCare → BizLab 파랑) */
-.site-nav .nav-soon,
-.site-nav .nav-switch {
-  --switch-color: #d9481f;
-  margin-left: 8px;
-  min-height: 40px;
-  padding: 6px 14px;
-  border: var(--border);
-  border-radius: 8px;
-  background: var(--surface);
+.site-nav a:hover {
   color: var(--ink);
-  font: inherit;
-  font-weight: 800;
-  box-shadow: 3px 3px 0 var(--switch-color);
-  cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
-.site-nav .nav-soon:hover,
-.site-nav .nav-switch:hover {
-  border-color: var(--ink);
-  background: var(--switch-color);
-  color: #ffffff;
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--ink);
+.site-nav a[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 700;
 }
 
-/* 상단 메뉴: 타원형 배경 대신 밑줄로 표시합니다. (지금 페이지: 진한 밑줄 · 마우스를 올렸을 때: 옅은 밑줄) */
-.site-nav a:not(.nav-switch):not(.nav-camp) {
-  text-decoration: underline 2px transparent;
-  text-underline-offset: 8px;
-  transition: text-decoration-color 0.16s ease;
+.site-cta {
+  flex: none;
+  margin-left: auto;
 }
 
-.site-nav a:not(.nav-switch):not(.nav-camp):hover {
-  text-decoration-color: var(--line);
+/* '수익화 프로젝트' 와 '신청하기' 사이는 글자 한 칸만 띄웁니다. */
+.site-cta.btn {
+  gap: 0.28em;
 }
 
-.site-nav a:not(.nav-switch):not(.nav-camp)[aria-current='page'] {
-  text-decoration-color: var(--ink);
-  text-decoration-thickness: 3px;
-  font-weight: 800;
+@media (max-width: 599px) {
+  .site-top .wrap {
+    gap: 10px;
+    min-height: 52px;
+  }
+
+  .site-other,
+  .site-cta-long,
+  .auth-name,
+  .auth-logout {
+    display: none;
+  }
+
+  .site-sub .wrap {
+    min-height: 52px;
+  }
+
+  .site-nav {
+    gap: 20px;
+  }
+
+  .site-cta.btn {
+    min-height: 38px;
+    padding-inline: 12px;
+    font-size: 0.8125rem;
+  }
 }
 
 /* ── 섹션 공통 ────────────────────────────────────────────── */
@@ -458,23 +492,15 @@ h1, h2, h3 {
   padding-top: clamp(32px, 5vw, 56px);
 }
 
-.section--line {
-  border-block: var(--border);
-}
-
+/* 회색 띠 구간: 흰 구간과 번갈아 써서 내용을 나눕니다. 띠 안의 카드는 흰색이 됩니다. */
+.section--line,
 .section--second {
-  background: var(--second);
-  color: var(--on-second);
-  border-block: var(--border);
+  background: var(--band);
+  --surface: #ffffff;
 }
 
 .page-hero + .section--second {
-  margin-top: clamp(32px, 5vw, 56px);
-  padding-top: clamp(48px, 7vw, 88px);
-}
-
-.section--second .hl {
-  color: var(--accent-soft);
+  margin-top: 0;
 }
 
 .section-head {
@@ -505,27 +531,16 @@ h1, h2, h3 {
   }
 }
 
-.section--second .section-head > p {
-  color: color-mix(in srgb, var(--on-second) 78%, transparent);
-}
-
 .section-foot {
   display: flex;
   justify-content: center;
   margin-top: clamp(28px, 4vw, 44px);
 }
 
-/* 어두운(세컨드) 면 위에서는 그림자·초점 표시를 밝은 어센트로 */
-.section--second .btn:hover,
-.cta-band .btn:hover {
-  box-shadow: 5px 5px 0 var(--accent-soft);
-}
-
-.section--second :focus-visible,
 .cta-band :focus-visible,
-.notice-panel :focus-visible,
-.hero-visual :focus-visible,
-.site-footer :focus-visible {
+.hero :focus-visible,
+.page-hero :focus-visible,
+.dest-card--second :focus-visible {
   outline-color: var(--accent-soft);
 }
 
@@ -619,7 +634,7 @@ h1, h2, h3 {
   border: var(--border);
   border-radius: var(--radius-lg);
   background: var(--second);
-  box-shadow: 8px 8px 0 var(--accent);
+  box-shadow: none;
 }
 
 .lab {
@@ -678,7 +693,7 @@ h1, h2, h3 {
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: none;
   transition: transform 0.16s ease, background-color 0.16s ease;
 }
 
@@ -698,7 +713,7 @@ h1, h2, h3 {
 .lab-point:hover {
   background: var(--accent);
   color: var(--on-accent);
-  transform: translate(-2px, -2px);
+  transform: none;
 }
 
 .lab-point--n { top: 4%; left: 50%; translate: -50% 0; }
@@ -759,8 +774,8 @@ h1, h2, h3 {
 
 .dest-card:hover,
 .next-card:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 7px 7px 0 var(--ink);
+  transform: none;
+  box-shadow: none;
 }
 
 .dest-card--second {
@@ -943,8 +958,8 @@ button.program.is-detail .icon {
 button.program.is-detail:hover {
   background: var(--accent);
   color: var(--on-accent);
-  transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 var(--ink);
+  transform: none;
+  box-shadow: none;
 }
 
 button.program.is-detail:hover span {
@@ -1068,8 +1083,8 @@ button.program.is-detail:hover span {
 .type-tile:hover {
   background: var(--second);
   color: var(--on-second);
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 var(--accent);
+  transform: none;
+  box-shadow: none;
 }
 
 .type-count {
@@ -1345,8 +1360,8 @@ button.program.is-detail:hover span {
 }
 
 .ref-card:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 6px 6px 0 var(--ink);
+  transform: none;
+  box-shadow: none;
 }
 
 .ref-card-top {
@@ -1451,8 +1466,8 @@ button.program.is-detail:hover span {
 }
 
 .form-card:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 6px 6px 0 var(--ink);
+  transform: none;
+  box-shadow: none;
 }
 
 .form-preview {
@@ -1490,6 +1505,26 @@ button.program.is-detail:hover span {
 
 .form-card:hover .form-sheet {
   transform: translateY(-8px) rotate(-2deg);
+}
+
+/* IR자료: PDF 첫 장 썸네일을 칸 전체에 */
+.form-preview.form-preview--wide {
+  display: block;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  background: #fff;
+}
+
+.form-preview--wide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.form-card:hover .form-preview--wide img {
+  transform: scale(1.03);
 }
 
 .form-sheet span {
@@ -1617,7 +1652,7 @@ button.program.is-detail:hover span {
   border-radius: 999px;
   background: var(--second);
   color: var(--on-second);
-  box-shadow: 4px 4px 0 var(--accent);
+  box-shadow: none;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1708,7 +1743,7 @@ button.program.is-detail:hover span {
 
 .search input:focus {
   outline: none;
-  box-shadow: 4px 4px 0 var(--accent);
+  box-shadow: none;
 }
 
 .data-status {
@@ -1725,7 +1760,7 @@ button.program.is-detail:hover span {
   margin-right: 8px;
   border-radius: 50%;
   background: var(--accent);
-  border: 1px solid var(--ink);
+  border: 1px solid var(--line);
 }
 
 .empty {
@@ -1780,7 +1815,7 @@ button.program.is-detail:hover span {
   border-radius: var(--radius-lg);
   background: var(--second);
   color: var(--on-second);
-  box-shadow: 8px 8px 0 var(--accent);
+  box-shadow: none;
 }
 
 .notice-panel h3 {
@@ -1812,8 +1847,8 @@ button.program.is-detail:hover span {
 }
 
 .source-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 var(--accent-soft);
+  transform: none;
+  box-shadow: none;
 }
 
 .source-card strong {
@@ -1864,8 +1899,8 @@ button.program.is-detail:hover span {
   top: 50%;
   width: 8px;
   height: 8px;
-  border-right: 2px solid var(--ink);
-  border-bottom: 2px solid var(--ink);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   translate: 0 -70%;
   rotate: 45deg;
   pointer-events: none;
@@ -1886,7 +1921,7 @@ button.program.is-detail:hover span {
 
 .select select:focus {
   outline: none;
-  box-shadow: 4px 4px 0 var(--accent);
+  box-shadow: none;
 }
 
 .notice-hint {
@@ -2154,7 +2189,7 @@ button.program.is-detail:hover span {
   border: var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: 8px 8px 0 var(--second);
+  box-shadow: none;
 }
 
 .auth-card--narrow {
@@ -2241,7 +2276,7 @@ button.program.is-detail:hover span {
 .select--field select:focus {
   outline: none;
   background: var(--surface);
-  box-shadow: 4px 4px 0 var(--accent);
+  box-shadow: none;
 }
 
 .select--field {
@@ -2323,7 +2358,7 @@ button.program.is-detail:hover span {
 
 .form-message {
   padding: 12px 16px;
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--main);
   font-size: 0.9375rem;
@@ -2455,7 +2490,7 @@ button.program.is-detail:hover span {
   border: var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 6px 6px 0 var(--second);
+  box-shadow: none;
   text-align: center;
 }
 
@@ -2579,7 +2614,7 @@ button.download-btn {
 }
 
 button.download-btn:hover {
-  transform: translate(-2px, -2px);
+  transform: none;
   box-shadow: var(--shadow);
 }
 
@@ -2591,7 +2626,7 @@ button.download-btn:hover {
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 8px 8px 0 var(--second);
+  box-shadow: none;
 }
 
 .modal::backdrop {
@@ -2753,7 +2788,7 @@ a.insight-card {
 .insight-row > .insight-nav {
   top: calc(50% - 30px);
   z-index: 1;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: none;
 }
 
 .insight-row > .insight-nav--prev { left: -22px; }
@@ -2796,8 +2831,8 @@ a.insight-card {
 }
 
 .insight-card:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 6px 6px 0 var(--accent);
+  transform: none;
+  box-shadow: none;
 }
 
 .insight-cover {
@@ -3012,8 +3047,8 @@ a.insight-card {
 }
 
 .article-item:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 6px 6px 0 var(--accent);
+  transform: none;
+  box-shadow: none;
 }
 
 .article-thumb {
@@ -3394,7 +3429,7 @@ a.insight-card {
 }
 
 a.download-btn:hover {
-  transform: translate(-2px, -2px);
+  transform: none;
   box-shadow: var(--shadow);
 }
 
@@ -3419,6 +3454,145 @@ a.download-btn:hover {
   min-height: 480px;
   border: 0;
   background: #fff;
+}
+
+/* pdf.js 로 그린 쪽들: 뷰어 안에서 위아래로 넘겨 봅니다. */
+.viewer {
+  position: relative;
+}
+
+.viewer-pages {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  height: min(82vh, 1100px);
+  min-height: 480px;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--band);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.viewer-pages:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.viewer-page {
+  width: 100%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.viewer-page canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.viewer-counter {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(22, 24, 29, 0.78);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* ── IR자료 상세: 정보 칸을 위에 가로로, 뷰어는 넓게 ── */
+.form-view--ir .wrap {
+  width: min(100%, 1440px + var(--gutter) * 2);
+}
+
+.form-view--ir .form-split {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.form-view--ir .form-info {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  padding: 18px clamp(18px, 2.4vw, 28px);
+}
+
+.form-view--ir .form-view-meta,
+.form-view--ir .form-info-desc:empty,
+.form-view--ir .form-info-download h2 {
+  display: none;
+}
+
+.form-view--ir .form-info h1 {
+  margin: 0;
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+}
+
+.form-view--ir .form-info-desc {
+  flex: 1 1 100%;
+  order: 5;
+}
+
+.form-view--ir .form-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin: 0;
+  border: 0;
+}
+
+.form-view--ir .form-facts > div {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+
+.form-view--ir .form-info-download {
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+}
+
+.form-view--ir .form-info .download-btn {
+  flex: 0 0 auto;
+  min-width: 200px;
+}
+
+.download-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.download-note svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+}
+
+.form-view--ir .form-info-download:has(.download-note) {
+  flex: 1 1 100%;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(20, 24, 33, 0.1);
+}
+
+.form-view--ir .viewer-pages {
+  height: min(88vh, 1200px);
 }
 
 /* 비회원 미리보기: 첫 쪽 한 장을 통째로 보여 주고, 그 아래로 내려가면 뷰어 전체를 가립니다. */
@@ -3521,7 +3695,7 @@ a.download-btn:hover {
   border-radius: var(--radius-lg);
   background: var(--second);
   color: var(--on-second);
-  box-shadow: 8px 8px 0 var(--accent);
+  box-shadow: none;
 }
 
 .cta-band h2 {
@@ -3619,95 +3793,7 @@ a.download-btn:hover {
 }
 
 /* ── 반응형 ───────────────────────────────────────────────── */
-@media (max-width: 419px) {
-  .site-header-inner {
-    min-height: 60px;
-  }
-
-  .brand {
-    font-size: 1.0625rem;
-    gap: 8px;
-  }
-
-  .brand-mark {
-    width: 28px;
-    height: 28px;
-  }
-
-}
-
-/* 메뉴가 다섯 개라, 화면이 좁으면 메뉴를 둘째 줄로 내리고 옆으로 밀어 볼 수 있게 합니다. */
-@media (max-width: 1023px) {
-  .site-header-inner {
-    flex-wrap: wrap;
-    row-gap: 0;
-  }
-
-  .site-auth {
-    margin-left: auto;
-  }
-
-  .site-nav {
-    order: 3;
-    width: calc(100% + var(--gutter) * 2);
-    margin: 0 calc(var(--gutter) * -1);
-    padding: 0 calc(var(--gutter) - 8px) 10px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .site-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .site-nav a,
-  .site-nav .nav-soon,
-  .site-nav .nav-switch {
-    min-height: 40px;
-    padding: 6px 14px;
-    font-size: 0.9375rem;
-  }
-}
-
 @media (max-width: 599px) {
-  /* 좁은 화면의 상단 메뉴: 로그인은 아이콘으로, 회원가입 버튼과 이름·로그아웃은 숨깁니다. */
-  .site-auth {
-    padding-left: 4px;
-    border-left: 0;
-  }
-
-  .auth-join,
-  .auth-name,
-  .auth-logout {
-    display: none;
-  }
-
-  .auth-link {
-    width: 40px;
-    min-height: 40px;
-    padding: 0;
-    justify-content: center;
-    border: var(--border);
-    border-radius: 50%;
-  }
-
-  .auth-link .icon {
-    display: block;
-  }
-
-  .auth-link span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .auth-avatar {
-    width: 40px;
-    height: 40px;
-  }
-
   /* 좁은 화면: 플라스크를 가리지 않도록 바로가기를 네 모서리에 둡니다. */
   .lab {
     inset: 19% 19% 17%;
@@ -3914,4 +4000,460 @@ a.download-btn:hover {
   .lab-rise {
     opacity: 0.9;
   }
+}
+
+/* ════════════════════════════════════════════════════════════
+   새 디자인 (2026-12): 짙은 첫 화면 · 흰색/회색 띠 · 테두리 없는 둥근 카드
+   위에 있는 규칙 가운데 모양이 달라지는 부분만 여기서 덮어씁니다.
+   ════════════════════════════════════════════════════════════ */
+html {
+  scroll-padding-top: 84px;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.section {
+  padding-block: clamp(64px, 8vw, 104px);
+}
+
+.section-head h2 {
+  margin-top: 8px;
+  font-size: clamp(1.75rem, 3.6vw, 2.375rem);
+}
+
+.section-head > div > .eyebrow + h2 {
+  margin-top: 8px;
+}
+
+/* ── 첫 화면 (메인) ── */
+.hero {
+  padding-block: clamp(48px, 7vw, 80px);
+  background: var(--second);
+  color: var(--on-second);
+}
+
+.hero h1 {
+  margin-top: 12px;
+  font-size: clamp(2.125rem, 5vw, 2.875rem);
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+.hero h1 em {
+  display: block;
+  font-style: normal;
+  color: var(--accent-soft);
+}
+
+.hero-lead {
+  margin-top: 20px;
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  color: var(--on-second-soft);
+}
+
+.hero-meta {
+  margin-top: 16px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.hero-actions {
+  margin-top: 28px;
+}
+
+.hero .btn:not(.btn--accent) {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+/* 첫 화면 오른쪽 카드 */
+.hero-card {
+  padding: clamp(22px, 3vw, 28px);
+  border-radius: var(--radius-lg);
+  background: var(--second-2);
+}
+
+.hero-card h2 {
+  margin-top: 14px;
+  font-size: 1.625rem;
+}
+
+.hero-card > p {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+  color: var(--on-second-soft);
+}
+
+.hero-card .btn {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.hero-facts {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.875rem;
+}
+
+.hero-facts > div {
+  display: grid;
+  grid-template-columns: 3.5em minmax(0, 1fr);
+  gap: 10px;
+}
+
+.hero-facts dt {
+  color: var(--on-second-soft);
+}
+
+.hero-facts dd {
+  font-weight: 600;
+}
+
+/* 첫 화면 오른쪽: 바로가기 목록 (OZ BizLab) */
+.hero-links {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.hero-links a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 16px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.hero-links a:first-child {
+  border-top: 0;
+}
+
+.hero-links strong {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.hero-links span {
+  grid-column: 1;
+  font-size: 0.875rem;
+  color: var(--on-second-soft);
+}
+
+.hero-links .icon {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  color: var(--on-second-soft);
+}
+
+.hero-links a:hover strong {
+  color: var(--accent-soft);
+}
+
+.stats {
+  margin-top: 36px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.stats > div {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.stats dt {
+  color: var(--on-second-soft);
+}
+
+.stats dd {
+  font-size: clamp(1.5rem, 2.6vw, 1.875rem);
+  font-weight: 700;
+}
+
+/* ── 하위 페이지 첫 화면 ── */
+.page-hero {
+  padding-block: clamp(40px, 6vw, 60px);
+  background: var(--second);
+  color: var(--on-second);
+}
+
+.page-hero h1 {
+  margin-top: 8px;
+  font-size: clamp(1.875rem, 4.4vw, 2.5rem);
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+
+.page-hero-lead {
+  margin-top: 14px;
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  color: var(--on-second-soft);
+}
+
+.page-hero .btn:not(.btn--accent) {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.page-hero + .section {
+  padding-top: clamp(40px, 6vw, 64px);
+}
+
+.count-badge {
+  padding: 10px 20px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--second-2);
+}
+
+/* 짙은 첫 화면 안의 탭 */
+.page-hero .subnav a,
+.page-hero .chip {
+  color: var(--on-second-soft);
+}
+
+.page-hero .subnav a:hover,
+.page-hero .chip:hover {
+  color: var(--on-second);
+  border-bottom-color: rgba(255, 255, 255, 0.3);
+}
+
+.page-hero .subnav a[aria-current='page'],
+.page-hero .chip[aria-pressed='true'] {
+  color: var(--on-second);
+  border-bottom-color: var(--on-second);
+}
+
+.page-hero .chip span {
+  color: var(--on-second-soft);
+}
+
+/* ── 카드 ── */
+.dest-card,
+.next-card {
+  border: 0;
+  background: var(--surface);
+  transition: background-color 0.16s ease;
+}
+
+.dest-card:hover,
+.next-card:hover {
+  background: var(--line);
+  color: inherit;
+}
+
+.next-card:hover > p:not(.eyebrow) {
+  color: var(--ink-soft);
+}
+
+.dest-card--second,
+.dest-card--second:hover {
+  background: var(--second);
+  color: var(--on-second);
+}
+
+.dest-card--second > p {
+  color: var(--on-second-soft);
+}
+
+.dest-index {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.dest-card:hover .dest-index {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.dest-card h3 {
+  margin-top: clamp(20px, 3vw, 32px);
+  font-size: clamp(1.375rem, 2.4vw, 1.625rem);
+}
+
+.dest-card ul {
+  border-top-color: var(--line);
+  font-weight: 500;
+}
+
+.dest-card--second ul {
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+.dest-card li::before {
+  width: 4px;
+  height: 4px;
+  top: 0.72em;
+  opacity: 0.6;
+}
+
+.dest-more {
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+/* ── 마무리 배너 ── */
+.cta-band {
+  align-items: center;
+  padding: clamp(28px, 4vw, 44px);
+  border: 0;
+  border-radius: var(--radius-lg);
+}
+
+.cta-band h2 {
+  margin-top: 6px;
+  font-size: clamp(1.375rem, 2.8vw, 1.75rem);
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+}
+
+.cta-band .btn:not(.btn--accent) {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+/* ── 바닥글: 밝게 ── */
+.site-footer {
+  padding-block: 40px;
+  border-top: 1px solid var(--line);
+  background: var(--main);
+  color: var(--ink-soft);
+}
+
+.footer-brand .brand {
+  color: var(--ink);
+  font-size: 1.125rem;
+}
+
+.footer-brand p {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  color: var(--ink-faint);
+}
+
+.footer-nav {
+  gap: 4px 22px;
+}
+
+.footer-nav a,
+.footer-nav .nav-soon {
+  min-height: 36px;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.footer-nav a:hover,
+.footer-nav .nav-soon:hover {
+  background: none;
+  color: var(--ink);
+}
+
+.footer-bottom {
+  margin-top: 24px;
+  border-top-color: var(--line);
+  color: var(--ink-faint);
+  font-size: 0.8125rem;
+}
+
+.footer-bottom a {
+  color: var(--ink-soft);
+}
+
+.footer-bottom a:hover {
+  color: var(--ink);
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--accent);
+}
+
+/* ── 안내 창 ── */
+.modal {
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+}
+
+/* ── 등급별 접근 제한 ───────────────────────────────────────── */
+/* OZ BizCare 하위 페이지: 수료생이 아니면 내용을 가리고 안내만 보여 줍니다. (common.js 의 guardCarePage) */
+html[data-site='bizcare']:not([data-tier='alumni']):not([data-tier='verified']) body:not([data-page='bizcare']) main > :not(.care-gate) {
+  display: none !important;
+}
+.care-gate {
+  min-height: 56vh;
+  display: grid;
+  align-items: center;
+}
+.care-gate .gate-box {
+  max-width: 560px;
+  margin-inline: auto;
+}
+.care-gate-back {
+  margin-top: 20px;
+  text-align: center;
+}
+.viewer-state--gate .gate-box {
+  max-width: 520px;
+  margin: 0 auto 20px;
+}
+
+/* 아티클: 비회원은 본문 40% 지점부터 흐리게 */
+.article-body.is-locked {
+  overflow: hidden;
+  position: relative;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+.article-body.is-locked::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 45%;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.article-gate {
+  margin-top: 8px;
+}
+.article-gate .gate-box {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+/* 카드뉴스: 비회원은 3번째 장을 흐리게 가리고 로그인 안내 */
+.insight-slide--locked {
+  position: relative;
+  overflow: hidden;
+}
+.insight-slide--locked img {
+  filter: blur(18px);
+  transform: scale(1.08);
+  pointer-events: none;
+  user-select: none;
+}
+.insight-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--main, #fff) 45%, transparent);
+}
+.insight-lock .gate-box {
+  max-width: 420px;
+  width: 100%;
 }

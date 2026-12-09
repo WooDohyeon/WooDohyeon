@@ -1,5 +1,5 @@
 import { defineConfig, loadEnv } from 'vite';
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync, existsSync, readFileSync, cpSync } from 'node:fs';
 import { resolve, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { renderers } from './src/render/index.js';
@@ -67,6 +67,31 @@ function localApi(env) {
   };
 }
 
+// PDF 뷰어(pdf.js)가 쓰는 글꼴 정보 · 디코더 파일을 /pdfjs/ 아래로 내보냅니다. (한글 PDF 를 그릴 때 필요)
+function pdfAssets() {
+  const source = resolve(root, 'node_modules/pdfjs-dist');
+  const folders = ['cmaps', 'standard_fonts', 'wasm'];
+  const types = { '.wasm': 'application/wasm', '.js': 'text/javascript' };
+  let outDir = '';
+  const handler = (request, response, next) => {
+    const match = /\/pdfjs\/(cmaps|standard_fonts|wasm)\/([\w.-]+)$/.exec((request.url || '').split('?')[0]);
+    const file = match && resolve(source, match[1], match[2]);
+    if (!file || !existsSync(file)) return next();
+    response.setHeader('Content-Type', types[file.slice(file.lastIndexOf('.'))] || 'application/octet-stream');
+    return response.end(readFileSync(file));
+  };
+  return {
+    name: 'bizcompass-pdf-assets',
+    configResolved(config) { outDir = resolve(config.root, config.build.outDir); },
+    configureServer(server) { server.middlewares.use(handler); },
+    configurePreviewServer(server) { server.middlewares.use(handler); },
+    closeBundle() {
+      if (!existsSync(source) || !existsSync(outDir)) return;
+      folders.forEach((name) => cpSync(resolve(source, name), resolve(outDir, 'pdfjs', name), { recursive: true }));
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   // 하위 경로에 배포할 때는 BASE_PATH=/경로/ 로 빌드합니다. (기본: 도메인 루트)
   const base = process.env.BASE_PATH || '/';
@@ -74,7 +99,7 @@ export default defineConfig(({ mode }) => {
   return {
     base,
     appType: 'mpa',
-    plugins: [bizHtml(base), localApi(env)],
+    plugins: [bizHtml(base), localApi(env), pdfAssets()],
     build: {
       rollupOptions: {
         input: Object.fromEntries(findPages().map((path) => [relative(root, path).replace(/[\\/]/g, '_').replace(/\.html$/, ''), resolve(path)])),

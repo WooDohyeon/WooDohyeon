@@ -31,8 +31,71 @@
         "createdAt": {
           ".validate": "newData.val() === data.val() || newData.val() === now"
         },
+        "bizVerified": {
+          ".validate": "newData.isBoolean() && auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3'"
+        },
         "$other": {
           ".validate": false
+        }
+      }
+    },
+    "applications": {
+      "$program": {
+        ".read": "auth != null && auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3'",
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || $uid.beginsWith(auth.uid + '-') || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
+          ".write": "auth != null && (((auth.uid === $uid || $uid.beginsWith(auth.uid + '-')) && !data.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved' && root.child('users').child(auth.uid).child('memberType').val() === '수료생') || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
+          ".validate": "newData.hasChildren(['name', 'phone', 'email', 'camp', 'cohort', 'motivation', 'plan', 'createdAt'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          },
+          "phone": {
+            ".validate": "newData.isString() && newData.val().length >= 9 && newData.val().length <= 13"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length > 3 && newData.val().length <= 120"
+          },
+          "camp": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          },
+          "cohort": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20"
+          },
+          "motivation": {
+            ".validate": "newData.isString() && newData.val().length >= 50 && newData.val().length <= 500"
+          },
+          "plan": {
+            ".validate": "newData.isString() && newData.val().length >= 100 && newData.val().length <= 1000"
+          },
+          "budget": {
+            "$row": {
+              ".validate": "$row.matches(/^[0-9]$/) && newData.hasChildren(['amount', 'reason'])",
+              "amount": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000000"
+              },
+              "reason": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+              },
+              "category": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+              },
+              "item": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "budgetTotal": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000000"
+          },
+          "createdAt": {
+            ".validate": "newData.val() === data.val() || newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

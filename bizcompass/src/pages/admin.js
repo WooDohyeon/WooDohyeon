@@ -1,7 +1,8 @@
 // 관리자 페이지 — 사이트의 회원 로그인과 별개로, 관리자 계정으로 따로 로그인해야 열립니다.
-import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus } from '../lib/admin.js';
+import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, listApplications } from '../lib/admin.js';
 import { authMessage } from '../lib/auth.js';
 import { MEMBER_TYPES } from '../data/membership.js';
+import { APPLICATION } from '../data/application.js';
 import { esc, icon } from '../render/util.js';
 
 const $ = (id) => document.getElementById(id);
@@ -20,10 +21,12 @@ const TABS = {
   pending: { title: '가입 대기', icon: 'clock', card: '가입 대기 처리', text: '회원가입이 끝난 계정을 확인하고 이용 권한을 부여합니다.', empty: '가입 대기 중인 계정이 없습니다.' },
   approved: { title: '승인된 회원', icon: 'userCheck', card: '승인된 회원', text: '이용 권한이 부여된 계정입니다. 필요하면 승인을 취소할 수 있습니다.', empty: '승인된 회원이 없습니다.' },
   all: { title: '전체 회원', icon: 'users', card: '전체 회원', text: '가입한 모든 계정을 한곳에서 확인합니다.', empty: '아직 가입한 회원이 없습니다.' },
+  // 신청서: 회원 목록 대신 신청서 목록을 보여 줍니다.
+  applications: { title: `${APPLICATION.title} 신청서`, icon: 'file', applications: true },
 };
 
 const requestedTab = new URLSearchParams(location.search).get('tab');
-const state = { members: [], tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
+const state = { members: [], applications: [], appQuery: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
 
 function show(name) {
   Object.entries(views).forEach(([key, element]) => { element.hidden = key !== name; });
@@ -62,15 +65,176 @@ function memberRow(member) {
   const action = status === 'approved'
     ? `<button type="button" class="adm-btn" data-uid="${esc(member.uid)}" data-next="pending"${busy ? ' disabled' : ''}>승인 취소</button>`
     : `<button type="button" class="adm-btn adm-btn--primary" data-uid="${esc(member.uid)}" data-next="approved"${busy ? ' disabled' : ''}>승인</button>`;
+  // 사업자등록증 제출 확인은 승인된 수료생에게만 해당합니다.
+  const canVerify = status === 'approved' && member.memberType === '수료생';
+  const biz = member.bizVerified === true;
+  const bizCell = !canVerify ? '<span class="adm-muted">–</span>'
+    : `<span class="adm-pill adm-pill--${biz ? 'approved' : 'none'}">${biz ? '제출 확인' : '미제출'}</span>
+       <button type="button" class="adm-btn adm-btn--small" data-uid="${esc(member.uid)}" data-biz="${biz ? 'off' : 'on'}"${busy ? ' disabled' : ''}>${biz ? '확인 취소' : '제출 확인'}</button>`;
   return `<tr>
     <td data-label="회원"><div class="adm-person"><strong>${esc(member.name || '(이름 없음)')}</strong><span>${esc(member.email || '')}</span></div></td>
     <td data-label="가입 유형">${esc(member.memberType || '–')}</td>
     <td data-label="캠프 / 기수"><div class="adm-person"><strong>${esc(member.camp || '–')}</strong><span>${member.cohort ? `${esc(member.cohort)}기` : ''}</span></div></td>
     <td data-label="가입일">${esc(formatDate(member.createdAt))}</td>
     <td data-label="상태"><span class="adm-pill adm-pill--${status}">${status === 'approved' ? '승인됨' : '승인 대기'}</span></td>
+    <td data-label="사업자등록증"><div class="adm-biz">${bizCell}</div></td>
     <td class="adm-cell-action">${action}</td>
   </tr>`;
 }
+
+// ── 신청서 목록 ──
+function filteredApplications() {
+  const keyword = state.appQuery.trim().toLowerCase();
+  return state.applications.filter((item) => !keyword || `${item.name} ${item.email} ${item.phone} ${item.camp}`.toLowerCase().includes(keyword));
+}
+
+function applicationRow(item) {
+  return `<tr>
+    <td data-label="신청자"><div class="adm-person"><strong>${esc(item.name || '(이름 없음)')}</strong><span>${esc(item.email || '')}</span></div></td>
+    <td data-label="전화번호">${esc(item.phone || '–')}</td>
+    <td data-label="캠프 / 기수"><div class="adm-person"><strong>${esc(item.camp || '–')}</strong><span>${item.cohort ? `${esc(item.cohort)}기` : ''}</span></div></td>
+    <td data-label="신청일">${esc(formatDate(item.createdAt))}</td>
+    <td class="adm-cell-action"><button type="button" class="adm-btn adm-btn--primary" data-application="${esc(item.uid)}">내용 보기</button></td>
+  </tr>`;
+}
+
+function renderApplications() {
+  const result = filteredApplications();
+  $('admin-apps-export').disabled = result.length === 0;
+  $('admin-apps-list').innerHTML = result.map(applicationRow).join('');
+  $('admin-apps-table-wrap').hidden = result.length === 0;
+  const empty = $('admin-apps-empty');
+  empty.hidden = result.length !== 0;
+  empty.textContent = state.appQuery ? '조건에 맞는 신청서가 없습니다.' : '아직 접수된 신청서가 없습니다.';
+  $('admin-apps-summary').textContent = `${result.length}건`;
+}
+
+const won = (value) => `${Number(value || 0).toLocaleString('ko-KR')}원`;
+const budgetOf = (item) => Object.values(item.budget || {});
+const budgetLabel = (row, index) => (row.item ? `${row.category} · ${row.item}` : `${index + 1}.`);
+const budgetSum = (item) => budgetOf(item).reduce((total, row) => total + Number(row.amount || 0), 0);
+
+// ── 엑셀로 내려받기: 지금 목록에 보이는 신청서(검색 결과)를 .xlsx 파일로 저장합니다. ──
+const EXPORT_COLUMNS = [
+  { header: '번호', width: 6, value: (item, index) => index + 1 },
+  { header: '이름', width: 12, value: (item) => item.name },
+  { header: '전화번호', width: 16, value: (item) => item.phone },
+  { header: '이메일', width: 28, value: (item) => item.email },
+  { header: '캠프', width: 18, value: (item) => item.camp },
+  { header: '기수', width: 8, value: (item) => (item.cohort ? `${item.cohort}기` : '') },
+  { header: '신청일', width: 24, value: (item) => (typeof item.createdAt === 'number' ? formatDate(item.createdAt) : '') },
+  { header: '신청 동기', width: 60, value: (item) => item.motivation },
+  { header: '프로젝트 계획', width: 80, value: (item) => item.plan },
+  { header: '창업지원금 사용 예정', width: 60, value: (item) => budgetOf(item).map((row, index) => `${budgetLabel(row, index)} : ${won(row.amount)} - ${row.reason}`).join('\n') },
+  { header: '사용 예정 합계', width: 16, value: (item) => (budgetOf(item).length ? won(budgetSum(item)) : '') },
+];
+
+async function exportApplications() {
+  const items = filteredApplications();
+  if (!items.length) return;
+  const button = $('admin-apps-export');
+  const label = button.querySelector('span');
+  const appMessage = $('admin-apps-message');
+  appMessage.hidden = true;
+  button.disabled = true;
+  label.textContent = '파일 만드는 중…';
+  try {
+    // 내려받을 때만 엑셀 모듈을 불러옵니다.
+    const { default: writeExcelFile } = await import('write-excel-file/browser');
+    const header = EXPORT_COLUMNS.map((column) => ({ value: column.header, fontWeight: 'bold' }));
+    // 값은 모두 글자로 넣어, 입력한 내용이 수식으로 실행되지 않게 합니다.
+    const rows = items.map((item, index) => EXPORT_COLUMNS.map((column) => {
+      const value = column.value(item, index);
+      return typeof value === 'number' ? value : { value: String(value ?? ''), type: String, wrap: true, alignVertical: 'top' };
+    }));
+    const blob = await writeExcelFile([header, ...rows], { columns: EXPORT_COLUMNS.map((column) => ({ width: column.width })) }).toBlob();
+    const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${APPLICATION.title} 신청서 ${date}.xlsx`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  } catch (error) {
+    console.error('[export]', error);
+    appMessage.textContent = '엑셀 파일을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    appMessage.hidden = false;
+  } finally {
+    label.textContent = '엑셀로 내려받기';
+    button.disabled = filteredApplications().length === 0;
+  }
+}
+
+$('admin-apps-export').addEventListener('click', exportApplications);
+
+const appDialog = $('admin-app-dialog');
+
+let opened = null; // 상세 창에 띄운 신청서
+
+// ── 사용 예정 표를 이미지(PNG)로 저장 ──
+// 새 양식(비목 · 세목)은 9개 세목을 모두 그리고, 이전 양식은 적은 줄만 그립니다.
+function budgetTable(item) {
+  const filled = budgetOf(item);
+  if (!filled.some((row) => row.item)) return filled.map((row, index) => ({ category: String(index + 1), item: '', amount: row.amount, reason: row.reason }));
+  return APPLICATION.budget.items.map(([category, name]) => {
+    const row = filled.find((entry) => entry.category === category && entry.item === name);
+    return { category, item: name, amount: row?.amount || 0, reason: row?.reason || '' };
+  });
+}
+
+$('admin-app-image').addEventListener('click', async (event) => {
+  const item = opened;
+  if (!item) return;
+  const button = event.currentTarget;
+  const label = button.querySelector('span');
+  button.disabled = true;
+  try {
+    const { budgetImage } = await import('../lib/budget-image.js');
+    const blob = await budgetImage({
+      title: `${APPLICATION.title} 창업지원금 사용 예정`,
+      subtitle: `${item.name || '(이름 없음)'} · ${item.camp || '–'}${item.cohort ? ` ${item.cohort}기` : ''} · ${formatDate(item.createdAt)} 신청`,
+      rows: budgetTable(item),
+      total: budgetSum(item),
+      limit: APPLICATION.budget.total,
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${APPLICATION.title} 사용 예정 표 ${item.name || '신청자'}.png`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  } catch (error) {
+    console.error(error);
+    label.textContent = '저장하지 못했어요. 다시 눌러 주세요';
+    setTimeout(() => { label.textContent = '사용 예정 표 이미지로 저장'; }, 3000);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+function openApplication(uid) {
+  const item = state.applications.find((application) => application.uid === uid);
+  if (!item) return;
+  $('admin-app-name').textContent = item.name || '(이름 없음)';
+  $('admin-app-meta').textContent = `${item.camp || '–'}${item.cohort ? ` ${item.cohort}기` : ''} · ${formatDate(item.createdAt)} 신청`;
+  const rows = [['이메일', item.email], ['전화번호', item.phone], ['신청 동기', item.motivation], ['프로젝트 계획', item.plan]];
+  if (budgetOf(item).length) rows.push(['창업지원금 사용 예정', [...budgetOf(item).map((row, index) => `${budgetLabel(row, index)} : ${won(row.amount)} — ${row.reason}`), `합계 ${won(budgetSum(item))}`].join('\n')]);
+  opened = item;
+  $('admin-app-image').hidden = budgetOf(item).length === 0;
+  $('admin-app-detail').innerHTML = rows.map(([name, value]) => `<div><dt>${name}</dt><dd>${esc(value || '–')}</dd></div>`).join('');
+  appDialog.showModal();
+}
+
+appDialog.addEventListener('click', (event) => {
+  if (event.target === appDialog || event.target.closest('[data-dialog-close]')) appDialog.close();
+});
+$('admin-apps-list').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-application]');
+  if (button) openApplication(button.dataset.application);
+});
+$('admin-apps-search').addEventListener('input', (event) => { state.appQuery = event.target.value; renderApplications(); });
 
 function options(select, allLabel, values, selected, format = (value) => value) {
   select.innerHTML = [`<option value="">${allLabel}</option>`, ...values.map((value) => `<option value="${esc(value)}"${String(value) === selected ? ' selected' : ''}>${esc(format(value))}</option>`)].join('');
@@ -89,8 +253,15 @@ function render() {
   $('admin-title').textContent = tab.title;
   $('admin-heading').textContent = tab.title;
   $('admin-heading-icon').innerHTML = icon(tab.icon, 18);
-  $('admin-card-title').textContent = tab.card;
-  $('admin-card-text').textContent = tab.text;
+  if (!tab.applications) {
+    $('admin-card-title').textContent = tab.card;
+    $('admin-card-text').textContent = tab.text;
+  }
+  $('admin-members-view').hidden = Boolean(tab.applications);
+  $('admin-apps-view').hidden = !tab.applications;
+  const appBadge = $('admin-nav-applications');
+  appBadge.textContent = String(state.applications.length);
+  appBadge.hidden = state.applications.length === 0;
   document.querySelectorAll('.adm-nav-item[data-tab]').forEach((item) => {
     if (item.dataset.tab === state.tab) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
@@ -101,6 +272,11 @@ function render() {
   const url = new URL(location.href);
   url.searchParams.set('tab', state.tab);
   history.replaceState(null, '', url);
+
+  if (tab.applications) {
+    renderApplications();
+    return;
+  }
 
   // 현황 띠
   const stats = [
@@ -165,6 +341,16 @@ async function load() {
   refresh.disabled = true;
   try {
     const members = await listMembers();
+    // 신청서는 불러오지 못해도 회원 관리는 계속 쓸 수 있게 따로 받습니다.
+    const appMessage = $('admin-apps-message');
+    appMessage.hidden = true;
+    try {
+      state.applications = (await listApplications(APPLICATION.program)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    } catch (error) {
+      state.applications = [];
+      appMessage.textContent = authMessage(error);
+      appMessage.hidden = false;
+    }
     // 승인 대기를 먼저, 그 안에서는 최근 가입 순
     state.members = members.sort((a, b) => (statusOf(a) === statusOf(b) ? (b.createdAt || 0) - (a.createdAt || 0) : statusOf(a) === 'pending' ? -1 : 1));
     show('panel');
@@ -211,15 +397,33 @@ $('admin-logout').addEventListener('click', async () => {
   closeMenu();
   await adminSignOut();
   state.members = [];
+  state.applications = [];
   list.innerHTML = '';
+  $('admin-apps-list').innerHTML = '';
 });
 
 list.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-uid]');
   if (!button || button.disabled) return;
-  const { uid, next } = button.dataset;
+  const { uid, next, biz } = button.dataset;
   const member = state.members.find((item) => item.uid === uid);
   if (!member) return;
+
+  if (biz) {
+    say('');
+    state.busy.add(uid);
+    render();
+    try {
+      await setMemberBusiness(uid, biz === 'on');
+      member.bizVerified = biz === 'on';
+    } catch (error) {
+      say(`${member.name || member.email}: ${authMessage(error)}`);
+    } finally {
+      state.busy.delete(uid);
+      render();
+    }
+    return;
+  }
 
   say('');
   state.busy.add(uid);

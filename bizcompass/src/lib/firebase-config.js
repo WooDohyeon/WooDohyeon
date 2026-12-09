@@ -18,3 +18,7 @@ export const REFERENCES_PATH = env.VITE_REFERENCES_PATH || 'sheetsData/sheetsDat
 
 // 서식: Storage 폴더
 export const FORMS_FOLDER = env.VITE_FORMS_FOLDER || 'forms';
+
+// IR자료: Storage 폴더 (서식 페이지의 'IR자료' 분류로 보여 줍니다. '전체'에는 넣지 않습니다)
+export const IR_FOLDER = env.VITE_IR_FOLDER || 'IR 자료';
+export const IR_CATEGORY = 'IR자료';
