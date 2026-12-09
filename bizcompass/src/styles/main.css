@@ -3569,6 +3569,28 @@ a.download-btn:hover {
   min-width: 200px;
 }
 
+.download-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.download-note svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+}
+
+.form-view--ir .form-info-download:has(.download-note) {
+  flex: 1 1 100%;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(20, 24, 33, 0.1);
+}
+
 .form-view--ir .viewer-pages {
   height: min(88vh, 1200px);
 }

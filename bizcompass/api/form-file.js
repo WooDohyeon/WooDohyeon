@@ -2,6 +2,7 @@
 // Storage 는 서버 전용 계정만 읽을 수 있어, 파일 주소를 알아도 이 함수를 거치지 않고는 받을 수 없습니다.
 import { isVerifiedAlumni } from '../server/member.js';
 import { isFormPath } from '../server/forms.js';
+import { IR_FOLDER } from '../src/lib/firebase-config.js';
 import { fetchFile } from '../server/firebase-service.js';
 
 const TYPES = {
@@ -30,7 +31,8 @@ export async function GET(request) {
       headers: {
         ...headers,
         'Content-Type': TYPES[ext] || 'application/octet-stream',
-        'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+        // IR자료는 화면 뷰어 전용이라 파일 저장(첨부) 응답으로 내려 주지 않습니다.
+        'Content-Disposition': path.startsWith(`${IR_FOLDER}/`) ? 'inline' : `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}`,
         'X-Content-Type-Options': 'nosniff',
       },
     });
