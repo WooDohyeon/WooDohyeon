@@ -3,6 +3,7 @@ import { loadForm, fetchFormFile } from '../lib/forms.js';
 import { getIdToken } from '../lib/auth.js';
 import { FORM_CATALOG, FORMAT_INFO } from '../data/forms.catalog.js';
 import { esc, icon } from '../render/util.js';
+import { IR_CATEGORY } from '../lib/firebase-config.js';
 
 const id = new URLSearchParams(location.search).get('id') || '';
 const title = document.getElementById('form-title');
@@ -27,6 +28,8 @@ function showInfo(form) {
   ].filter(([, value]) => value);
   facts.innerHTML = rows.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('');
   facts.hidden = rows.length === 0;
+  // IR자료는 정보 칸을 위에 가로로 두고 뷰어를 넓게 씁니다. (문서 서식은 왼쪽 정보 칸 + 오른쪽 뷰어)
+  document.querySelector('.form-view').classList.toggle('form-view--ir', form.category === IR_CATEGORY);
   document.title = `${form.title} | OZ BizLab`;
 }
 
@@ -43,7 +46,7 @@ function showState(heading, text) {
 let open = false;
 
 let current = null; // 지금 보고 있는 서식
-let previewUrl = '';
+let closeViewer = null; // 띄워 둔 PDF 뷰어를 치우는 함수
 
 function showDownloads(form) {
   downloads.innerHTML = form.formats.map((ext) => {
@@ -87,9 +90,6 @@ downloads.addEventListener('click', async (event) => {
   }
 });
 
-// toolbar=0 · navpanes=0: 브라우저 PDF 뷰어의 도구 모음(확대·인쇄·저장 등)과 옆 패널을 숨깁니다.
-const frame = (src, name) => `<iframe class="viewer-frame" src="${esc(src)}#toolbar=0&navpanes=0&view=FitH" title="${esc(name)} 미리보기"></iframe>`;
-
 async function showViewer(form, run) {
   if (!open) {
     viewer.setAttribute('aria-busy', 'false');
@@ -110,9 +110,10 @@ async function showViewer(form, run) {
   try {
     const blob = await fetchFormFile(pdf.path, await getIdToken(), BASE);
     if (run !== rendered) return;
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    previewUrl = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
-    viewer.innerHTML = frame(previewUrl, form.title);
+    const { showPdf } = await import('../lib/pdf-viewer.js');
+    const close = await showPdf(viewer, await blob.arrayBuffer(), { base: BASE, title: form.title });
+    closeViewer?.();
+    closeViewer = close;
   } catch (error) {
     console.error(error);
     if (run !== rendered) return;

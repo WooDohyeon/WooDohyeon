@@ -1,4 +1,5 @@
-// 서식 목록 썸네일 (PDF 첫 장). public/form-thumbs/ 에 있는 그림과 서식 id(파일 이름)를 잇습니다.
+// IR자료 목록 썸네일 (PDF 첫 장). 문서 서식(계약 등)은 썸네일 없이 기본 그림을 씁니다.
+// public/form-thumbs/ 에 있는 그림과 서식 id(파일 이름)를 잇습니다.
 // 파일을 새로 올리면 여기에 없으므로 기본 그림으로 보입니다. 썸네일을 새로 만들어 이 목록에 추가하면 됩니다.
 export const FORM_THUMBS = {
   "BOIM": { file: "ir-01.webp", wide: true },
@@ -31,7 +32,4 @@ export const FORM_THUMBS = {
   "키퓨(Keepu)": { file: "ir-28.webp", wide: true },
   "푸딩팜(Pudding_Farm)": { file: "ir-29.webp", wide: true },
   "프로미스랜드": { file: "ir-30.webp", wide: true },
-  "nda": { file: "nda.webp", wide: false },
-  "partnership-agreement": { file: "partnership-agreement.webp", wide: false },
-  "standard-service-contractor": { file: "standard-service-contractor.webp", wide: false },
 };

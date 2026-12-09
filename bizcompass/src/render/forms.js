@@ -12,14 +12,13 @@ const formatLabel = (ext) => FORMAT_INFO[ext]?.label || ext.toUpperCase();
 export function formCard(form, base) {
   const formats = form.formats?.length ? form.formats.map(formatLabel) : ['PDF'];
   const pending = form.available === false;
-  // PDF 첫 장 썸네일이 있으면 그림으로, 없으면 기본 문서 그림으로 보여 줍니다.
+  // IR자료는 PDF 첫 장 썸네일로, 문서 서식(과 썸네일이 없는 자료)은 기본 문서 그림으로 보여 줍니다.
   const thumb = FORM_THUMBS[String(form.id).normalize('NFC')];
-  const image = thumb ? `<img src="${base}form-thumbs/${thumb.file}" alt="" loading="lazy" decoding="async" />` : '';
-  const preview = thumb?.wide
-    ? `<div class="form-preview form-preview--wide" aria-hidden="true">${image}<span class="form-file">${esc(formats[0])}</span></div>`
+  const preview = thumb
+    ? `<div class="form-preview form-preview--wide" aria-hidden="true"><img src="${base}form-thumbs/${thumb.file}" alt="" loading="lazy" decoding="async" /><span class="form-file">${esc(formats[0])}</span></div>`
     : `<div class="form-preview" aria-hidden="true">
-      <div class="form-sheet${thumb ? ' form-sheet--thumb' : ''}">
-        ${image || '<span></span><span></span><span></span><span></span><span></span>'}
+      <div class="form-sheet">
+        <span></span><span></span><span></span><span></span><span></span>
       </div>
       <span class="form-file">${esc(formats[0])}</span>
     </div>`;
