@@ -1507,6 +1507,26 @@ button.program.is-detail:hover span {
   transform: translateY(-8px) rotate(-2deg);
 }
 
+/* IR자료: PDF 첫 장 썸네일을 칸 전체에 */
+.form-preview.form-preview--wide {
+  display: block;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  background: #fff;
+}
+
+.form-preview--wide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.form-card:hover .form-preview--wide img {
+  transform: scale(1.03);
+}
+
 .form-sheet span {
   height: 6px;
   border-radius: 3px;
@@ -3434,6 +3454,123 @@ a.download-btn:hover {
   min-height: 480px;
   border: 0;
   background: #fff;
+}
+
+/* pdf.js 로 그린 쪽들: 뷰어 안에서 위아래로 넘겨 봅니다. */
+.viewer {
+  position: relative;
+}
+
+.viewer-pages {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  height: min(82vh, 1100px);
+  min-height: 480px;
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--band);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.viewer-pages:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.viewer-page {
+  width: 100%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.viewer-page canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.viewer-counter {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(22, 24, 29, 0.78);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* ── IR자료 상세: 정보 칸을 위에 가로로, 뷰어는 넓게 ── */
+.form-view--ir .wrap {
+  width: min(100%, 1440px + var(--gutter) * 2);
+}
+
+.form-view--ir .form-split {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.form-view--ir .form-info {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  padding: 18px clamp(18px, 2.4vw, 28px);
+}
+
+.form-view--ir .form-view-meta,
+.form-view--ir .form-info-desc:empty,
+.form-view--ir .form-info-download h2 {
+  display: none;
+}
+
+.form-view--ir .form-info h1 {
+  margin: 0;
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+}
+
+.form-view--ir .form-info-desc {
+  flex: 1 1 100%;
+  order: 5;
+}
+
+.form-view--ir .form-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin: 0;
+  border: 0;
+}
+
+.form-view--ir .form-facts > div {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+
+.form-view--ir .form-info-download {
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+}
+
+.form-view--ir .form-info .download-btn {
+  flex: 0 0 auto;
+  min-width: 200px;
+}
+
+.form-view--ir .viewer-pages {
+  height: min(88vh, 1200px);
 }
 
 /* 비회원 미리보기: 첫 쪽 한 장을 통째로 보여 주고, 그 아래로 내려가면 뷰어 전체를 가립니다. */
