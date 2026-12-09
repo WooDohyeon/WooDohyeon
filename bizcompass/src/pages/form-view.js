@@ -48,7 +48,14 @@ let open = false;
 let current = null; // 지금 보고 있는 서식
 let closeViewer = null; // 띄워 둔 PDF 뷰어를 치우는 함수
 
+const IR_NOTICE = 'IR 자료는 무분별한 공유 및 유출을 방지하기 위해 다운로드 기능을 제공하지 않습니다.';
+
 function showDownloads(form) {
+  // IR자료는 화면에서 보기만 할 수 있고 내려받을 수 없습니다.
+  if (form.category === IR_CATEGORY) {
+    downloads.innerHTML = `<p class="download-note">${icon('lock', 16)}<span>${esc(IR_NOTICE)}</span></p>`;
+    return;
+  }
   downloads.innerHTML = form.formats.map((ext) => {
     const body = `${icon('download', 18)}<span><b>${esc(formatLabel(ext))}</b><small>${esc(formatHint(ext))}</small></span>`;
     return open
@@ -73,7 +80,7 @@ downloads.addEventListener('click', async (event) => {
     return;
   }
   const button = event.target.closest('[data-download]');
-  if (!button || button.disabled || !current) return;
+  if (!button || button.disabled || !current || current.category === IR_CATEGORY) return;
   const ext = button.dataset.download;
   const small = button.querySelector('small');
   button.disabled = true;
