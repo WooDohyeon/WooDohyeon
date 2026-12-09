@@ -9,7 +9,7 @@ export const APPLICATION = {
   budget: {
     // 보관 중: false 면 신청서에 사용 예정 표가 보이지 않고 저장하지도 않습니다. 다시 쓰려면 true 로 바꾸면 됩니다.
     enabled: false,
-    total: 1000000,
+    total: 500000,
     reasonMax: 200,
     // 비목 > 세목. 신청자는 쓸 세목에만 금액과 상세 근거를 적습니다. (데이터베이스 규칙상 최대 10줄)
     items: [
