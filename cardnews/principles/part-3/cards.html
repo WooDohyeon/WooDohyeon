@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>창업가의 22가지 원칙 ③ 제품과 시장 진입</title><style>
+@font-face { font-family: 'Pretendard Variable'; src: url('../../PretendardVariable.woff2') format('woff2-variations'); font-weight: 45 920; }
+:root { --main:#ecebe6; --paper:#fbfaf8; --accent:#2f5bff; --accent-soft:#8fa6ff; --accent-tint:#e3e9ff; --ink:#15171c; --ink-soft:#474a52; --ink-faint:#6b6e76; --line:#d9d7cf; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { word-break:keep-all; background:#888; font-family:'Pretendard Variable',sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; }
+.card { width:1080px; height:1350px; position:relative; overflow:hidden; background:var(--main); padding:80px 88px 88px; display:flex; flex-direction:column; margin-bottom:40px; letter-spacing:-0.02em; }
+.top { display:flex; justify-content:space-between; align-items:center; font-size:26px; font-weight:600; color:var(--ink-faint); }
+.brand { display:flex; align-items:center; gap:12px; color:var(--ink); font-weight:800; letter-spacing:-0.01em; }
+.brand i { width:22px; height:22px; border-radius:50%; background:var(--accent); display:inline-block; }
+.foot { margin-top:auto; padding-top:28px; display:flex; justify-content:space-between; align-items:center; font-size:24px; color:var(--ink-faint); font-weight:500; }
+.dots { display:flex; gap:10px; }
+.dots b { width:12px; height:12px; border-radius:50%; background:var(--line); }
+.dots b.on { background:var(--accent); width:36px; border-radius:6px; }
+b { font-weight:750; color:var(--ink); }
+
+/* 표지 */
+.cover { background:var(--accent); color:var(--paper); }
+.cover .top, .cover .foot { color:rgba(251,250,248,.72); }
+.cover .brand { color:var(--paper); } .cover .brand i { background:var(--paper); }
+.cover .dots b { background:rgba(251,250,248,.35); } .cover .dots b.on { background:var(--paper); }
+.cover .series { margin-top:84px; font-size:30px; font-weight:700; display:flex; align-items:center; gap:16px; }
+.cover .series span { padding:12px 24px; border:2px solid rgba(251,250,248,.6); border-radius:999px; }
+.cover h1 { margin-top:40px; font-size:120px; line-height:1.1; font-weight:850; letter-spacing:-0.045em; }
+.cover h1 em { font-style:normal; color:var(--ink); background:var(--main); padding:0 18px; border-radius:18px; }
+.cover .lead { margin-top:44px; font-size:36px; line-height:1.5; font-weight:500; color:rgba(251,250,248,.88); }
+.toc { margin-top:auto; display:flex; flex-direction:column; border-top:2px solid rgba(251,250,248,.4); }
+.toc div { display:flex; gap:24px; padding:14px 0; border-bottom:1.5px solid rgba(251,250,248,.18); font-size:27px; font-weight:650; }
+.toc span { width:48px; font-weight:800; opacity:.7; }
+
+/* 원칙 카드 */
+.plabel { margin-top:52px; display:flex; align-items:baseline; gap:20px; }
+.plabel .no { font-size:104px; font-weight:850; color:var(--accent); line-height:1; letter-spacing:-0.05em; }
+.plabel .lbl { font-size:26px; font-weight:700; color:var(--ink-soft); letter-spacing:0.04em; }
+h2 { margin-top:20px; font-size:62px; font-weight:850; line-height:1.18; letter-spacing:-0.045em; }
+.body { margin-top:24px; font-size:29px; line-height:1.6; color:var(--ink-soft); font-weight:500; }
+.vis { margin:auto 0; padding:36px 0; }
+.key { margin-top:0; background:var(--accent); color:var(--paper); border-radius:24px; padding:26px 32px; font-size:29px; font-weight:750; line-height:1.4; letter-spacing:-0.03em; display:flex; gap:18px; }
+.key small { flex:none; font-size:20px; font-weight:800; background:rgba(251,250,248,.2); padding:6px 12px; border-radius:8px; height:fit-content; margin-top:3px; letter-spacing:0; }
+.ask { margin-top:18px; font-size:25px; color:var(--ink-soft); font-weight:600; display:flex; gap:14px; align-items:center; }
+.ask i { font-style:normal; flex:none; width:40px; height:40px; border-radius:50%; background:var(--ink); color:var(--paper); display:grid; place-items:center; font-size:22px; font-weight:800; }
+.card.p .foot { margin-top:0; padding-top:44px; }
+.last .foot { margin-top:0; padding-top:44px; }
+
+/* 시각 요소 */
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.grid div, .col { background:var(--paper); border-radius:20px; padding:24px 26px; }
+.grid strong, .col strong { display:block; font-size:34px; font-weight:850; letter-spacing:-0.035em; }
+.grid span { display:block; margin-top:6px; font-size:23px; color:var(--ink-faint); font-weight:600; }
+.cols { display:flex; gap:14px; }
+.col { flex:1; }
+.col span { display:block; margin-top:8px; font-size:22px; color:var(--ink-soft); font-weight:600; line-height:1.4; }
+.col em { display:block; margin-top:4px; font-style:normal; font-size:22px; color:var(--ink-faint); font-weight:500; line-height:1.4; }
+.col.hl { background:var(--accent); } .col.hl strong, .col.hl span, .col.hl em { color:var(--paper); }
+.note { margin-top:14px; text-align:center; font-size:23px; font-weight:700; color:var(--accent); background:var(--accent-tint); border-radius:14px; padding:14px; }
+.table { background:var(--paper); border-radius:20px; overflow:hidden; }
+.table div { display:grid; grid-template-columns:180px 1fr; padding:18px 28px; border-bottom:1.5px solid var(--main); font-size:26px; }
+.table div:last-child { border:0; }
+.table strong { font-weight:850; color:var(--accent); }
+.table span { color:var(--ink-soft); font-weight:600; }
+.flow { display:flex; align-items:stretch; gap:0; }
+.flow .st { flex:1; background:var(--paper); border-radius:20px; padding:22px 18px; text-align:center; display:flex; flex-direction:column; justify-content:center; }
+.flow .st strong { font-size:29px; font-weight:850; letter-spacing:-0.035em; }
+.flow .st span { margin-top:6px; font-size:21px; color:var(--ink-faint); font-weight:600; line-height:1.35; }
+.flow .st.hl { background:var(--accent); } .flow .st.hl strong, .flow .st.hl span { color:var(--paper); }
+.flow .ar { flex:none; width:40px; display:grid; place-items:center; color:var(--accent); font-size:30px; font-weight:800; }
+.stat { background:var(--paper); border-radius:24px; padding:30px 34px; display:flex; align-items:center; gap:30px; }
+.stat strong { flex:none; font-size:92px; font-weight:850; color:var(--accent); letter-spacing:-0.05em; line-height:1; }
+.stat p { font-size:26px; font-weight:700; line-height:1.4; letter-spacing:-0.03em; }
+.stat p span { display:block; margin-top:8px; font-size:22px; color:var(--ink-faint); font-weight:600; }
+.mini { margin-top:14px; } .mini .stat { padding:20px 28px; } .mini .stat strong { font-size:64px; }
+.quote { background:var(--paper); border-left:8px solid var(--accent); border-radius:20px; padding:30px 34px; }
+.quote p { font-size:32px; font-weight:800; line-height:1.45; letter-spacing:-0.035em; }
+.quote span { display:block; margin-top:14px; font-size:23px; color:var(--ink-faint); font-weight:600; }
+.bars { background:var(--paper); border-radius:24px; padding:26px 30px 22px; display:flex; align-items:flex-end; gap:16px; height:250px; }
+.bar { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+.bar i { display:block; width:100%; background:var(--accent); border-radius:10px 10px 4px 4px; }
+.bar strong { font-size:28px; font-weight:850; color:var(--accent); margin-bottom:8px; }
+.bar span { margin-top:10px; font-size:21px; font-weight:700; color:var(--ink-soft); }
+.gap { flex:1.1; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; border:2.5px dashed #e0533d; border-radius:14px; color:#c8402b; font-weight:800; font-size:24px; text-align:center; line-height:1.3; }
+
+/* 마무리 */
+.last { background:var(--ink); color:var(--paper); }
+.last .top, .last .foot { color:rgba(251,250,248,.6); }
+.last .brand { color:var(--paper); } .last .brand i { background:var(--accent-soft); }
+.last .dots b { background:rgba(251,250,248,.25); } .last .dots b.on { background:var(--accent-soft); }
+.last h2 { margin-top:64px; font-size:76px; }
+.last h2 em { font-style:normal; color:var(--accent-soft); }
+.last .lead2 { margin-top:16px; font-size:28px; color:rgba(251,250,248,.65); font-weight:500; }
+.qs { margin-top:36px; display:flex; flex-direction:column; }
+.qs div { display:grid; grid-template-columns:62px 1fr 34px; align-items:center; gap:16px; padding:26px 0; border-bottom:1.5px solid rgba(251,250,248,.16); }
+.qs div:first-child { border-top:1.5px solid rgba(251,250,248,.16); }
+.qs span { font-size:26px; font-weight:850; color:var(--accent-soft); }
+.qs p { font-size:29px; font-weight:650; line-height:1.4; letter-spacing:-0.03em; }
+.qs i { width:32px; height:32px; border:2.5px solid rgba(251,250,248,.45); border-radius:8px; }
+.next { margin-top:auto; display:flex; justify-content:space-between; align-items:center; background:rgba(143,166,255,.14); border-radius:20px; padding:24px 30px; font-size:26px; font-weight:700; }
+.next small { display:block; font-size:20px; color:var(--accent-soft); font-weight:700; margin-bottom:4px; }
+</style></head><body>
+<section class="card cover">
+  <div class="top"><span class="brand"><i></i>OZ BizLab</span><span>창업가의 22가지 원칙 ③</span></div>
+  <div class="series"><span>PART 03 · 제품과 시장 진입</span></div>
+  <h1>첫 고객을<br><em>만나기까지</em></h1>
+  <p class="lead">제품과 시장 진입 · 원칙 10 – 14<br>원칙마다 한 장씩 정리했어요.</p>
+  <div class="toc" style="margin-top:56px"><div><span>10</span>제품을 만들 때는 MVP를 꼭 기억하라</div><div><span>11</span>플랫폼 비즈니스에서 웹사이트만으론 안 된다</div><div><span>12</span>인내의 시간을 견디는 힘이 승패를 가른다</div><div><span>13</span>초기 고객을 누구로 정하느냐가 초반 승패를 좌우한다</div><div><span>14</span>사업 초기에는 반드시 마케팅 비용을 감안하라</div></div>
+  <div class="foot"><span>옆으로 넘겨보세요 →</span><div class="dots"><b class="on"></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
+</section>
+<section class="card p">
+  <div class="top"><span class="brand"><i></i>OZ BizLab</span><span>PART 03 · 제품과 시장 진입</span></div>
+  <div class="plabel"><span class="no">10</span><span class="lbl">PRINCIPLE</span></div>
+  <h2>제품을 만들 때는<br>MVP를 꼭 기억하라</h2>
+  <p class="body">제품 생산에서 가장 위험한 것은 <b>완벽주의</b>입니다. 핵심 기능이 완성되면 빨리 출시하고, 피드백으로 고쳐 나가세요.</p>
+  <div class="vis"><div class="flow"><div class="st"><strong>MVP</strong><span>핵심 기능</span></div><div class="ar">→</div><div class="st"><strong>출시</strong><span>고객 · 시장 피드백</span></div><div class="ar">→</div><div class="st"><strong>V1 · V2 …</strong><span>개선 반복</span></div></div></div>
+  <div class="key"><small>핵심</small><span>완벽한 제품보다 빠른 출시와 빠른 개선이 이긴다</span></div>
+  <p class="ask"><i>Q</i>“이것 없이는 안 되는” 핵심 기능 하나는?</p>
+  <div class="foot"><span>02 / 07</span><div class="dots"><b></b><b class="on"></b><b></b><b></b><b></b><b></b><b></b></div></div>
+</section>
+<section class="card p">
+  <div class="top"><span class="brand"><i></i>OZ BizLab</span><span>PART 03 · 제품과 시장 진입</span></div>
+  <div class="plabel"><span class="no">11</span><span class="lbl">PRINCIPLE</span></div>
+  <h2>플랫폼 비즈니스에서<br>웹사이트만으론 안 된다</h2>
+  <p class="body">플랫폼은 <b>제공자, 운영자, 사용자</b>가 삼위일체를 이룰 때 돌아갑니다. 참여자 없이 웹사이트부터 만드는 건 실패의 지름길입니다.</p>
+  <div class="vis"><div class="cols"><div class="col"><strong>제공자</strong><span>먼저 확보</span></div><div class="col hl"><strong>운영자</strong><span>플랫폼</span></div><div class="col"><strong>사용자</strong><span>먼저 확보</span></div></div></div>
+  <div class="key"><small>핵심</small><span>플랫폼은 사이트가 아니라 참여자다</span></div>
+  <p class="ask"><i>Q</i>첫 제공자 10명, 첫 사용자 100명은 어디서 오는가?</p>
+  <div class="foot"><span>03 / 07</span><div class="dots"><b></b><b></b><b class="on"></b><b></b><b></b><b></b><b></b></div></div>
+</section>
+<section class="card p">
+  <div class="top"><span class="brand"><i></i>OZ BizLab</span><span>PART 03 · 제품과 시장 진입</span></div>
+  <div class="plabel"><span class="no">12</span><span class="lbl">PRINCIPLE</span></div>
+  <h2>인내의 시간을 견디는 힘이<br>승패를 가른다</h2>
+  <p class="body">초기에 수없이 거절당하는 건 당연합니다. 규모와 관계없이 늘 문제에 부딪치는 것이 사업가의 숙명이고, 실패는 자신을 알아가는 과정입니다.</p>
+  <div class="vis"><div class="stat"><strong>3.2회</strong><p>실리콘밸리에서 성공한 기업가들의 평균 실패 경험<span>실패는 자신을 단련시킨다</span></p></div></div>
+  <div class="key"><small>핵심</small><span>거절과 실패는 사업의 일부. 견디는 힘이 곧 경쟁력</span></div>
+  <p class="ask"><i>Q</i>최근의 실패에서 나는 무엇을 배웠는가?</p>
+  <div class="foot"><span>04 / 07</span><div class="dots"><b></b><b></b><b></b><b class="on"></b><b></b><b></b><b></b></div></div>
+</section>
+<section class="card p">
+  <div class="top"><span class="brand"><i></i>OZ BizLab</span><span>PART 03 · 제품과 시장 진입</span></div>
+  <div class="plabel"><span class="no">13</span><span class="lbl">PRINCIPLE</span></div>
+  <h2>초기 고객을 누구로 정하느냐가<br>초반 승패를 좌우한다</h2>
+  <p class="body">모든 사람을 대상으로 해선 안 됩니다. 우호적인 사람을 <b>‘찐팬’</b>으로 만들며 넓혀 가야 합니다. 얼리어답터에서 멈추는 구간이 데스밸리입니다.</p>
+  <div class="vis"><div class="bars">
+        <div class="bar" style="flex:1"><strong>2.5%</strong><i style="height:22px"></i><span>혁신 고객</span></div>
+        <div class="bar" style="flex:1"><strong>13.5%</strong><i style="height:70px"></i><span>얼리어답터</span></div>
+        <div class="gap">데스밸리<br>⚠</div>
+        <div class="bar" style="flex:1"><strong>34%</strong><i style="height:150px"></i><span>초기 다수</span></div>
+      </div></div>
+  <div class="key"><small>핵심</small><span>좁게 시작해 찐팬을 만들고, 데스밸리를 건널 다리를 준비하라</span></div>
+  <p class="ask"><i>Q</i>내 제품을 가장 간절하게 원할 고객은 누구인가?</p>
+  <div class="foot"><span>05 / 07</span><div class="dots"><b></b><b></b><b></b><b></b><b class="on"></b><b></b><b></b></div></div>
+</section>
+<section class="card p">
+  <div class="top"><span class="brand"><i></i>OZ BizLab</span><span>PART 03 · 제품과 시장 진입</span></div>
+  <div class="plabel"><span class="no">14</span><span class="lbl">PRINCIPLE</span></div>
+  <h2>사업 초기에는 반드시<br>마케팅 비용을 감안하라</h2>
+  <p class="body">좋은 제품도 고객이 쓰지 않으면 무용지물입니다. 제품이 완성되면 끝났다고 생각하기 쉽지만, 고객은 <b>디테일</b>을 좋아합니다.</p>
+  <div class="vis"><div class="flow"><div class="st"><strong>니즈를 느낀 순간</strong></div><div class="ar">→</div><div class="st hl"><strong>마케팅</strong><span>고객을 우리 편으로</span></div><div class="ar">→</div><div class="st"><strong>의사결정</strong></div></div></div>
+  <div class="key"><small>핵심</small><span>제품 완성은 시작일 뿐. 마케팅 예산은 처음부터 계획에</span></div>
+  <p class="ask"><i>Q</i>고객이 우리를 처음 알게 되는 순간은 언제, 어디인가?</p>
+  <div class="foot"><span>06 / 07</span><div class="dots"><b></b><b></b><b></b><b></b><b></b><b class="on"></b><b></b></div></div>
+</section>
+<section class="card last">
+  <div class="top"><span class="brand"><i></i>OZ BizLab</span><span>창업가의 22가지 원칙 ③</span></div>
+  <h2>3부 <em>셀프 체크</em></h2>
+  <p class="lead2">원칙마다 스스로 던져 볼 질문이에요. 답할 수 있는 것에 체크해 보세요.</p>
+  <div class="qs"><div><span>10</span><p>“이것 없이는 안 되는” 핵심 기능 하나는?</p><i></i></div><div><span>11</span><p>첫 제공자 10명, 첫 사용자 100명은 어디서 오는가?</p><i></i></div><div><span>12</span><p>최근의 실패에서 나는 무엇을 배웠는가?</p><i></i></div><div><span>13</span><p>내 제품을 가장 간절하게 원할 고객은 누구인가?</p><i></i></div><div><span>14</span><p>고객이 우리를 처음 알게 되는 순간은 언제, 어디인가?</p><i></i></div></div>
+  <div class="next"><div><small>다음 편</small>PART 04 · 조직과 경영 원칙</div><span>→</span></div>
+  <div class="foot"><span>07 / 07</span><div class="dots"><b></b><b></b><b></b><b></b><b></b><b></b><b class="on"></b></div></div>
+</section>
+</body></html>
