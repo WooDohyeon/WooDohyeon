@@ -59,13 +59,24 @@
         <form id="form-request-form" class="form-request-form" novalidate>
           <h2 id="form-request-title">서식 요청하기</h2>
           <p>필요한 서식을 알려 주세요. 운영진이 확인한 뒤 준비합니다.</p>
-          <div class="field">
-            <label for="form-request-name">서식 이름</label>
-            <input class="input" type="text" id="form-request-name" name="title" maxlength="80" placeholder="예: 근로계약서, 투자계약서" required />
+          <div class="field-row">
+            <div class="field">
+              <label for="form-request-name">작성자 명</label>
+              <input class="input" type="text" id="form-request-name" name="name" autocomplete="name" maxlength="40" required />
+            </div>
+            <div class="field">
+              <label for="form-request-camp">캠프</label>
+              <div class="select select--field">
+                <select id="form-request-camp" name="camp" required>
+                  <option value="">캠프 선택</option>
+                  <!--@camp-options-->
+                </select>
+              </div>
+            </div>
           </div>
           <div class="field">
             <label for="form-request-detail">요청 내용</label>
-            <textarea class="input" id="form-request-detail" name="detail" rows="5" maxlength="500" placeholder="어떤 상황에서 쓰실 서식인지, 꼭 들어가야 할 내용이 있는지 적어 주세요." required></textarea>
+            <textarea class="input" id="form-request-detail" name="detail" rows="5" maxlength="500" placeholder="필요한 서식 이름과 어떤 상황에서 쓰실지 적어 주세요. (예: 근로계약서 — 첫 직원 채용)" required></textarea>
           </div>
           <p class="form-message" id="form-request-message" role="alert" hidden></p>
           <div class="gate-actions">

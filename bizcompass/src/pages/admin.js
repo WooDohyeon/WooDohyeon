@@ -114,15 +114,16 @@ function renderApplications() {
 // ── 서식 요청 목록 ──
 function filteredRequests() {
   const keyword = state.reqQuery.trim().toLowerCase();
-  return state.requests.filter((item) => !keyword || `${item.title} ${item.name} ${item.email}`.toLowerCase().includes(keyword));
+  return state.requests.filter((item) => !keyword || `${item.name} ${item.camp} ${item.email} ${item.detail}`.toLowerCase().includes(keyword));
 }
 
 function renderRequests() {
   const result = filteredRequests();
   $('admin-reqs-list').innerHTML = result.map((item) => `<tr>
-    <td data-label="요청한 서식"><strong>${esc(item.title || '(제목 없음)')}</strong></td>
-    <td data-label="요청자"><div class="adm-person"><strong>${esc(item.name || '(이름 없음)')}</strong><span>${esc(item.email || '')}</span></div></td>
+    <td data-label="작성자"><div class="adm-person"><strong>${esc(item.name || '(이름 없음)')}</strong><span>${esc(item.email || '')}</span></div></td>
+    <td data-label="캠프">${esc(item.camp || '–')}</td>
     <td data-label="가입 유형">${esc(item.memberType || '–')}</td>
+    <td data-label="요청 내용"><span class="adm-clip">${esc(item.detail || '–')}</span></td>
     <td data-label="요청일">${esc(formatDate(item.createdAt))}</td>
     <td class="adm-cell-action"><button type="button" class="adm-btn adm-btn--primary" data-request="${esc(item.id)}">내용 보기</button></td>
   </tr>`).join('');
@@ -254,9 +255,9 @@ function openApplication(uid) {
 function openRequest(id) {
   const item = state.requests.find((request) => request.id === id);
   if (!item) return;
-  $('admin-app-name').textContent = item.title || '(제목 없음)';
-  $('admin-app-meta').textContent = `서식 요청 · ${formatDate(item.createdAt)}`;
-  const rows = [['요청자', `${item.name || '(이름 없음)'} (${item.memberType || '–'})`], ['이메일', item.email], ['요청 내용', item.detail]];
+  $('admin-app-name').textContent = item.name || '(이름 없음)';
+  $('admin-app-meta').textContent = `서식 요청 · ${item.camp || '–'} · ${formatDate(item.createdAt)}`;
+  const rows = [['가입 유형', item.memberType], ['이메일', item.email], ['요청 내용', item.detail]];
   opened = null;
   $('admin-app-image').hidden = true;
   $('admin-app-detail').innerHTML = rows.map(([name, value]) => `<div><dt>${name}</dt><dd>${esc(value || '–')}</dd></div>`).join('');

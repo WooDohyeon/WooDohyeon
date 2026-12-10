@@ -3,8 +3,6 @@
 import { firebaseConfig } from './firebase-config.js';
 import { getIdToken } from './auth.js';
 
-export const FORM_REQUEST = { titleMax: 80, detailMax: 500 };
-
 class RequestError extends Error {
   constructor(code) {
     super(code);
@@ -13,7 +11,7 @@ class RequestError extends Error {
 }
 
 /** 서식 요청을 저장합니다. 실패하면 code 가 담긴 오류를 던집니다. */
-export async function submitFormRequest(session, { title, detail }) {
+export async function submitFormRequest(session, { name, camp, detail }) {
   const token = await getIdToken();
   if (!token || !session?.uid) throw new RequestError('login-required');
   let response;
@@ -22,9 +20,9 @@ export async function submitFormRequest(session, { title, detail }) {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        title,
+        name,
+        camp,
         detail,
-        name: String(session.name || '회원').slice(0, 40),
         email: String(session.email || '').slice(0, 120),
         memberType: session.memberType === '수료생' ? '수료생' : '수강생',
         createdAt: { '.sv': 'timestamp' },

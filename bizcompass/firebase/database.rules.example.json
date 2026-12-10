@@ -103,10 +103,7 @@
       ".read": "auth != null && auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3'",
       "$id": {
         ".write": "auth != null && (($id.beginsWith(auth.uid + '-') && !data.exists() && newData.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved') || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
-        ".validate": "newData.hasChildren(['title', 'detail', 'name', 'email', 'memberType', 'createdAt'])",
-        "title": {
-          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
-        },
+        ".validate": "newData.hasChildren(['name', 'camp', 'detail', 'email', 'memberType', 'createdAt'])",
         "detail": {
           ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
         },
@@ -124,6 +121,9 @@
         },
         "$other": {
           ".validate": false
+        },
+        "camp": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
         }
       }
     }

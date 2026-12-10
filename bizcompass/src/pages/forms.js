@@ -4,6 +4,7 @@ import { loadForms, catalogForms } from '../lib/forms.js';
 import { formCards } from '../render/forms.js';
 import { esc } from '../render/util.js';
 import { IR_CATEGORY } from '../lib/firebase-config.js';
+import { CAMPS } from '../data/membership.js';
 
 const grid = document.getElementById('form-grid');
 const tabs = document.getElementById('form-tabs');
@@ -96,6 +97,10 @@ document.getElementById('form-request-open').addEventListener('click', () => {
   }
   requestForm.hidden = false;
   requestDone.hidden = true;
+  // 로그인한 계정의 이름 · 캠프를 미리 채워 둡니다. (고칠 수 있습니다)
+  const { name, camp } = requestForm.elements;
+  if (!name.value) name.value = access.session?.name || '';
+  if (!camp.value && CAMPS.includes(access.session?.camp)) camp.value = access.session.camp;
   requestError('');
   requestDialog.showModal();
 });
@@ -108,15 +113,17 @@ requestForm.addEventListener('input', () => requestError(''));
 
 requestForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const title = requestForm.elements.title.value.trim();
+  const name = requestForm.elements.name.value.trim();
+  const camp = requestForm.elements.camp.value;
   const detail = requestForm.elements.detail.value.trim();
-  if (!title) return requestError('서식 이름을 입력해 주세요.', requestForm.elements.title);
+  if (!name) return requestError('작성자 명을 입력해 주세요.', requestForm.elements.name);
+  if (!CAMPS.includes(camp)) return requestError('캠프를 선택해 주세요.', requestForm.elements.camp);
   if (!detail) return requestError('요청 내용을 입력해 주세요.', requestForm.elements.detail);
   requestError('');
   requestSubmit.disabled = true;
   requestSubmit.querySelector('span').textContent = '보내는 중…';
   try {
-    await submitFormRequest(currentAccess()?.session, { title, detail });
+    await submitFormRequest(currentAccess()?.session, { name, camp, detail });
     requestForm.reset();
     requestForm.hidden = true;
     requestDone.hidden = false;
