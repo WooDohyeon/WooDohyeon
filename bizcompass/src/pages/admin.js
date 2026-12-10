@@ -1,5 +1,5 @@
 // 관리자 페이지 — 사이트의 회원 로그인과 별개로, 관리자 계정으로 따로 로그인해야 열립니다.
-import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, listApplications } from '../lib/admin.js';
+import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, listApplications, listFormRequests } from '../lib/admin.js';
 import { authMessage } from '../lib/auth.js';
 import { MEMBER_TYPES } from '../data/membership.js';
 import { APPLICATION } from '../data/application.js';
@@ -22,11 +22,13 @@ const TABS = {
   approved: { title: '승인된 회원', icon: 'userCheck', card: '승인된 회원', text: '이용 권한이 부여된 계정입니다. 필요하면 승인을 취소할 수 있습니다.', empty: '승인된 회원이 없습니다.' },
   all: { title: '전체 회원', icon: 'users', card: '전체 회원', text: '가입한 모든 계정을 한곳에서 확인합니다.', empty: '아직 가입한 회원이 없습니다.' },
   // 신청서: 회원 목록 대신 신청서 목록을 보여 줍니다.
-  applications: { title: `${APPLICATION.title} 신청서`, icon: 'file', applications: true },
+  applications: { title: `${APPLICATION.title} 신청서`, icon: 'file', view: 'apps' },
+  // 서식 요청: 서식 페이지에서 회원이 보낸 요청 목록
+  requests: { title: '서식 요청', icon: 'file', view: 'reqs' },
 };
 
 const requestedTab = new URLSearchParams(location.search).get('tab');
-const state = { members: [], applications: [], appQuery: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
+const state = { members: [], applications: [], appQuery: '', requests: [], reqQuery: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
 
 function show(name) {
   Object.entries(views).forEach(([key, element]) => { element.hidden = key !== name; });
@@ -107,6 +109,29 @@ function renderApplications() {
   empty.hidden = result.length !== 0;
   empty.textContent = state.appQuery ? '조건에 맞는 신청서가 없습니다.' : '아직 접수된 신청서가 없습니다.';
   $('admin-apps-summary').textContent = `${result.length}건`;
+}
+
+// ── 서식 요청 목록 ──
+function filteredRequests() {
+  const keyword = state.reqQuery.trim().toLowerCase();
+  return state.requests.filter((item) => !keyword || `${item.name} ${item.camp} ${item.email} ${item.detail}`.toLowerCase().includes(keyword));
+}
+
+function renderRequests() {
+  const result = filteredRequests();
+  $('admin-reqs-list').innerHTML = result.map((item) => `<tr>
+    <td data-label="작성자"><div class="adm-person"><strong>${esc(item.name || '(이름 없음)')}</strong><span>${esc(item.email || '')}</span></div></td>
+    <td data-label="캠프">${esc(item.camp || '–')}</td>
+    <td data-label="가입 유형">${esc(item.memberType || '–')}</td>
+    <td data-label="요청 내용"><span class="adm-clip">${esc(item.detail || '–')}</span></td>
+    <td data-label="요청일">${esc(formatDate(item.createdAt))}</td>
+    <td class="adm-cell-action"><button type="button" class="adm-btn adm-btn--primary" data-request="${esc(item.id)}">내용 보기</button></td>
+  </tr>`).join('');
+  $('admin-reqs-table-wrap').hidden = result.length === 0;
+  const empty = $('admin-reqs-empty');
+  empty.hidden = result.length !== 0;
+  empty.textContent = state.reqQuery ? '조건에 맞는 요청이 없습니다.' : '아직 접수된 서식 요청이 없습니다.';
+  $('admin-reqs-summary').textContent = `${result.length}건`;
 }
 
 const won = (value) => `${Number(value || 0).toLocaleString('ko-KR')}원`;
@@ -227,6 +252,18 @@ function openApplication(uid) {
   appDialog.showModal();
 }
 
+function openRequest(id) {
+  const item = state.requests.find((request) => request.id === id);
+  if (!item) return;
+  $('admin-app-name').textContent = item.name || '(이름 없음)';
+  $('admin-app-meta').textContent = `서식 요청 · ${item.camp || '–'} · ${formatDate(item.createdAt)}`;
+  const rows = [['가입 유형', item.memberType], ['이메일', item.email], ['요청 내용', item.detail]];
+  opened = null;
+  $('admin-app-image').hidden = true;
+  $('admin-app-detail').innerHTML = rows.map(([name, value]) => `<div><dt>${name}</dt><dd>${esc(value || '–')}</dd></div>`).join('');
+  appDialog.showModal();
+}
+
 appDialog.addEventListener('click', (event) => {
   if (event.target === appDialog || event.target.closest('[data-dialog-close]')) appDialog.close();
 });
@@ -234,6 +271,11 @@ $('admin-apps-list').addEventListener('click', (event) => {
   const button = event.target.closest('[data-application]');
   if (button) openApplication(button.dataset.application);
 });
+$('admin-reqs-list').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-request]');
+  if (button) openRequest(button.dataset.request);
+});
+$('admin-reqs-search').addEventListener('input', (event) => { state.reqQuery = event.target.value; renderRequests(); });
 $('admin-apps-search').addEventListener('input', (event) => { state.appQuery = event.target.value; renderApplications(); });
 
 function options(select, allLabel, values, selected, format = (value) => value) {
@@ -253,12 +295,16 @@ function render() {
   $('admin-title').textContent = tab.title;
   $('admin-heading').textContent = tab.title;
   $('admin-heading-icon').innerHTML = icon(tab.icon, 18);
-  if (!tab.applications) {
+  if (!tab.view) {
     $('admin-card-title').textContent = tab.card;
     $('admin-card-text').textContent = tab.text;
   }
-  $('admin-members-view').hidden = Boolean(tab.applications);
-  $('admin-apps-view').hidden = !tab.applications;
+  $('admin-members-view').hidden = Boolean(tab.view);
+  $('admin-apps-view').hidden = tab.view !== 'apps';
+  $('admin-reqs-view').hidden = tab.view !== 'reqs';
+  const reqBadge = $('admin-nav-requests');
+  reqBadge.textContent = String(state.requests.length);
+  reqBadge.hidden = state.requests.length === 0;
   const appBadge = $('admin-nav-applications');
   appBadge.textContent = String(state.applications.length);
   appBadge.hidden = state.applications.length === 0;
@@ -273,8 +319,9 @@ function render() {
   url.searchParams.set('tab', state.tab);
   history.replaceState(null, '', url);
 
-  if (tab.applications) {
-    renderApplications();
+  if (tab.view) {
+    if (tab.view === 'apps') renderApplications();
+    else renderRequests();
     return;
   }
 
@@ -351,6 +398,15 @@ async function load() {
       appMessage.textContent = authMessage(error);
       appMessage.hidden = false;
     }
+    const reqMessage = $('admin-reqs-message');
+    reqMessage.hidden = true;
+    try {
+      state.requests = (await listFormRequests()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    } catch (error) {
+      state.requests = [];
+      reqMessage.textContent = authMessage(error);
+      reqMessage.hidden = false;
+    }
     // 승인 대기를 먼저, 그 안에서는 최근 가입 순
     state.members = members.sort((a, b) => (statusOf(a) === statusOf(b) ? (b.createdAt || 0) - (a.createdAt || 0) : statusOf(a) === 'pending' ? -1 : 1));
     show('panel');
@@ -398,6 +454,8 @@ $('admin-logout').addEventListener('click', async () => {
   await adminSignOut();
   state.members = [];
   state.applications = [];
+  state.requests = [];
+  $('admin-reqs-list').innerHTML = '';
   list.innerHTML = '';
   $('admin-apps-list').innerHTML = '';
 });

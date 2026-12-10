@@ -828,3 +828,13 @@ button.adm-stat[aria-pressed='true'] {
 .adm-muted {
   color: #9aa1ac;
 }
+
+/* 목록에서 긴 글은 두 줄까지만 보여 줍니다. */
+.adm-clip {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 34ch;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}

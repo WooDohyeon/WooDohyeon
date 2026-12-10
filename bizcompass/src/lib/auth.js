@@ -207,6 +207,7 @@ const MESSAGES = {
   'not-admin': '관리자 계정이 아닙니다. 관리자 계정으로 로그인해 주세요.',
   'members-load-failed': '회원 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
   'applications-load-failed': '신청서 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
+  'requests-load-failed': '서식 요청 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
   'status-save-failed': '상태를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.',
 };
 

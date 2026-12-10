@@ -59,6 +59,7 @@
 
           <p class="adm-nav-label">신청서</p>
           <button type="button" class="adm-nav-item" data-tab="applications"><!--@icon name="file" size="18"--><span>수익화 프로젝트</span><b class="adm-badge" id="admin-nav-applications" hidden>0</b></button>
+          <button type="button" class="adm-nav-item" data-tab="requests"><!--@icon name="file" size="18"--><span>서식 요청</span><b class="adm-badge" id="admin-nav-requests" hidden>0</b></button>
 
           <p class="adm-nav-label">바로가기</p>
           <a class="adm-nav-item" href="{{base}}" target="_blank" rel="noopener noreferrer"><!--@icon name="external" size="18"--><span>사이트 열기</span></a>
@@ -148,6 +149,35 @@
               </table>
             </div>
             <p class="adm-empty" id="admin-apps-empty" hidden>아직 접수된 신청서가 없습니다.</p>
+          </section>
+
+          <!-- 서식 요청 목록 -->
+          <section class="adm-card" id="admin-reqs-view" hidden>
+            <div class="adm-card-head">
+              <h3>서식 요청</h3>
+              <p>서식 페이지에서 회원이 보낸 요청입니다. ‘내용 보기’를 누르면 요청 내용을 볼 수 있습니다.</p>
+            </div>
+
+            <div class="adm-filters">
+              <label class="adm-search">
+                <!--@icon name="search" size="18"-->
+                <span class="sr-only">서식 요청 검색</span>
+                <input type="search" id="admin-reqs-search" placeholder="작성자, 캠프, 이메일, 내용 검색" autocomplete="off" />
+              </label>
+            </div>
+
+            <p class="adm-alert" id="admin-reqs-message" role="alert" hidden></p>
+            <p class="adm-count" id="admin-reqs-summary" aria-live="polite"></p>
+
+            <div class="adm-table-wrap" id="admin-reqs-table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr><th scope="col">작성자</th><th scope="col">캠프</th><th scope="col">가입 유형</th><th scope="col">요청 내용</th><th scope="col">요청일</th><th scope="col"><span class="sr-only">보기</span></th></tr>
+                </thead>
+                <tbody id="admin-reqs-list"></tbody>
+              </table>
+            </div>
+            <p class="adm-empty" id="admin-reqs-empty" hidden>아직 접수된 서식 요청이 없습니다.</p>
           </section>
         </main>
       </div>

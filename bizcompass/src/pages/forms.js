@@ -1,8 +1,10 @@
-import { BASE } from './common.js';
+import { BASE, currentAccess, openLoginModal } from './common.js';
+import { submitFormRequest, requestMessage } from '../lib/form-requests.js';
 import { loadForms, catalogForms } from '../lib/forms.js';
 import { formCards } from '../render/forms.js';
 import { esc } from '../render/util.js';
 import { IR_CATEGORY } from '../lib/firebase-config.js';
+import { CAMPS } from '../data/membership.js';
 
 const grid = document.getElementById('form-grid');
 const tabs = document.getElementById('form-tabs');
@@ -72,4 +74,65 @@ loadForms(BASE).then(({ forms, source }) => {
     status.hidden = false;
   }
   render();
+});
+
+// ── 서식 요청 ── 승인된 회원이면 누구나 요청할 수 있습니다. 요청은 관리자 페이지에서 확인합니다.
+const requestDialog = document.getElementById('form-request-dialog');
+const requestForm = document.getElementById('form-request-form');
+const requestDone = document.getElementById('form-request-done');
+const requestMessageBox = document.getElementById('form-request-message');
+const requestSubmit = document.getElementById('form-request-submit');
+
+function requestError(text, field) {
+  requestMessageBox.textContent = text;
+  requestMessageBox.hidden = !text;
+  field?.focus();
+}
+
+document.getElementById('form-request-open').addEventListener('click', () => {
+  const access = currentAccess();
+  if (!access || access.level !== 'member') {
+    openLoginModal(access?.level, '서식 요청은 회원만 할 수 있습니다.');
+    return;
+  }
+  requestForm.hidden = false;
+  requestDone.hidden = true;
+  // 로그인한 계정의 이름 · 캠프를 미리 채워 둡니다. (고칠 수 있습니다)
+  const { name, camp } = requestForm.elements;
+  if (!name.value) name.value = access.session?.name || '';
+  if (!camp.value && CAMPS.includes(access.session?.camp)) camp.value = access.session.camp;
+  requestError('');
+  requestDialog.showModal();
+});
+
+requestDialog.addEventListener('click', (event) => {
+  if (event.target === requestDialog || event.target.closest('[data-request-close]')) requestDialog.close();
+});
+
+requestForm.addEventListener('input', () => requestError(''));
+
+requestForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const name = requestForm.elements.name.value.trim();
+  const camp = requestForm.elements.camp.value;
+  const detail = requestForm.elements.detail.value.trim();
+  if (!name) return requestError('작성자 명을 입력해 주세요.', requestForm.elements.name);
+  if (!CAMPS.includes(camp)) return requestError('캠프를 선택해 주세요.', requestForm.elements.camp);
+  if (!detail) return requestError('요청 내용을 입력해 주세요.', requestForm.elements.detail);
+  requestError('');
+  requestSubmit.disabled = true;
+  requestSubmit.querySelector('span').textContent = '보내는 중…';
+  try {
+    await submitFormRequest(currentAccess()?.session, { name, camp, detail });
+    requestForm.reset();
+    requestForm.hidden = true;
+    requestDone.hidden = false;
+    requestDone.focus();
+  } catch (error) {
+    requestError(requestMessage(error));
+  } finally {
+    requestSubmit.disabled = false;
+    requestSubmit.querySelector('span').textContent = '요청 보내기';
+  }
+  return undefined;
 });

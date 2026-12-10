@@ -72,6 +72,15 @@ export async function listApplications(program) {
   return Object.entries(data).map(([uid, application]) => ({ uid, ...application }));
 }
 
+/** 서식 요청 목록 (formRequests). 관리자 계정이 아니면 'not-admin' 오류가 납니다. */
+export async function listFormRequests() {
+  const token = await currentToken();
+  const response = await fetch(`${firebaseConfig.databaseURL}/formRequests.json?auth=${encodeURIComponent(token)}`);
+  if (!response.ok) throw new AdminError('requests-load-failed');
+  const data = (await response.json()) || {};
+  return Object.entries(data).map(([id, request]) => ({ id, ...request }));
+}
+
 export async function adminSignIn(email, password) {
   const firebase = await sdk();
   await firebase.signInWithEmailAndPassword(firebase.auth, email, password);
