@@ -108,10 +108,10 @@
               <label><span class="sr-only">가입 유형</span><select id="admin-type"><option value="">전체 유형</option></select></label>
             </div>
 
-            <!-- 유형 변경: 전체 회원에서 고른 회원의 유형을 한꺼번에 바꿉니다. -->
+            <!-- 일괄 처리: 가입 대기에서는 선택 승인 · 전체 승인, 전체 회원에서는 유형 변경 -->
             <div class="adm-bulk" id="admin-bulk" hidden>
               <strong id="admin-bulk-count">선택한 회원 없음</strong>
-              <label><span class="sr-only">바꿀 유형</span>
+              <label id="admin-bulk-kind-wrap"><span class="sr-only">바꿀 유형</span>
                 <select id="admin-bulk-kind">
                   <option value="">유형 선택</option>
                   <option value="student">수강생</option>
@@ -121,6 +121,8 @@
                 </select>
               </label>
               <button type="button" class="adm-btn adm-btn--primary" id="admin-bulk-apply" disabled>유형 변경</button>
+              <button type="button" class="adm-btn" id="admin-bulk-approve" disabled hidden>선택 승인</button>
+              <button type="button" class="adm-btn adm-btn--primary" id="admin-bulk-approve-all" hidden>전체 승인</button>
             </div>
 
             <p class="adm-alert" id="admin-message" role="alert" hidden></p>
