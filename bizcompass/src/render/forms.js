@@ -1,6 +1,7 @@
 import { esc, icon } from './util.js';
 import { FORM_CATALOG, FORMAT_INFO } from '../data/forms.catalog.js';
 import { FORM_THUMBS } from '../data/form-thumbs.js';
+import { IR_CATEGORY } from '../lib/firebase-config.js';
 
 const formatLabel = (ext) => FORMAT_INFO[ext]?.label || ext.toUpperCase();
 
@@ -22,7 +23,7 @@ export function formCard(form, base) {
       </div>
       <span class="form-file">${esc(formats[0])}</span>
     </div>`;
-  return `<a class="form-card${pending ? ' is-pending' : ''}" href="${base}forms/view/?id=${encodeURIComponent(form.id)}">
+  return `<a class="form-card${pending ? ' is-pending' : ''}"${form.category === IR_CATEGORY ? ' data-ir' : ''} href="${base}forms/view/?id=${encodeURIComponent(form.id)}">
     ${preview}
     <div class="form-body">
       <div class="form-meta">
