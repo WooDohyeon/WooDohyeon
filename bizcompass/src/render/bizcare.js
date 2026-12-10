@@ -1,6 +1,6 @@
 // OZ BizCare (수료생 공간) 의 공통 조각과 내용 렌더러
 import { esc, icon } from './util.js';
-import { SITE, CARE, siteHeader, companyMark } from './layout.js';
+import { SITE, CARE, siteHeader, companyMark, brandLogo } from './layout.js';
 import { MONETIZATION, RESEARCH, NXR_LAB, PLAN, CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_PROGRAM_RULE_ARCHIVED, CARE_ROADMAP, CARE_ROADMAP_END, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
 
 
@@ -50,7 +50,7 @@ export function careFooter({ base }) {
     <div class="wrap">
       <div class="footer-top">
         <div class="footer-brand">
-          <a class="brand" href="${base}bizcare/" aria-label="${CARE.name} 홈">${careMark(36)}<span>${CARE.name}</span></a>
+          <a class="brand brand--oz" href="${base}bizcare/" aria-label="${CARE.name} 홈">${brandLogo(base, CARE.name)}</a>
           <p>${CARE.footer}</p>
         </div>
         <nav class="footer-nav" aria-label="바닥글 메뉴">

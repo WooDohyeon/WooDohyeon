@@ -36,17 +36,14 @@ function navItem(item, base, active) {
  * - 윗줄: 로고 · 지금 공간 · 다른 공간으로 가는 링크 · 로그인
  * - 아랫줄: 메뉴 · (있으면) 신청 버튼
  */
+/** 오즈코딩스쿨 로고 + 공간 이름(BizLab · BizCare) */
+export const brandLogo = (base, name) => `<img src="${base}brand/oz.png" width="135" height="18" alt="오즈코딩스쿨" /><span>${esc(name.replace(/^OZ\s+/, ''))}</span>`;
+
 export function siteHeader({ base, home, name, mark, pill, other, links, cta = '' }) {
   return `<a class="skip-link" href="#main">본문으로 건너뛰기</a>
-  <div class="site-strip">
-    <div class="wrap">
-      <img src="${base}brand/oz.png" width="127" height="17" alt="오즈코딩스쿨" />
-      <span>수강생 · 수료생을 위한 창업 지원 공간</span>
-    </div>
-  </div>
   <div class="site-top">
     <div class="wrap">
-      <a class="brand" href="${home}" aria-label="${name} 홈">${mark}<span>${name}</span></a>
+      <a class="brand brand--oz" href="${home}" aria-label="${name} 홈">${brandLogo(base, name)}</a>
       <span class="site-pill">${pill}</span>
       <a class="site-other" href="${other.href}">${other.label}</a>
       <div class="site-auth" data-auth>
@@ -100,7 +97,7 @@ export function header({ active = '', base }) {
 }
 
 /** 바닥글의 운영사(넥스트러너스) 표시 */
-export const companyMark = (base) => `<span class="footer-run"><span>운영</span><img src="${base}brand/nextrunners.png" width="147" height="12" alt="NEXT.RUNNERS" loading="lazy" /></span>`;
+export const companyMark = (base) => `<span class="footer-run"><img src="${base}brand/nextrunners.png" width="147" height="12" alt="NEXT.RUNNERS" loading="lazy" /></span>`;
 
 export function footer({ base }) {
   const links = NAV.map((item) => navItem(item, base, '')).join('');
@@ -108,7 +105,7 @@ export function footer({ base }) {
     <div class="wrap">
       <div class="footer-top">
         <div class="footer-brand">
-          <a class="brand" href="${base}" aria-label="${SITE.name} 홈">${brandMark(36)}<span>${SITE.name}</span></a>
+          <a class="brand brand--oz" href="${base}" aria-label="${SITE.name} 홈">${brandLogo(base, SITE.name)}</a>
           <p>${SITE.footer}</p>
         </div>
         <nav class="footer-nav" aria-label="바닥글 메뉴">
