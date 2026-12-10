@@ -8,7 +8,7 @@ import { fetchFile } from '../server/firebase-service.js';
 const PREVIEW_PAGES = 1;
 
 export async function GET(request) {
-  if (!(await isVerifiedAlumni(request))) return new Response('수익화 프로젝트에 지원한 수료생만 볼 수 있습니다.', { status: 401, headers: { 'Cache-Control': 'private, no-store' } });
+  if (!(await isVerifiedAlumni(request))) return new Response('수익화 프로젝트에 참여한 수료생만 볼 수 있습니다.', { status: 401, headers: { 'Cache-Control': 'private, no-store' } });
   const path = new URL(request.url).searchParams.get('path') || '';
   // 서식 폴더 안의 PDF 만 허용합니다.
   const valid = isFormPath(path) && path.toLowerCase().endsWith('.pdf');

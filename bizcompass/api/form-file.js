@@ -24,7 +24,7 @@ export async function GET(request) {
   if (!isFormPath(path)) return new Response('잘못된 요청입니다.', { status: 400, headers });
   const ir = path.startsWith(`${IR_FOLDER}/`);
   if (!(await (ir ? isAlumni(request) : isVerifiedAlumni(request)))) {
-    return new Response(ir ? '수료생만 볼 수 있습니다.' : '수익화 프로젝트에 지원한 수료생만 받을 수 있습니다.', { status: 401, headers });
+    return new Response(ir ? '수료생만 볼 수 있습니다.' : '수익화 프로젝트에 참여한 수료생만 받을 수 있습니다.', { status: 401, headers });
   }
 
   try {
