@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>12월 1주 지원사업 카드뉴스</title>
+<style>
+  @font-face {
+    font-family: 'Pretendard Variable';
+    src: url('PretendardVariable.woff2') format('woff2-variations');
+    font-weight: 45 920;
+  }
+  :root {
+    --main: #ecebe6;
+    --paper: #fbfaf8;
+    --accent: #2f5bff;
+    --accent-soft: #8fa6ff;
+    --ink: #15171c;
+    --ink-soft: #474a52;
+    --ink-faint: #6b6e76;
+    --line: #d9d7cf;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #888; font-family: 'Pretendard Variable', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .card {
+    width: 1080px; height: 1350px; position: relative; overflow: hidden;
+    background: var(--main); padding: 80px 88px 88px; display: flex; flex-direction: column;
+    margin-bottom: 40px; letter-spacing: -0.02em;
+  }
+
+  /* 공통 머리·꼬리 */
+  .top { display: flex; justify-content: space-between; align-items: center; font-size: 26px; font-weight: 600; color: var(--ink-faint); }
+  .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); font-weight: 800; letter-spacing: -0.01em; }
+  .brand i { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .foot { margin-top: auto; padding-top: 32px; display: flex; justify-content: space-between; align-items: center; font-size: 24px; color: var(--ink-faint); font-weight: 500; }
+  .dots { display: flex; gap: 10px; }
+  .dots b { width: 12px; height: 12px; border-radius: 50%; background: var(--line); }
+  .dots b.on { background: var(--accent); width: 36px; border-radius: 6px; }
+
+  /* 1. 표지 */
+  .cover { background: var(--accent); color: var(--paper); }
+  .cover .top, .cover .foot { color: rgba(251,250,248,.72); }
+  .cover .brand { color: var(--paper); }
+  .cover .brand i { background: var(--paper); }
+  .cover .dots b { background: rgba(251,250,248,.35); }
+  .cover .dots b.on { background: var(--paper); }
+  .cover .tag { margin-top: 150px; display: inline-block; align-self: flex-start; padding: 14px 26px; border: 2px solid rgba(251,250,248,.6); border-radius: 999px; font-size: 30px; font-weight: 700; }
+  .cover h1 { margin-top: 44px; font-size: 128px; line-height: 1.08; font-weight: 850; letter-spacing: -0.045em; }
+  .cover h1 em { font-style: normal; color: var(--ink); background: var(--main); padding: 0 18px; border-radius: 18px; }
+  .cover p.lead { margin-top: 48px; font-size: 38px; line-height: 1.5; font-weight: 500; color: rgba(251,250,248,.88); }
+  .steps { margin-top: 72px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .steps div { border-top: 4px solid var(--paper); padding-top: 18px; font-size: 26px; font-weight: 700; }
+  .steps span { display: block; font-size: 22px; font-weight: 600; opacity: .7; margin-bottom: 6px; }
+
+  /* 2~4. 단계 카드 */
+  .stage { margin-top: 36px; display: flex; align-items: baseline; gap: 24px; }
+  .stage .no { font-size: 120px; font-weight: 850; color: var(--accent); line-height: 1; letter-spacing: -0.05em; }
+  .stage .lbl { font-size: 28px; font-weight: 700; color: var(--ink-soft); }
+  h2 { margin-top: 20px; font-size: 84px; font-weight: 850; line-height: 1.12; letter-spacing: -0.045em; }
+  .sub { margin-top: 20px; font-size: 32px; color: var(--ink-soft); font-weight: 500; line-height: 1.45; }
+  .list { margin-top: 48px; display: flex; flex-direction: column; gap: 22px; }
+  .item { background: var(--paper); border-radius: 28px; padding: 32px 40px; display: grid; grid-template-columns: 1fr auto; gap: 10px 24px; align-items: center; }
+  .item h3 { font-size: 44px; font-weight: 800; letter-spacing: -0.035em; }
+  .item .who { grid-column: 1; font-size: 27px; color: var(--ink-faint); font-weight: 600; }
+  .item .amt { grid-row: 1 / span 2; grid-column: 2; text-align: right; }
+  .item .amt small { display: block; font-size: 22px; color: var(--ink-faint); font-weight: 600; margin-bottom: 4px; }
+  .item .amt strong { font-size: 52px; font-weight: 850; color: var(--accent); letter-spacing: -0.04em; }
+  .item .amt strong.txt { font-size: 34px; color: var(--ink); }
+  .note { margin-top: 28px; font-size: 22px; color: var(--ink-faint); line-height: 1.5; font-weight: 500; }
+
+  /* 5. 체크리스트 */
+  .last { background: var(--ink); color: var(--paper); }
+  .last .top, .last .foot { color: rgba(251,250,248,.6); }
+  .last .brand { color: var(--paper); }
+  .last .brand i { background: var(--accent-soft); }
+  .last .dots b { background: rgba(251,250,248,.25); }
+  .last .dots b.on { background: var(--accent-soft); }
+  .last h2 { margin-top: 88px; }
+  .last h2 em { font-style: normal; color: var(--accent-soft); }
+  .checks { margin-top: 56px; display: flex; flex-direction: column; gap: 0; }
+  .check { display: grid; grid-template-columns: 64px 1fr; gap: 24px; padding: 30px 0; border-bottom: 1.5px solid rgba(251,250,248,.16); }
+  .check:first-child { border-top: 1.5px solid rgba(251,250,248,.16); }
+  .check .n { width: 56px; height: 56px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; font-size: 26px; font-weight: 800; }
+  .check h4 { font-size: 38px; font-weight: 750; letter-spacing: -0.03em; }
+  .check p { margin-top: 8px; font-size: 27px; color: rgba(251,250,248,.68); line-height: 1.45; font-weight: 500; }
+  .cta { margin-top: 48px; font-size: 30px; font-weight: 700; color: var(--paper); }
+  .cta span { color: var(--accent-soft); }
+</style>
+<style>
+  .item .who { line-height: 1.35; }
+  .item .what { grid-column: 1; font-size: 25px; color: var(--ink-soft); font-weight: 500; margin-top: 2px; }
+  .item .amt strong { font-size: 50px; }
+  .item .amt small { font-size: 22px; }
+  .list.two .item { padding: 40px 40px; }
+  .src { margin-top: 28px; font-size: 22px; color: var(--ink-faint); font-weight: 500; }
+  .cover .tag { margin-top: 130px; }
+  .tl { margin-top: 48px; display: flex; flex-direction: column; }
+  .tl .r { display: grid; grid-template-columns: 170px 1fr auto; align-items: center; gap: 20px; padding: 21px 0; border-bottom: 1.5px solid rgba(251,250,248,.16); }
+  .tl .r:first-child { border-top: 1.5px solid rgba(251,250,248,.16); }
+  .tl .d { font-size: 40px; font-weight: 850; color: var(--accent-soft); letter-spacing: -0.04em; }
+  .tl .d small { font-size: 22px; font-weight: 600; color: rgba(251,250,248,.55); margin-left: 6px; letter-spacing: 0; }
+  .tl .n { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; }
+  .tl .k { font-size: 21px; font-weight: 700; padding: 6px 14px; border-radius: 999px; background: rgba(143,166,255,.16); color: var(--accent-soft); }
+  .last .src { color: rgba(251,250,248,.55); margin-top: 28px; }
+</style>
+</head>
+<body>
+
+<section class="card cover" id="c1">
+  <div class="top"><span class="brand"><i></i>OZ BizLab</span><span>12월 1주 모집 공고</span></div>
+  <span class="tag">11.30 – 12.6 신규 공고 PICK</span>
+  <h1>이번 주<br><em>놓치면 안 될</em><br>지원사업 8</h1>
+  <p class="lead">12월 첫 주 K-Startup에 올라온 공고 중<br>창업자가 바로 신청할 수 있는 사업만 골랐어요.</p>
+  <div class="steps">
+    <div><span>01</span>교육 · 멘토링</div>
+    <div><span>02</span>입주 공간</div>
+    <div><span>03</span>글로벌 · 인재</div>
+    <div><span>04</span>마감 일정</div>
+  </div>
+  <div class="foot"><span>옆으로 넘겨보세요 →</span><div class="dots"><b class="on"></b><b></b><b></b><b></b><b></b></div></div>
+</section>
+
+<section class="card" id="c2">
+  <div class="top"><span class="brand"><i></i>OZ BizLab</span><span>12월 1주 모집</span></div>
+  <div class="stage"><span class="no">01</span><span class="lbl">교육 · 멘토링</span></div>
+  <h2>IR부터 기술 자문까지,<br>역량 키우는 프로그램</h2>
+  <div class="list">
+    <div class="item"><h3>모두의 창업 IR 고도화</h3><p class="who">모두의 창업 재도전자 · 전국 · 4팀</p><p class="what">IR 컨설팅 · 피치덱 제작 · 모의 데모데이</p><div class="amt"><small>마감</small><strong>12.10</strong></div></div>
+    <div class="item"><h3>부산대병원 기술닥터</h3><p class="who">의료 · 헬스케어 분야 업력 10년 이내</p><p class="what">기술 컨설팅 비용 기업당 최대 150만 원</p><div class="amt"><small>마감</small><strong>12.11</strong></div></div>
+    <div class="item"><h3>INU 창업준비 아카데미</h3><p class="who">경기 · 인천 예비창업자</p><p class="what">아이템 개발 · 비즈니스모델 창업교육 (2기)</p><div class="amt"><small>마감</small><strong>12.27</strong></div></div>
+  </div>
+  <p class="src">* K-Startup 공고 기준. 세부 자격은 공고문 원문 확인</p>
+  <div class="foot"><span>02 / 05</span><div class="dots"><b></b><b class="on"></b><b></b><b></b><b></b></div></div>
+</section>
+
+<section class="card" id="c3">
+  <div class="top"><span class="brand"><i></i>OZ BizLab</span><span>12월 1주 모집</span></div>
+  <div class="stage"><span class="no">02</span><span class="lbl">입주 공간</span></div>
+  <h2>사무실이 필요하다면,<br>창업센터 입주 모집</h2>
+  <div class="list">
+    <div class="item"><h3>국토교통 창업지원센터</h3><p class="who">국토교통 분야 업력 7년 이내</p><p class="what">국토교통과학기술진흥원 · 추가 모집</p><div class="amt"><small>마감</small><strong>12.11</strong></div></div>
+    <div class="item"><h3>서울그린바이오허브 19차</h3><p class="who">농식품 분야 예비창업 ~ 7년 미만</p><p class="what">구 서울먹거리창업센터 · 서울시</p><div class="amt"><small>마감</small><strong>12.21</strong></div></div>
+    <div class="item"><h3>경기창업혁신공간 안양</h3><p class="who">기술창업 예비창업 ~ 3년 이내</p><p class="what">경기도경제과학진흥원 · 2027년 입주</p><div class="amt"><small>마감</small><strong>1.3</strong></div></div>
+  </div>
+  <p class="src">* 다른 공공 · 민간 입주 지원을 받고 있으면 제한될 수 있어요</p>
+  <div class="foot"><span>03 / 05</span><div class="dots"><b></b><b></b><b class="on"></b><b></b><b></b></div></div>
+</section>
+
+<section class="card" id="c4">
+  <div class="top"><span class="brand"><i></i>OZ BizLab</span><span>12월 1주 모집</span></div>
+  <div class="stage"><span class="no">03</span><span class="lbl">글로벌 · 인재</span></div>
+  <h2>해외 무대와<br>청년 인재 연결</h2>
+  <div class="list two">
+    <div class="item"><h3>MWC 2027 참가기업</h3><p class="who">인천 소재 창업 7년 이내 (신산업 10년)</p><p class="what">인천스타트업파크 · 4차산업 · 바이오융합 분야</p><div class="amt"><small>마감</small><strong>12.21</strong></div></div>
+    <div class="item"><h3>서울영커리언스 인턴십</h3><p class="who">상시근로자 5인 이상 기업 · 300개사 내외</p><p class="what">실습지원금 · 기업운영지원금 지원</p><div class="amt"><small>마감</small><strong>12.18</strong></div></div>
+  </div>
+  <p class="src">* MWC는 출장자 중 영어 능통자 1인 이상 필수 · 인턴십은 서울 소재 사업장 우대</p>
+  <div style="margin-top:48px;border:2px dashed var(--accent-soft);border-radius:28px;padding:36px 40px;font-size:32px;font-weight:700;color:var(--accent);letter-spacing:-0.03em;line-height:1.45">8개 사업의 마감일,<br><span style="color:var(--ink)">다음 장에서 순서대로 정리했어요 →</span></div>
+  <div class="foot"><span>04 / 05</span><div class="dots"><b></b><b></b><b></b><b class="on"></b><b></b></div></div>
+</section>
+
+<section class="card last" id="c5">
+  <div class="top"><span class="brand"><i></i>OZ BizLab</span><span>마감 일정</span></div>
+  <h2 style="margin-top:72px">마감 순서로<br><em>한눈에</em> 보기</h2>
+  <div class="tl">
+    <div class="r"><span class="d">12.10<small>목</small></span><span class="n">모두의 창업 IR 고도화</span><span class="k">교육</span></div>
+    <div class="r"><span class="d">12.11<small>금</small></span><span class="n">국토교통 창업지원센터</span><span class="k">입주</span></div>
+    <div class="r"><span class="d">12.11<small>금</small></span><span class="n">부산대병원 기술닥터</span><span class="k">멘토링</span></div>
+    <div class="r"><span class="d">12.18<small>금</small></span><span class="n">서울영커리언스 인턴십</span><span class="k">인재</span></div>
+    <div class="r"><span class="d">12.21<small>월</small></span><span class="n">MWC 2027 참가기업</span><span class="k">글로벌</span></div>
+    <div class="r"><span class="d">12.21<small>월</small></span><span class="n">서울그린바이오허브 19차</span><span class="k">입주</span></div>
+    <div class="r"><span class="d">12.27<small>일</small></span><span class="n">INU 창업준비 아카데미</span><span class="k">교육</span></div>
+    <div class="r"><span class="d">1.3<small>일</small></span><span class="n">경기창업혁신공간 안양</span><span class="k">입주</span></div>
+  </div>
+  <p class="src">출처: K-Startup 모집중 공고 · 신청은 K-Startup 공고문에서</p>
+  <div class="foot"><span>05 / 05</span><div class="dots"><b></b><b></b><b></b><b></b><b class="on"></b></div></div>
+</section>
+
+</body>
+</html>
