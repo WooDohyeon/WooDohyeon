@@ -1,17 +1,17 @@
 {
   "rules": {
     "sheetsData": {
-      ".read": "auth != null && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+      ".read": "auth != null && ((auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin') || root.child('users').child(auth.uid).child('status').val() === 'approved')",
       ".write": true
     },
     "users": {
-      ".read": "auth != null && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || (auth.uid === '9HaSwE0Koba95HElj4ALshctfQm2' && query.orderByChild === 'email' && query.equalTo !== null))",
+      ".read": "auth != null && ((auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin') || (auth.uid === '9HaSwE0Koba95HElj4ALshctfQm2' && query.orderByChild === 'email' && query.equalTo !== null))",
       ".indexOn": [
         "email"
       ],
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && ((auth.uid === $uid && !data.exists()) || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
+        ".write": "auth != null && ((auth.uid === $uid && !data.exists()) || (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))",
         ".validate": "newData.hasChildren(['email', 'name', 'memberType', 'camp', 'cohort', 'status', 'createdAt'])",
         "email": {
           ".validate": "newData.isString() && (newData.val() === data.val() || newData.val() === auth.token.email)"
@@ -29,13 +29,16 @@
           ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20"
         },
         "status": {
-          ".validate": "newData.val() === 'pending' || (newData.val() === 'approved' && auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')"
+          ".validate": "newData.val() === 'pending' || (newData.val() === 'approved' && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))"
         },
         "createdAt": {
           ".validate": "newData.val() === data.val() || newData.val() === now"
         },
         "bizVerified": {
-          ".validate": "newData.isBoolean() && auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3'"
+          ".validate": "newData.isBoolean() && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin')"
+        },
+        "role": {
+          ".validate": "newData.val() === 'admin' && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin')"
         },
         "$other": {
           ".validate": false
@@ -44,10 +47,10 @@
     },
     "applications": {
       "$program": {
-        ".read": "auth != null && auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3'",
+        ".read": "auth != null && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin')",
         "$uid": {
-          ".read": "auth != null && (auth.uid === $uid || $uid.beginsWith(auth.uid + '-') || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
-          ".write": "auth != null && (((auth.uid === $uid || $uid.beginsWith(auth.uid + '-')) && !data.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved' && root.child('users').child(auth.uid).child('memberType').val() === '수료생') || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
+          ".read": "auth != null && (auth.uid === $uid || $uid.beginsWith(auth.uid + '-') || (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+          ".write": "auth != null && (((auth.uid === $uid || $uid.beginsWith(auth.uid + '-')) && !data.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved' && root.child('users').child(auth.uid).child('memberType').val() === '수료생') || (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))",
           ".validate": "newData.hasChildren(['name', 'phone', 'email', 'camp', 'cohort', 'motivation', 'plan', 'createdAt'])",
           "name": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
@@ -103,9 +106,9 @@
       }
     },
     "formRequests": {
-      ".read": "auth != null && auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3'",
+      ".read": "auth != null && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin')",
       "$id": {
-        ".write": "auth != null && (($id.beginsWith(auth.uid + '-') && !data.exists() && newData.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved') || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
+        ".write": "auth != null && (($id.beginsWith(auth.uid + '-') && !data.exists() && newData.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved') || (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))",
         ".validate": "newData.hasChildren(['name', 'camp', 'detail', 'email', 'memberType', 'createdAt'])",
         "detail": {
           ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"

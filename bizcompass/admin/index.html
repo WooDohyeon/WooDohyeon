@@ -59,6 +59,8 @@
 
           <p class="adm-nav-label">신청서</p>
           <button type="button" class="adm-nav-item" data-tab="applications"><!--@icon name="file" size="18"--><span>수익화 프로젝트</span><b class="adm-badge" id="admin-nav-applications" hidden>0</b></button>
+
+          <p class="adm-nav-label">요청</p>
           <button type="button" class="adm-nav-item" data-tab="requests"><!--@icon name="file" size="18"--><span>서식 요청</span><b class="adm-badge" id="admin-nav-requests" hidden>0</b></button>
 
           <p class="adm-nav-label">바로가기</p>
@@ -106,13 +108,28 @@
               <label><span class="sr-only">가입 유형</span><select id="admin-type"><option value="">전체 유형</option></select></label>
             </div>
 
+            <!-- 유형 변경: 전체 회원에서 고른 회원의 유형을 한꺼번에 바꿉니다. -->
+            <div class="adm-bulk" id="admin-bulk" hidden>
+              <strong id="admin-bulk-count">선택한 회원 없음</strong>
+              <label><span class="sr-only">바꿀 유형</span>
+                <select id="admin-bulk-kind">
+                  <option value="">유형 선택</option>
+                  <option value="student">수강생</option>
+                  <option value="alumni">수료생</option>
+                  <option value="verified">수료생(사업자)</option>
+                  <option value="admin">관리자</option>
+                </select>
+              </label>
+              <button type="button" class="adm-btn adm-btn--primary" id="admin-bulk-apply" disabled>유형 변경</button>
+            </div>
+
             <p class="adm-alert" id="admin-message" role="alert" hidden></p>
             <p class="adm-count" id="admin-summary" aria-live="polite"></p>
 
             <div class="adm-table-wrap" id="admin-table-wrap">
               <table class="adm-table">
                 <thead>
-                  <tr><th scope="col">회원</th><th scope="col">가입 유형</th><th scope="col">캠프 / 기수</th><th scope="col">가입일</th><th scope="col">상태</th><th scope="col">사업자등록증</th><th scope="col"><span class="sr-only">처리</span></th></tr>
+                  <tr><th scope="col" class="adm-col-check" id="admin-check-head" hidden><input type="checkbox" id="admin-check-all" aria-label="목록의 회원 모두 선택" /></th><th scope="col">회원</th><th scope="col">유형</th><th scope="col">캠프 / 기수</th><th scope="col">가입일</th><th scope="col">상태</th><th scope="col">사업자등록증</th><th scope="col"><span class="sr-only">처리</span></th></tr>
                 </thead>
                 <tbody id="admin-list"></tbody>
               </table>
