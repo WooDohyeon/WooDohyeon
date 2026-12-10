@@ -1,4 +1,4 @@
-// 창업지원금 사용 예정 표를 PNG 이미지로 그립니다. (관리자 페이지의 신청서 상세에서 씁니다)
+// AI 툴 사용 · 마케팅비 지원금 사용 예정 표를 PNG 이미지로 그립니다. (관리자 페이지의 신청서 상세에서 씁니다)
 const FONT = "'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif";
 const COLS = [150, 300, 150, 420]; // 비목 · 세목 · 금액 · 상세 근거
 const PAD = 14;

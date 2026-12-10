@@ -44,7 +44,7 @@ Object.keys(LIMITS).forEach((name) => {
   updateCount(name);
 });
 
-// ── 창업지원금 사용 예정 표 ─────────────────────────────────────
+// ── AI 툴 사용 · 마케팅비 지원금 사용 예정 표 ─────────────────────────────────────
 const BUDGET = APPLICATION.budget;
 const budgetRows = document.getElementById('apply-budget-rows');
 const budgetTotal = document.getElementById('apply-budget-total');
@@ -141,12 +141,12 @@ function validate(values) {
   }
   if (!BUDGET.enabled) return null;
   const first = budgetRows.querySelector('[data-budget-amount]');
-  if (!values.budget.length) return ['창업지원금 사용 예정 표에 쓸 세목의 금액과 상세 근거를 적어 주세요.', first];
+  if (!values.budget.length) return ['AI 툴 사용 · 마케팅비 지원금 사용 예정 표에 쓸 세목의 금액과 상세 근거를 적어 주세요.', first];
   for (const item of values.budget) {
     if (!item.amount) return [`'${item.item}'의 금액을 입력해 주세요.`, item.row.querySelector('[data-budget-amount]')];
     if (!item.reason) return [`'${item.item}'의 상세 근거를 입력해 주세요.`, item.row.querySelector('[data-budget-reason]')];
   }
-  if (values.budget.reduce((total, item) => total + item.amount, 0) > BUDGET.total) return [`창업지원금 사용 예정 금액은 합계 ${won(BUDGET.total)}을 넘을 수 없습니다.`, first];
+  if (values.budget.reduce((total, item) => total + item.amount, 0) > BUDGET.total) return [`AI 툴 사용 · 마케팅비 지원금 사용 예정 금액은 합계 ${won(BUDGET.total)}을 넘을 수 없습니다.`, first];
   return null;
 }
 
@@ -168,7 +168,7 @@ function showDone(application, { fresh }) {
     ['신청 동기', application.motivation], ['프로젝트 계획', application.plan],
   ];
   const budget = Object.values(application.budget || {});
-  if (budget.length) rows.push(['창업지원금 사용 예정', [...budget.map((item, index) => `${item.item ? `${item.category} · ${item.item}` : `${index + 1}.`} : ${won(item.amount)} — ${item.reason}`), `합계 ${won(budget.reduce((total, item) => total + Number(item.amount || 0), 0))}`].join('\n')]);
+  if (budget.length) rows.push(['AI 툴 사용 · 마케팅비 지원금 사용 예정', [...budget.map((item, index) => `${item.item ? `${item.category} · ${item.item}` : `${index + 1}.`} : ${won(item.amount)} — ${item.reason}`), `합계 ${won(budget.reduce((total, item) => total + Number(item.amount || 0), 0))}`].join('\n')]);
   document.getElementById('apply-summary').innerHTML = rows.map(([name, value]) => `<div><dt>${name}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
   show('done');
   if (fresh) done.focus();

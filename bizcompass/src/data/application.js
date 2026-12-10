@@ -5,7 +5,7 @@ export const APPLICATION = {
   title: '수익화 프로젝트',
   motivation: { min: 50, max: 500 },
   plan: { min: 100, max: 1000 },
-  // 창업지원금 사용 예정: 금액 합계는 total 을 넘을 수 없습니다.
+  // AI 툴 사용 · 마케팅비 지원금 사용 예정: 금액 합계는 total 을 넘을 수 없습니다.
   budget: {
     // 보관 중: false 면 신청서에 사용 예정 표가 보이지 않고 저장하지도 않습니다. 다시 쓰려면 true 로 바꾸면 됩니다.
     enabled: false,
