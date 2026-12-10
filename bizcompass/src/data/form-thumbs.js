@@ -32,4 +32,5 @@ export const FORM_THUMBS = {
   "키퓨(Keepu)": { file: "ir-28.webp", wide: true },
   "푸딩팜(Pudding_Farm)": { file: "ir-29.webp", wide: true },
   "프로미스랜드": { file: "ir-30.webp", wide: true },
+  "coffit IR 자료(압축버전)": { file: "ir-31.webp", wide: true },
 };
