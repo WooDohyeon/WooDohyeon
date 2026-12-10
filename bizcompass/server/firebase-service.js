@@ -67,3 +67,17 @@ export async function fileMetadata(path) {
 export function fetchFile(path) {
   return storageFetch(`${STORAGE}/${encodeURIComponent(path)}?alt=media`, 20000);
 }
+
+/** 이 이메일로 가입한 회원이 있는지 (회원가입의 이메일 중복 확인). 확인하지 못하면 오류를 던집니다. */
+export async function emailTaken(email) {
+  const request = async (fresh) => {
+    const token = await serviceToken({ fresh });
+    if (!token) throw new Error('서버 전용 계정이 설정되지 않았습니다.');
+    const query = `orderBy=${encodeURIComponent('"email"')}&equalTo=${encodeURIComponent(JSON.stringify(email))}&limitToFirst=1`;
+    return fetch(`${firebaseConfig.databaseURL}/users.json?${query}&auth=${encodeURIComponent(token)}`, { signal: AbortSignal.timeout(10000) });
+  };
+  let response = await request(false);
+  if (response.status === 401 || response.status === 403) response = await request(true);
+  if (!response.ok) throw new Error(`회원 조회 실패 (${response.status})`);
+  return Object.keys((await response.json()) || {}).length > 0;
+}

@@ -12,22 +12,25 @@
             <div class="auth-head">
               <p class="eyebrow">OZ BizLab</p>
               <h1>회원가입</h1>
-              <p>가입 정보를 입력해 주세요.</p>
+              <p class="auth-notice">OZ BizLab 서비스는 오즈코딩스쿨의 교육 수강생, 수료생분들만 이용 가능합니다.</p>
+              <p>가입 정보를 입력해 주세요. <span class="req-note"><span class="req" aria-hidden="true">*</span> 표시는 필수 항목입니다.</span></p>
             </div>
 
             <form id="signup-form" class="auth-form" novalidate>
               <fieldset class="form-section">
                 <legend>계정 정보 입력</legend>
-                <div class="field-row">
-                  <div class="field">
-                    <label for="signup-email">이메일</label>
-                    <input class="input" type="email" id="signup-email" name="email" autocomplete="email" inputmode="email" required />
+                <div class="field">
+                  <label for="signup-email">이메일<span class="req" aria-hidden="true">*</span></label>
+                  <div class="input-action">
+                    <input class="input" type="email" id="signup-email" name="email" autocomplete="email" inputmode="email" required aria-describedby="signup-email-status" />
+                    <button type="button" class="btn" id="signup-email-check">중복 확인</button>
                   </div>
-                  <div class="field">
-                    <label for="signup-password">비밀번호</label>
-                    <input class="input" type="password" id="signup-password" name="password" autocomplete="new-password" minlength="6" required aria-describedby="signup-password-hint" />
-                    <p class="field-hint" id="signup-password-hint">6자 이상</p>
-                  </div>
+                  <p class="field-hint field-status" id="signup-email-status" aria-live="polite" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="signup-password">비밀번호<span class="req" aria-hidden="true">*</span></label>
+                  <input class="input" type="password" id="signup-password" name="password" autocomplete="new-password" minlength="6" required aria-describedby="signup-password-hint" />
+                  <p class="field-hint" id="signup-password-hint">6자 이상</p>
                 </div>
               </fieldset>
 
@@ -36,7 +39,7 @@
               <fieldset class="form-section">
                 <legend>가입 정보</legend>
                 <div class="field">
-                  <span class="field-label" id="signup-type-label">가입 유형</span>
+                  <span class="field-label" id="signup-type-label">가입 유형<span class="req" aria-hidden="true">*</span></span>
                   <div class="segmented" role="radiogroup" aria-labelledby="signup-type-label">
                     <label><input type="radio" name="memberType" value="수강생" checked /><span>수강생</span></label>
                     <label><input type="radio" name="memberType" value="수료생" /><span>수료생</span></label>
@@ -44,7 +47,7 @@
                 </div>
                 <div class="field-row">
                   <div class="field">
-                    <label for="signup-camp">캠프</label>
+                    <label for="signup-camp">캠프<span class="req" aria-hidden="true">*</span></label>
                     <div class="select select--field">
                       <select id="signup-camp" name="camp" required>
                         <option value="">캠프 선택</option>
@@ -53,7 +56,7 @@
                     </div>
                   </div>
                   <div class="field">
-                    <label for="signup-cohort">기수</label>
+                    <label for="signup-cohort">기수<span class="req" aria-hidden="true">*</span></label>
                     <div class="select select--field">
                       <select id="signup-cohort" name="cohort" required>
                         <option value="">기수 선택</option>
@@ -63,7 +66,7 @@
                   </div>
                 </div>
                 <div class="field">
-                  <label for="signup-name">이름</label>
+                  <label for="signup-name">이름<span class="req" aria-hidden="true">*</span></label>
                   <input class="input" type="text" id="signup-name" name="name" autocomplete="name" maxlength="40" required />
                 </div>
               </fieldset>
@@ -81,7 +84,7 @@
 
               <p class="form-message" id="signup-message" role="alert" hidden></p>
 
-              <button type="submit" class="btn btn--accent btn--block" id="signup-submit">
+              <button type="submit" class="btn btn--block signup-submit" id="signup-submit">
                 <span>회원가입</span>
                 <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2.5 20.5a7.5 7.5 0 0 1 15 0M19 8v6M16 11h6"/></svg>
               </button>
