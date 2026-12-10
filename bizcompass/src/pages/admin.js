@@ -158,7 +158,7 @@ const EXPORT_COLUMNS = [
   { header: '신청일', width: 24, value: (item) => (typeof item.createdAt === 'number' ? formatDate(item.createdAt) : '') },
   { header: '신청 동기', width: 60, value: (item) => item.motivation },
   { header: '프로젝트 계획', width: 80, value: (item) => item.plan },
-  { header: '창업지원금 사용 예정', width: 60, value: (item) => budgetOf(item).map((row, index) => `${budgetLabel(row, index)} : ${won(row.amount)} - ${row.reason}`).join('\n') },
+  { header: 'AI 툴 사용 · 마케팅비 지원금 사용 예정', width: 60, value: (item) => budgetOf(item).map((row, index) => `${budgetLabel(row, index)} : ${won(row.amount)} - ${row.reason}`).join('\n') },
   { header: '사용 예정 합계', width: 16, value: (item) => (budgetOf(item).length ? won(budgetSum(item)) : '') },
 ];
 
@@ -225,7 +225,7 @@ $('admin-app-image').addEventListener('click', async (event) => {
   try {
     const { budgetImage } = await import('../lib/budget-image.js');
     const blob = await budgetImage({
-      title: `${APPLICATION.title} 창업지원금 사용 예정`,
+      title: `${APPLICATION.title} AI 툴 사용 · 마케팅비 지원금 사용 예정`,
       subtitle: `${item.name || '(이름 없음)'} · ${item.camp || '–'}${item.cohort ? ` ${item.cohort}기` : ''} · ${formatDate(item.createdAt)} 신청`,
       rows: budgetTable(item),
       total: budgetSum(item),
@@ -253,7 +253,7 @@ function openApplication(uid) {
   $('admin-app-name').textContent = item.name || '(이름 없음)';
   $('admin-app-meta').textContent = `${item.camp || '–'}${item.cohort ? ` ${item.cohort}기` : ''} · ${formatDate(item.createdAt)} 신청`;
   const rows = [['이메일', item.email], ['전화번호', item.phone], ['신청 동기', item.motivation], ['프로젝트 계획', item.plan]];
-  if (budgetOf(item).length) rows.push(['창업지원금 사용 예정', [...budgetOf(item).map((row, index) => `${budgetLabel(row, index)} : ${won(row.amount)} — ${row.reason}`), `합계 ${won(budgetSum(item))}`].join('\n')]);
+  if (budgetOf(item).length) rows.push(['AI 툴 사용 · 마케팅비 지원금 사용 예정', [...budgetOf(item).map((row, index) => `${budgetLabel(row, index)} : ${won(row.amount)} — ${row.reason}`), `합계 ${won(budgetSum(item))}`].join('\n')]);
   opened = item;
   $('admin-app-image').hidden = budgetOf(item).length === 0;
   $('admin-app-detail').innerHTML = rows.map(([name, value]) => `<div><dt>${name}</dt><dd>${esc(value || '–')}</dd></div>`).join('');
