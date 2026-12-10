@@ -4508,3 +4508,65 @@ html[data-site='bizcare']:not([data-tier='alumni']):not([data-tier='verified']) 
   line-height: 1.6;
   resize: vertical;
 }
+
+/* ── 브랜드: 오즈코딩스쿨 로고 + 공간 이름(헤더 · 바닥글) · 넥스트러너스(바닥글) ───────── */
+.brand--oz {
+  gap: 7px;
+}
+
+.brand--oz img {
+  flex: 0 0 auto;
+  width: auto;
+  height: 18px;
+}
+
+.brand--oz span {
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.footer-brand .brand--oz img {
+  height: 22px;
+}
+
+.footer-brand .brand--oz span {
+  font-size: 1.375rem;
+}
+
+.footer-company {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.footer-run {
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer-run img {
+  width: auto;
+  height: 12px;
+}
+
+@media (max-width: 479px) {
+  /* 좁은 화면: 로고와 공간 이름이 잘리지 않도록 '수강생 공간' 표시는 숨깁니다. */
+  .site-top .site-pill {
+    display: none;
+  }
+
+  .brand--oz {
+    flex: 0 0 auto;
+  }
+
+  .brand--oz img {
+    height: 15px;
+  }
+
+  .brand--oz span {
+    font-size: 1rem;
+  }
+}
