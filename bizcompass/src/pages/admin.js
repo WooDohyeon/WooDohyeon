@@ -1,5 +1,5 @@
 // 관리자 페이지 — 사이트의 회원 로그인과 별개로, 관리자 계정으로 따로 로그인해야 열립니다.
-import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, listApplications, listFormRequests } from '../lib/admin.js';
+import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, kindOf, MEMBER_KINDS, listApplications, listFormRequests } from '../lib/admin.js';
 import { authMessage } from '../lib/auth.js';
 import { MEMBER_TYPES } from '../data/membership.js';
 import { APPLICATION } from '../data/application.js';
@@ -28,7 +28,7 @@ const TABS = {
 };
 
 const requestedTab = new URLSearchParams(location.search).get('tab');
-const state = { members: [], applications: [], appQuery: '', requests: [], reqQuery: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
+const state = { members: [], applications: [], appQuery: '', requests: [], reqQuery: '', selected: new Set(), me: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
 
 function show(name) {
   Object.entries(views).forEach(([key, element]) => { element.hidden = key !== name; });
@@ -73,9 +73,14 @@ function memberRow(member) {
   const bizCell = !canVerify ? '<span class="adm-muted">–</span>'
     : `<span class="adm-pill adm-pill--${biz ? 'approved' : 'none'}">${biz ? '제출 확인' : '미제출'}</span>
        <button type="button" class="adm-btn adm-btn--small" data-uid="${esc(member.uid)}" data-biz="${biz ? 'off' : 'on'}"${busy ? ' disabled' : ''}>${biz ? '확인 취소' : '제출 확인'}</button>`;
-  return `<tr>
+  // 전체 회원에서는 유형을 바꿀 회원을 고를 수 있습니다.
+  const check = state.tab === 'all'
+    ? `<td class="adm-col-check" data-label="선택"><input type="checkbox" data-select="${esc(member.uid)}" aria-label="${esc(member.name || member.email || '회원')} 선택"${state.selected.has(member.uid) ? ' checked' : ''}${busy ? ' disabled' : ''} /></td>`
+    : '';
+  const kind = kindOf(member);
+  return `<tr>${check}
     <td data-label="회원"><div class="adm-person"><strong>${esc(member.name || '(이름 없음)')}</strong><span>${esc(member.email || '')}</span></div></td>
-    <td data-label="가입 유형">${esc(member.memberType || '–')}</td>
+    <td data-label="유형">${kind === 'admin' ? `<span class="adm-pill adm-pill--admin">관리자</span>` : esc(MEMBER_KINDS[kind].label)}</td>
     <td data-label="캠프 / 기수"><div class="adm-person"><strong>${esc(member.camp || '–')}</strong><span>${member.cohort ? `${esc(member.cohort)}기` : ''}</span></div></td>
     <td data-label="가입일">${esc(formatDate(member.createdAt))}</td>
     <td data-label="상태"><span class="adm-pill adm-pill--${status}">${status === 'approved' ? '승인됨' : '승인 대기'}</span></td>
@@ -347,7 +352,11 @@ function render() {
 
   // 목록
   const result = filtered();
+  // 선택은 지금 목록에 보이는 회원만 남깁니다.
+  const visible = new Set(result.map((member) => member.uid));
+  state.selected.forEach((uid) => { if (state.tab !== 'all' || !visible.has(uid)) state.selected.delete(uid); });
   list.innerHTML = result.map(memberRow).join('');
+  renderBulk(result);
   $('admin-table-wrap').hidden = result.length === 0;
   const empty = $('admin-empty');
   empty.hidden = result.length !== 0;
@@ -355,6 +364,69 @@ function render() {
   empty.textContent = hasFilter ? '조건에 맞는 회원이 없습니다.' : tab.empty;
   $('admin-summary').textContent = `${result.length}명`;
 }
+
+// ── 유형 변경 (전체 회원) ──
+function renderBulk(result = filtered()) {
+  const on = state.tab === 'all';
+  $('admin-bulk').hidden = !on || result.length === 0;
+  $('admin-check-head').hidden = !on;
+  const count = state.selected.size;
+  $('admin-bulk-count').textContent = count ? `${count}명 선택` : '유형을 바꿀 회원을 선택하세요';
+  $('admin-bulk-apply').disabled = !count || !$('admin-bulk-kind').value || state.busy.size > 0;
+  const all = $('admin-check-all');
+  all.checked = result.length > 0 && count === result.length;
+  all.indeterminate = count > 0 && count < result.length;
+}
+
+list.addEventListener('change', (event) => {
+  const box = event.target.closest('[data-select]');
+  if (!box) return;
+  if (box.checked) state.selected.add(box.dataset.select);
+  else state.selected.delete(box.dataset.select);
+  renderBulk();
+});
+$('admin-check-all').addEventListener('change', (event) => {
+  state.selected = new Set(event.target.checked ? filtered().map((member) => member.uid) : []);
+  render();
+});
+$('admin-bulk-kind').addEventListener('change', () => renderBulk());
+
+$('admin-bulk-apply').addEventListener('click', async () => {
+  const kind = $('admin-bulk-kind').value;
+  const targets = state.members.filter((member) => state.selected.has(member.uid));
+  if (!MEMBER_KINDS[kind] || !targets.length) return;
+  const label = MEMBER_KINDS[kind].label;
+  // 지금 로그인한 관리자가 스스로 관리자 권한을 내려놓지 않도록 막습니다.
+  if (kind !== 'admin' && targets.some((member) => member.uid === state.me && member.role === 'admin')) {
+    say('지금 로그인한 관리자 계정의 유형은 바꿀 수 없습니다. 선택에서 빼고 다시 시도해 주세요.');
+    return;
+  }
+  const warning = kind === 'admin'
+    ? `선택한 ${targets.length}명을 관리자로 바꿉니다.\n관리자는 관리자 페이지에 로그인해 모든 회원 정보와 신청서를 보고, 승인 · 유형 변경을 할 수 있습니다.\n계속할까요?`
+    : `선택한 ${targets.length}명의 유형을 '${label}'(으)로 바꿉니다. 계속할까요?`;
+  if (!window.confirm(warning)) return;
+
+  say('');
+  targets.forEach((member) => state.busy.add(member.uid));
+  render();
+  const failed = [];
+  let reason = null;
+  await Promise.all(targets.map(async (member) => {
+    try {
+      const patch = await setMemberKind(member.uid, kind);
+      Object.entries(patch).forEach(([key, value]) => { if (value === null) delete member[key]; else member[key] = value; });
+      state.selected.delete(member.uid);
+    } catch (error) {
+      failed.push(member.name || member.email || member.uid);
+      reason = error;
+    } finally {
+      state.busy.delete(member.uid);
+    }
+  }));
+  if (failed.length) say(`${failed.length}명은 바꾸지 못했습니다 (${failed.slice(0, 5).join(', ')}${failed.length > 5 ? ' 외' : ''}). ${authMessage(reason)}`);
+  else $('admin-bulk-kind').value = '';
+  render();
+});
 
 function setTab(tab) {
   if (!TABS[tab]) return;
@@ -516,6 +588,7 @@ watchAdmin((admin) => {
     show('login');
     return;
   }
+  state.me = admin.uid;
   $('admin-who').textContent = admin.name;
   $('admin-who-email').textContent = admin.email;
   load();

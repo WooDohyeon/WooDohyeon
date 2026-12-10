@@ -63,6 +63,37 @@ export async function setMemberBusiness(uid, verified) {
   if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'status-save-failed');
 }
 
+/**
+ * 회원 유형 변경. type: 'student'(수강생) · 'alumni'(수료생) · 'verified'(수료생 · 사업자) · 'admin'(관리자)
+ * 관리자는 가입 유형은 그대로 두고 관리자 권한(role)만 줍니다. 다른 유형으로 바꾸면 관리자 권한은 사라집니다.
+ */
+export const MEMBER_KINDS = {
+  student: { label: '수강생', patch: { memberType: '수강생', bizVerified: false, role: null } },
+  alumni: { label: '수료생', patch: { memberType: '수료생', bizVerified: false, role: null } },
+  verified: { label: '수료생(사업자)', patch: { memberType: '수료생', bizVerified: true, role: null } },
+  admin: { label: '관리자', patch: { role: 'admin' } },
+};
+
+/** 회원이 지금 어느 유형인지 */
+export function kindOf(member) {
+  if (member.role === 'admin') return 'admin';
+  if (member.memberType !== '수료생') return 'student';
+  return member.bizVerified === true ? 'verified' : 'alumni';
+}
+
+export async function setMemberKind(uid, kind) {
+  const patch = MEMBER_KINDS[kind]?.patch;
+  if (!patch) throw new AdminError('status-save-failed');
+  const token = await currentToken();
+  const response = await fetch(`${USERS_URL}/${encodeURIComponent(uid)}.json?auth=${encodeURIComponent(token)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+  if (!response.ok) throw new AdminError(denied(response) ? 'kind-not-allowed' : 'status-save-failed');
+  return patch;
+}
+
 /** 프로그램 신청서 목록 (applications/{program}). 관리자 계정이 아니면 'not-admin' 오류가 납니다. */
 export async function listApplications(program) {
   const token = await currentToken();
@@ -94,5 +125,5 @@ export async function adminSignOut() {
 /** 관리자 로그인 상태를 지켜봅니다. 로그인되어 있으면 { email, name } 을, 아니면 null 을 넘깁니다. */
 export async function watchAdmin(callback) {
   const firebase = await sdk();
-  return firebase.onAuthStateChanged(firebase.auth, (user) => callback(user ? { email: user.email, name: user.displayName || user.email } : null));
+  return firebase.onAuthStateChanged(firebase.auth, (user) => callback(user ? { uid: user.uid, email: user.email, name: user.displayName || user.email } : null));
 }

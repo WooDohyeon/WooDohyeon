@@ -838,3 +838,55 @@ button.adm-stat[aria-pressed='true'] {
   overflow: hidden;
   overflow-wrap: anywhere;
 }
+
+/* ── 유형 변경 (전체 회원) ── */
+.adm-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--adm-line);
+  border-radius: 12px;
+  background: var(--adm-tint);
+}
+
+.adm-bulk strong {
+  margin-right: auto;
+  font-size: 0.875rem;
+}
+
+.adm-bulk select {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--adm-line);
+  border-radius: 10px;
+  background: var(--adm-card);
+  font-size: 0.9375rem;
+}
+
+.adm-bulk .adm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.adm-col-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.adm-pill--admin {
+  background: var(--accent);
+  color: var(--on-accent, #ffffff);
+}
+
+@media (min-width: 900px) {
+  .adm-table th.adm-col-check,
+  .adm-table td.adm-col-check {
+    width: 44px;
+    padding-right: 0;
+  }
+}
