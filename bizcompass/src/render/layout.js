@@ -114,7 +114,7 @@ export function footer({ base }) {
         </nav>
       </div>
       <div class="footer-bottom">
-        <small class="footer-company">© 2026 OZ BizLab.${companyMark(base)}</small>
+        <small class="footer-company">${companyMark(base)}<span>© 2026 OZ BizLab.</span></small>
         <small>지원사업 정보 출처:
           <a href="https://www.bizinfo.go.kr" target="_blank" rel="noopener noreferrer">기업마당</a> ·
           <a href="https://www.k-startup.go.kr" target="_blank" rel="noopener noreferrer">K-Startup</a>

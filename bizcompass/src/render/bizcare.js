@@ -60,7 +60,7 @@ export function careFooter({ base }) {
         </nav>
       </div>
       <div class="footer-bottom">
-        <small class="footer-company">© 2026 OZ BizCare.${companyMark(base)}</small>
+        <small class="footer-company">${companyMark(base)}<span>© 2026 OZ BizCare.</span></small>
         <small>수강생을 위한 창업 정보는 <a href="${base}">${esc(SITE.name)}</a>에서 확인하세요.</small>
       </div>
     </div>
