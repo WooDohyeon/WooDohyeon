@@ -5,7 +5,10 @@
       ".write": true
     },
     "users": {
-      ".read": "auth != null && auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3'",
+      ".read": "auth != null && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || (auth.uid === '9HaSwE0Koba95HElj4ALshctfQm2' && query.orderByChild === 'email' && query.equalTo !== null))",
+      ".indexOn": [
+        "email"
+      ],
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && ((auth.uid === $uid && !data.exists()) || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
