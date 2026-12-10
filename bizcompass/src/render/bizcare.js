@@ -1,7 +1,7 @@
 // OZ BizCare (수료생 공간) 의 공통 조각과 내용 렌더러
 import { esc, icon } from './util.js';
 import { SITE, CARE, siteHeader } from './layout.js';
-import { MONETIZATION, RESEARCH, NXR_LAB, PLAN, CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_ROADMAP, CARE_ROADMAP_END, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
+import { MONETIZATION, RESEARCH, NXR_LAB, PLAN, CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_PROGRAM_RULE_ARCHIVED, CARE_ROADMAP, CARE_ROADMAP_END, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
 
 
 export { CARE };
@@ -124,6 +124,7 @@ export function careProgramRows({ base }) {
 
 // 프로그램 참여 규칙 배너 (유의사항의 첫 줄을 크게)
 export function careProgramRule() {
+  if (CARE_PROGRAM_RULE_ARCHIVED) return ''; // 보관 중 (src/data/bizcare.js)
   return `<div class="cta-band cta-band--center">
     <div>
       <h2>${esc(CARE_PROGRAM_NOTES[0])}</h2>

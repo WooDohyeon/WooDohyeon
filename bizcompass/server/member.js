@@ -34,7 +34,17 @@ export async function isApprovedMember(request) {
  * 서식 원본을 받을 수 있는 사람인지 확인합니다: 사업자등록증을 제출한 수료생(또는 관리자).
  * 회원 정보(승인 상태 · 가입 유형 · 사업자 확인)는 본인 토큰으로만 읽히므로, 토큰이 가짜면 통과하지 못합니다.
  */
-export async function isVerifiedAlumni(request) {
+export function isVerifiedAlumni(request) {
+  return isAlumniWith(request, (profile) => profile.bizVerified === true);
+}
+
+/** IR자료를 볼 수 있는 사람인지 확인합니다: 승인된 수료생(사업자등록증을 내지 않았어도) 또는 관리자. */
+export function isAlumni(request) {
+  return isAlumniWith(request, () => true);
+}
+
+/** 승인된 수료생이면서 추가 조건(extra)까지 맞는지, 또는 관리자인지 확인합니다. */
+async function isAlumniWith(request, extra) {
   const token = bearerToken(request);
   if (!token) return false;
   let uid = '';
@@ -48,7 +58,7 @@ export async function isVerifiedAlumni(request) {
     const auth = `auth=${encodeURIComponent(token)}`;
     const response = await fetch(`${firebaseConfig.databaseURL}/users/${uid}.json?${auth}`, { signal: AbortSignal.timeout(10000) });
     const profile = response.ok ? await response.json() : null;
-    if (profile?.status === 'approved' && profile.memberType === '수료생' && profile.bizVerified === true) return true;
+    if (profile?.status === 'approved' && profile.memberType === '수료생' && extra(profile)) return true;
     const admin = await fetch(`${firebaseConfig.databaseURL}/users.json?shallow=true&${auth}`, { signal: AbortSignal.timeout(10000) });
     return admin.ok;
   } catch {

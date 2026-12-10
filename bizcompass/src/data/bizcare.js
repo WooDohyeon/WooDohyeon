@@ -54,6 +54,11 @@ export const CARE_PROGRAMS = [
   },
 ];
 
+// 수료생 메인(/bizcare/) 프로그램 목록 아래의 참여 규칙 배너("모든 프로그램은 수료 후 6개월 이내 …").
+// 보관 중: true 면 배너가 보이지 않습니다. 다시 보이게 하려면 false 로 바꾸면 됩니다.
+// (프로그램 페이지의 '유의사항' 목록과 자주 묻는 질문에는 같은 문구가 그대로 나옵니다)
+export const CARE_PROGRAM_RULE_ARCHIVED = true;
+
 // 프로그램 목록 바로 아래에 보여 주는 유의사항
 export const CARE_PROGRAM_NOTES = [
   '모든 프로그램은 수료 후 6개월 이내, 1개의 프로그램만 참여 가능합니다.',

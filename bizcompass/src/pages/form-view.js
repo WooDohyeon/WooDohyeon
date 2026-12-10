@@ -42,8 +42,11 @@ function showState(heading, text) {
   </div>`;
 }
 
-// 서식 상세 · 다운로드는 사업자등록증을 제출한 수료생(verified)에게만 열립니다. 서버(api/form-file)도 같은 조건으로 막습니다.
-let open = false;
+// 문서 서식의 상세 · 다운로드는 사업자등록증을 제출한 수료생(verified)에게만 열립니다.
+// IR자료는 사업자등록증을 내지 않은 수료생(alumni)도 볼 수 있습니다. 서버(api/form-file)도 같은 조건으로 막습니다.
+let tier = 'guest';
+const isIr = (form) => form?.category === IR_CATEGORY;
+const canOpen = (form) => tier === 'verified' || (isIr(form) && tier === 'alumni');
 
 let current = null; // 지금 보고 있는 서식
 let closeViewer = null; // 띄워 둔 PDF 뷰어를 치우는 함수
@@ -58,7 +61,7 @@ function showDownloads(form) {
   }
   downloads.innerHTML = form.formats.map((ext) => {
     const body = `${icon('download', 18)}<span><b>${esc(formatLabel(ext))}</b><small>${esc(formatHint(ext))}</small></span>`;
-    return open
+    return canOpen(form)
       ? `<button type="button" class="download-btn" data-download="${esc(ext)}">${body}</button>`
       : `<button type="button" class="download-btn" data-needs-tier>${body}</button>`;
   }).join('');
@@ -98,9 +101,9 @@ downloads.addEventListener('click', async (event) => {
 });
 
 async function showViewer(form, run) {
-  if (!open) {
+  if (!canOpen(form)) {
     viewer.setAttribute('aria-busy', 'false');
-    viewer.innerHTML = `<div class="viewer-state viewer-state--gate">${tierGateBox('forms')}
+    viewer.innerHTML = `<div class="viewer-state viewer-state--gate">${tierGateBox(isIr(form) ? 'ir' : 'forms')}
       <a class="btn" href="${BASE}forms/">${icon('back', 18)} 서식 목록으로</a>
     </div>`;
     return;
@@ -155,7 +158,7 @@ async function init() {
 
   showInfo(form);
   current = form;
-  if (!open) {
+  if (!canOpen(form)) {
     // 등급이 모자라면 파일이 있든 없든 안내만 보여 줍니다.
     downloads.innerHTML = '';
     showViewer(form, run);
@@ -170,6 +173,6 @@ async function init() {
 }
 
 watchAccess((access) => {
-  open = access.tier === 'verified';
+  tier = access.tier;
   init();
 });

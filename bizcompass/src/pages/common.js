@@ -144,13 +144,20 @@ export function openLoginModal(level, text = '이 기능은 회원만 이용할 
 }
 
 // ── 등급별 이용 안내 ────────────────────────────────────────────
-// what: 'bizcare'(수료생 전용 공간) · 'forms'(서식 상세 · 다운로드)
+// what: 'bizcare'(수료생 전용 공간) · 'forms'(서식 상세 · 다운로드) · 'ir'(IR자료 보기)
 const TIER_NOTICE = {
   bizcare: {
     tag: '수료생 전용',
     title: '수료생 전용 공간입니다',
     text: 'OZ BizCare의 프로그램 · 창업 로드맵 · 멘토링은 수료생만 이용할 수 있습니다.',
     guest: 'OZ BizCare의 프로그램 · 창업 로드맵 · 멘토링은 수료생만 이용할 수 있습니다. 수료생이라면 로그인해 주세요.',
+  },
+  // IR자료: 사업자등록증을 내지 않은 수료생도 볼 수 있습니다.
+  ir: {
+    tag: '수료생 전용',
+    title: 'IR 자료는 수료생에게 열립니다',
+    text: 'IR 자료는 OZ 캠프 수료생만 볼 수 있습니다.',
+    guest: 'IR 자료는 OZ 캠프 수료생만 볼 수 있습니다. 수료생이라면 로그인해 주세요.',
   },
   forms: {
     tag: '이용 안내',
@@ -217,8 +224,11 @@ document.addEventListener('click', (event) => {
     event.stopImmediatePropagation();
     openTierModal(what);
   };
-  // 서식 상세: 사업자등록증을 제출한 수료생만
-  if (path.startsWith(`${BASE}forms/view/`) && access?.tier !== 'verified') return block('forms');
+  // 서식 상세: 문서 서식은 사업자등록증을 제출한 수료생만, IR자료(data-ir 카드)는 수료생이면 누구나
+  if (path.startsWith(`${BASE}forms/view/`)) {
+    const ir = Boolean(link.closest('[data-ir]'));
+    if (ir ? !isAlumni() : access?.tier !== 'verified') return block(ir ? 'ir' : 'forms');
+  }
   if (isAlumni()) return undefined;
   // OZ BizCare: 수료생이 아니면 메인만 볼 수 있고, 메인 안의 버튼도 눌리지 않습니다.
   if (path.startsWith(CARE_HOME) && path !== CARE_HOME) return block('bizcare');
