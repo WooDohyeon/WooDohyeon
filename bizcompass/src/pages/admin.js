@@ -27,6 +27,9 @@ const TABS = {
   requests: { title: '서식 요청', icon: 'file', view: 'reqs' },
 };
 
+// 회원을 골라 한꺼번에 처리할 수 있는 화면
+const SELECT_TABS = new Set(['pending', 'all']);
+
 const requestedTab = new URLSearchParams(location.search).get('tab');
 const state = { members: [], applications: [], appQuery: '', requests: [], reqQuery: '', selected: new Set(), me: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
 
@@ -73,8 +76,8 @@ function memberRow(member) {
   const bizCell = !canVerify ? '<span class="adm-muted">–</span>'
     : `<span class="adm-pill adm-pill--${biz ? 'approved' : 'none'}">${biz ? '제출 확인' : '미제출'}</span>
        <button type="button" class="adm-btn adm-btn--small" data-uid="${esc(member.uid)}" data-biz="${biz ? 'off' : 'on'}"${busy ? ' disabled' : ''}>${biz ? '확인 취소' : '제출 확인'}</button>`;
-  // 전체 회원에서는 유형을 바꿀 회원을 고를 수 있습니다.
-  const check = state.tab === 'all'
+  // 가입 대기(승인) · 전체 회원(유형 변경)에서는 회원을 고를 수 있습니다.
+  const check = SELECT_TABS.has(state.tab)
     ? `<td class="adm-col-check" data-label="선택"><input type="checkbox" data-select="${esc(member.uid)}" aria-label="${esc(member.name || member.email || '회원')} 선택"${state.selected.has(member.uid) ? ' checked' : ''}${busy ? ' disabled' : ''} /></td>`
     : '';
   const kind = kindOf(member);
@@ -354,7 +357,7 @@ function render() {
   const result = filtered();
   // 선택은 지금 목록에 보이는 회원만 남깁니다.
   const visible = new Set(result.map((member) => member.uid));
-  state.selected.forEach((uid) => { if (state.tab !== 'all' || !visible.has(uid)) state.selected.delete(uid); });
+  state.selected.forEach((uid) => { if (!SELECT_TABS.has(state.tab) || !visible.has(uid)) state.selected.delete(uid); });
   list.innerHTML = result.map(memberRow).join('');
   renderBulk(result);
   $('admin-table-wrap').hidden = result.length === 0;
@@ -365,18 +368,61 @@ function render() {
   $('admin-summary').textContent = `${result.length}명`;
 }
 
-// ── 유형 변경 (전체 회원) ──
+// ── 일괄 처리: 선택 승인 · 전체 승인 (가입 대기), 유형 변경 (전체 회원) ──
 function renderBulk(result = filtered()) {
-  const on = state.tab === 'all';
+  const pending = state.tab === 'pending';
+  const on = SELECT_TABS.has(state.tab);
   $('admin-bulk').hidden = !on || result.length === 0;
   $('admin-check-head').hidden = !on;
   const count = state.selected.size;
-  $('admin-bulk-count').textContent = count ? `${count}명 선택` : '유형을 바꿀 회원을 선택하세요';
-  $('admin-bulk-apply').disabled = !count || !$('admin-bulk-kind').value || state.busy.size > 0;
+  const idle = state.busy.size === 0;
+  $('admin-bulk-count').textContent = count ? `${count}명 선택` : pending ? '승인할 회원을 선택하거나 전체 승인을 누르세요' : '유형을 바꿀 회원을 선택하세요';
+  $('admin-bulk-kind-wrap').hidden = pending;
+  $('admin-bulk-apply').hidden = pending;
+  $('admin-bulk-apply').disabled = !count || !$('admin-bulk-kind').value || !idle;
+  $('admin-bulk-approve').hidden = !pending;
+  $('admin-bulk-approve').disabled = !count || !idle;
+  $('admin-bulk-approve-all').hidden = !pending;
+  $('admin-bulk-approve-all').disabled = !result.length || !idle;
+  $('admin-bulk-approve-all').textContent = `전체 승인 (${result.length}명)`;
   const all = $('admin-check-all');
   all.checked = result.length > 0 && count === result.length;
   all.indeterminate = count > 0 && count < result.length;
 }
+
+/** 가입 대기 회원 여러 명을 한꺼번에 승인합니다. */
+async function approveMembers(targets, text) {
+  if (!targets.length || !window.confirm(text)) return;
+  say('');
+  targets.forEach((member) => state.busy.add(member.uid));
+  render();
+  const failed = [];
+  let reason = null;
+  await Promise.all(targets.map(async (member) => {
+    try {
+      await setMemberStatus(member.uid, 'approved');
+      member.status = 'approved';
+      state.selected.delete(member.uid);
+    } catch (error) {
+      failed.push(member.name || member.email || member.uid);
+      reason = error;
+    } finally {
+      state.busy.delete(member.uid);
+    }
+  }));
+  if (failed.length) say(`${failed.length}명은 승인하지 못했습니다 (${failed.slice(0, 5).join(', ')}${failed.length > 5 ? ' 외' : ''}). ${authMessage(reason)}`);
+  render();
+}
+
+$('admin-bulk-approve').addEventListener('click', () => {
+  const targets = filtered().filter((member) => state.selected.has(member.uid));
+  approveMembers(targets, `선택한 ${targets.length}명의 가입을 승인합니다. 계속할까요?`);
+});
+$('admin-bulk-approve-all').addEventListener('click', () => {
+  const targets = filtered();
+  const scoped = state.query || state.camp || state.cohort || state.type;
+  approveMembers(targets, `${scoped ? '지금 조건에 맞는' : '가입 대기 중인'} ${targets.length}명 전체의 가입을 승인합니다. 계속할까요?`);
+});
 
 list.addEventListener('change', (event) => {
   const box = event.target.closest('[data-select]');
@@ -431,6 +477,7 @@ $('admin-bulk-apply').addEventListener('click', async () => {
 function setTab(tab) {
   if (!TABS[tab]) return;
   state.tab = tab;
+  state.selected.clear(); // 화면을 옮기면 선택을 비웁니다.
   closeMenu();
   render();
 }
