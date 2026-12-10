@@ -1,4 +1,4 @@
-import { showSession } from './common.js';
+import { BASE, showSession } from './common.js';
 import { signIn, signOutUser, sendPasswordReset, watchSession, authMessage, readHint } from '../lib/auth.js';
 import { MEMBER_STATUS } from '../data/membership.js';
 
@@ -52,13 +52,11 @@ form.addEventListener('submit', async (event) => {
   try {
     const session = await signIn(email, password);
     showSession(session);
-    // 다른 페이지에서 로그인하러 온 경우 원래 보던 페이지로 돌아갑니다. (같은 사이트 안의 주소만)
+    // 다른 페이지에서 로그인하러 온 경우 원래 보던 페이지로, 아니면 홈으로 갑니다. (같은 사이트 안의 주소만)
+    // 내 계정 화면은 로그인한 뒤 상단의 이름을 눌러 들어왔을 때 보여 줍니다.
     const next = new URLSearchParams(location.search).get('next') || '';
-    if (next.startsWith('/') && !next.startsWith('//')) {
-      location.href = next;
-      return undefined;
-    }
-    showAccount(session);
+    location.href = next.startsWith('/') && !next.startsWith('//') ? next : BASE;
+    return undefined;
   } catch (error) {
     say(authMessage(error));
   } finally {
