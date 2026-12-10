@@ -1,6 +1,6 @@
 // OZ BizCare (수료생 공간) 의 공통 조각과 내용 렌더러
 import { esc, icon } from './util.js';
-import { SITE, CARE, siteHeader } from './layout.js';
+import { SITE, CARE, siteHeader, companyMark } from './layout.js';
 import { MONETIZATION, RESEARCH, NXR_LAB, PLAN, CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_PROGRAM_RULE_ARCHIVED, CARE_ROADMAP, CARE_ROADMAP_END, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
 
 
@@ -60,7 +60,7 @@ export function careFooter({ base }) {
         </nav>
       </div>
       <div class="footer-bottom">
-        <small>© 2026 OZ BizCare.</small>
+        <small class="footer-company">© 2026 OZ BizCare.${companyMark(base)}</small>
         <small>수강생을 위한 창업 정보는 <a href="${base}">${esc(SITE.name)}</a>에서 확인하세요.</small>
       </div>
     </div>

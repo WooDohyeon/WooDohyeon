@@ -4508,3 +4508,61 @@ html[data-site='bizcare']:not([data-tier='alumni']):not([data-tier='verified']) 
   line-height: 1.6;
   resize: vertical;
 }
+
+/* ── 브랜드: 오즈코딩스쿨(상단 띠 · 첫 화면) · 넥스트러너스(바닥글) ───────── */
+.site-strip {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.site-strip .wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+}
+
+.site-strip img {
+  flex: 0 0 auto;
+  width: auto;
+  height: 17px;
+}
+
+.site-strip span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.eyebrow--oz {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.eyebrow--oz img {
+  width: auto;
+  height: 20px;
+}
+
+.footer-company {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.footer-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.footer-run img {
+  width: auto;
+  height: 12px;
+}

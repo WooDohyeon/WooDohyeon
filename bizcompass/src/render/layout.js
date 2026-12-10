@@ -38,6 +38,12 @@ function navItem(item, base, active) {
  */
 export function siteHeader({ base, home, name, mark, pill, other, links, cta = '' }) {
   return `<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <div class="site-strip">
+    <div class="wrap">
+      <img src="${base}brand/oz.png" width="127" height="17" alt="오즈코딩스쿨" />
+      <span>수강생 · 수료생을 위한 창업 지원 공간</span>
+    </div>
+  </div>
   <div class="site-top">
     <div class="wrap">
       <a class="brand" href="${home}" aria-label="${name} 홈">${mark}<span>${name}</span></a>
@@ -93,6 +99,9 @@ export function header({ active = '', base }) {
   });
 }
 
+/** 바닥글의 운영사(넥스트러너스) 표시 */
+export const companyMark = (base) => `<span class="footer-run"><span>운영</span><img src="${base}brand/nextrunners.png" width="147" height="12" alt="NEXT.RUNNERS" loading="lazy" /></span>`;
+
 export function footer({ base }) {
   const links = NAV.map((item) => navItem(item, base, '')).join('');
   return `<footer class="site-footer">
@@ -108,7 +117,7 @@ export function footer({ base }) {
         </nav>
       </div>
       <div class="footer-bottom">
-        <small>© 2026 OZ BizLab.</small>
+        <small class="footer-company">© 2026 OZ BizLab.${companyMark(base)}</small>
         <small>지원사업 정보 출처:
           <a href="https://www.bizinfo.go.kr" target="_blank" rel="noopener noreferrer">기업마당</a> ·
           <a href="https://www.k-startup.go.kr" target="_blank" rel="noopener noreferrer">K-Startup</a>
