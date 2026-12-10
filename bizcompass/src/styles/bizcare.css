@@ -1388,19 +1388,14 @@
 
 /* 맨 아래 신청 버튼: 크게 */
 .mz-apply-btn {
-  width: min(100%, 300px);
+  width: min(100%, 260px);
   min-height: 60px;
   font-size: 1.125rem;
 }
 
-/* 문의하기: 사업개발 코치의 카카오톡 오픈채팅으로 연결합니다. */
-.mz-ask-btn {
-  width: min(100%, 180px);
-}
-
+/* 문의하기(.mz-ask-btn)는 사업개발 코치의 카카오톡 오픈채팅으로 연결합니다. 두 버튼은 같은 크기입니다. */
 @media (max-width: 599px) {
-  .mz-apply-btn,
-  .mz-ask-btn {
+  .mz-apply-btn {
     width: 100%;
   }
 }
