@@ -9,6 +9,9 @@ const catalogById = new Map(FORM_CATALOG.map((form) => [form.id, form]));
 // 목록 맨 앞에 고정할 서식 id(파일 이름). 적은 순서대로 앞에 옵니다.
 const PINNED_FORMS = ['coffit IR 자료(압축버전)'];
 
+// 파일 이름과 다르게 보여 줄 제목 (서식 id → 제목)
+const TITLES = { 'coffit IR 자료(압축버전)': 'COFFIT' };
+
 const FOLDERS = [{ folder: FORMS_FOLDER }, { folder: IR_FOLDER, category: IR_CATEGORY }];
 
 /** 서식 · IR자료 폴더 안의 파일 경로만 허용합니다. */
@@ -62,7 +65,7 @@ export async function loadForms() {
     }
     return {
       id,
-      title: known?.title || id.replace(/[_-]+/g, ' '),
+      title: TITLES[id.normalize('NFC')] || known?.title || id.replace(/[_-]+/g, ' '),
       // 폴더로 정해진 분류(IR자료)가 카탈로그보다 우선합니다.
       category: group.category === IR_CATEGORY ? IR_CATEGORY : known?.category || group.category || '기타',
       description: known?.description || '',
