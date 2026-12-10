@@ -98,6 +98,34 @@
           }
         }
       }
+    },
+    "formRequests": {
+      ".read": "auth != null && auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3'",
+      "$id": {
+        ".write": "auth != null && (($id.beginsWith(auth.uid + '-') && !data.exists() && newData.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved') || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3')",
+        ".validate": "newData.hasChildren(['title', 'detail', 'name', 'email', 'memberType', 'createdAt'])",
+        "title": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80"
+        },
+        "detail": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "memberType": {
+          ".validate": "newData.val() === '수강생' || newData.val() === '수료생'"
+        },
+        "createdAt": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

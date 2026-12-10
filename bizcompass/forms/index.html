@@ -39,9 +39,48 @@
             <h3 id="form-empty-title">조건에 맞는 서식이 없어요</h3>
             <p id="form-empty-text">검색어나 분류를 바꿔 다시 찾아보세요.</p>
           </div>
+
+          <!-- 서식 요청 -->
+          <div class="form-request">
+            <div>
+              <h2>필요한 서식이 없으신가요?</h2>
+              <p>직접 요청해보세요! 요청하신 서식은 검토 후 준비해 드립니다.</p>
+            </div>
+            <button type="button" class="btn btn--accent" id="form-request-open">서식 요청하기</button>
+          </div>
         </div>
       </section>
     </main>
+
+    <!-- 서식 요청 창 -->
+    <dialog class="modal modal--request" id="form-request-dialog" aria-labelledby="form-request-title">
+      <div class="modal-body">
+        <button type="button" class="modal-close" data-request-close aria-label="닫기">×</button>
+        <form id="form-request-form" class="form-request-form" novalidate>
+          <h2 id="form-request-title">서식 요청하기</h2>
+          <p>필요한 서식을 알려 주세요. 운영진이 확인한 뒤 준비합니다.</p>
+          <div class="field">
+            <label for="form-request-name">서식 이름</label>
+            <input class="input" type="text" id="form-request-name" name="title" maxlength="80" placeholder="예: 근로계약서, 투자계약서" required />
+          </div>
+          <div class="field">
+            <label for="form-request-detail">요청 내용</label>
+            <textarea class="input" id="form-request-detail" name="detail" rows="5" maxlength="500" placeholder="어떤 상황에서 쓰실 서식인지, 꼭 들어가야 할 내용이 있는지 적어 주세요." required></textarea>
+          </div>
+          <p class="form-message" id="form-request-message" role="alert" hidden></p>
+          <div class="gate-actions">
+            <button type="submit" class="btn btn--accent" id="form-request-submit"><span>요청 보내기</span></button>
+            <button type="button" class="btn" data-request-close>닫기</button>
+          </div>
+        </form>
+        <div class="form-request-done" id="form-request-done" hidden tabindex="-1">
+          <span class="tag tag--accent">접수 완료</span>
+          <h2>요청이 접수되었습니다</h2>
+          <p>보내 주신 내용을 확인한 뒤 서식을 준비하겠습니다.</p>
+          <div class="gate-actions"><button type="button" class="btn btn--accent" data-request-close>확인</button></div>
+        </div>
+      </div>
+    </dialog>
     <!--@footer-->
     <script type="module" src="/src/pages/forms.js"></script>
   </body>

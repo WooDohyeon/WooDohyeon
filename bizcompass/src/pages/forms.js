@@ -1,4 +1,5 @@
-import { BASE } from './common.js';
+import { BASE, currentAccess, openLoginModal } from './common.js';
+import { submitFormRequest, requestMessage } from '../lib/form-requests.js';
 import { loadForms, catalogForms } from '../lib/forms.js';
 import { formCards } from '../render/forms.js';
 import { esc } from '../render/util.js';
@@ -72,4 +73,59 @@ loadForms(BASE).then(({ forms, source }) => {
     status.hidden = false;
   }
   render();
+});
+
+// ── 서식 요청 ── 승인된 회원이면 누구나 요청할 수 있습니다. 요청은 관리자 페이지에서 확인합니다.
+const requestDialog = document.getElementById('form-request-dialog');
+const requestForm = document.getElementById('form-request-form');
+const requestDone = document.getElementById('form-request-done');
+const requestMessageBox = document.getElementById('form-request-message');
+const requestSubmit = document.getElementById('form-request-submit');
+
+function requestError(text, field) {
+  requestMessageBox.textContent = text;
+  requestMessageBox.hidden = !text;
+  field?.focus();
+}
+
+document.getElementById('form-request-open').addEventListener('click', () => {
+  const access = currentAccess();
+  if (!access || access.level !== 'member') {
+    openLoginModal(access?.level, '서식 요청은 회원만 할 수 있습니다.');
+    return;
+  }
+  requestForm.hidden = false;
+  requestDone.hidden = true;
+  requestError('');
+  requestDialog.showModal();
+});
+
+requestDialog.addEventListener('click', (event) => {
+  if (event.target === requestDialog || event.target.closest('[data-request-close]')) requestDialog.close();
+});
+
+requestForm.addEventListener('input', () => requestError(''));
+
+requestForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const title = requestForm.elements.title.value.trim();
+  const detail = requestForm.elements.detail.value.trim();
+  if (!title) return requestError('서식 이름을 입력해 주세요.', requestForm.elements.title);
+  if (!detail) return requestError('요청 내용을 입력해 주세요.', requestForm.elements.detail);
+  requestError('');
+  requestSubmit.disabled = true;
+  requestSubmit.querySelector('span').textContent = '보내는 중…';
+  try {
+    await submitFormRequest(currentAccess()?.session, { title, detail });
+    requestForm.reset();
+    requestForm.hidden = true;
+    requestDone.hidden = false;
+    requestDone.focus();
+  } catch (error) {
+    requestError(requestMessage(error));
+  } finally {
+    requestSubmit.disabled = false;
+    requestSubmit.querySelector('span').textContent = '요청 보내기';
+  }
+  return undefined;
 });
