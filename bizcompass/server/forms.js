@@ -66,12 +66,16 @@ export async function loadForms() {
     const known = catalogByKey.get(key);
     // 카탈로그에 있는 서식은 카탈로그의 id 를 씁니다. (화면의 '준비 중' 카드와 겹치지 않도록)
     const id = known?.id || group.id;
+    // 파일 정보: 올린 날(정렬)과 수정한 달(카탈로그에 없는 서식의 '업데이트' 표시)에 씁니다.
+    const metas = (await Promise.all(Object.values(group.files).map((file) => fileMetadata(file.path)))).filter(Boolean);
     let updated = known?.updated || '';
     if (!updated) {
-      const metas = await Promise.all(Object.values(group.files).map((file) => fileMetadata(file.path)));
-      const latest = metas.filter(Boolean).map((meta) => meta.updated).sort().pop();
+      const latest = metas.map((meta) => meta.updated).sort().pop();
       if (latest) updated = formatMonth(latest);
     }
+    // 서식을 처음 올린 날 (한국 시간 'YYYY-MM-DD'). 형식이 여러 개면 가장 먼저 올린 파일 기준입니다.
+    const first = metas.map((meta) => meta.timeCreated).filter(Boolean).sort()[0];
+    const uploaded = first ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date(first)) : '';
     return {
       id,
       title: TITLES[id.normalize('NFC')] || known?.title || id.replace(/[_-]+/g, ' '),
@@ -79,6 +83,7 @@ export async function loadForms() {
       category: group.category === IR_CATEGORY ? IR_CATEGORY : known?.category || group.category || '기타',
       description: known?.description || '',
       updated,
+      uploaded,
       pages: known?.pages || null,
       files: group.files, // { pdf: { path }, docx: { path } }
       formats: sortFormats(group.files),
@@ -86,7 +91,7 @@ export async function loadForms() {
     };
   }));
 
-  // 맨 앞에 고정한 서식 → 카탈로그 순서 → 나머지는 제목순
+  // 맨 앞에 고정한 서식 → 최근에 올린 날 순 → 같은 날 올린 서식은 카탈로그 순서 → 제목순
   const pinned = (form) => {
     const index = PINNED_FORMS.indexOf(form.id.normalize('NFC'));
     return index < 0 ? PINNED_FORMS.length : index;
@@ -95,5 +100,5 @@ export async function loadForms() {
     const index = FORM_CATALOG.findIndex((item) => keyOf(item.id) === keyOf(form.id));
     return index < 0 ? FORM_CATALOG.length : index;
   };
-  return forms.sort((a, b) => pinned(a) - pinned(b) || order(a) - order(b) || a.title.localeCompare(b.title, 'ko'));
+  return forms.sort((a, b) => pinned(a) - pinned(b) || b.uploaded.localeCompare(a.uploaded) || order(a) - order(b) || a.title.localeCompare(b.title, 'ko'));
 }
