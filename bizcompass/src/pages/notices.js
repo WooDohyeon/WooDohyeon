@@ -2,6 +2,7 @@ import { BASE, watchAccess, gateBox } from './common.js';
 import { getIdToken } from '../lib/auth.js';
 import { fetchPrograms, filterPrograms, facetCounts, todayKey } from '../lib/programs.js';
 import { programCards, programSkeleton, pagination, optionList } from '../render/programs.js';
+import { calendarGrid, dayDetail, groupByDay, monthTotals, shiftMonth } from '../render/notice-calendar.js';
 import { esc } from '../render/util.js';
 
 const PAGE_SIZE = 20;
@@ -19,6 +20,11 @@ const empty = $('notice-empty');
 const failed = $('notice-error');
 const warning = $('notice-warning');
 const controls = $('notice-controls');
+const viewToggle = $('notice-view');
+const calendar = $('notice-calendar');
+const calBody = $('cal-body');
+const calDay = $('cal-day');
+const DAY_STEP = 10; // 날짜별 목록에서 한 번에 보여 주는 공고 수
 
 const params = new URLSearchParams(location.search);
 const state = {
@@ -32,11 +38,17 @@ const state = {
     query: params.get('q') || '',
   },
   page: Math.max(1, Number(params.get('page')) || 1),
+  // 보기 방식: list(목록) · calendar(캘린더)
+  view: params.get('view') === 'calendar' ? 'calendar' : 'list',
+  month: /^\d{6}$/.test(params.get('month') || '') ? params.get('month') : todayKey().slice(0, 6),
+  day: todayKey(), // 캘린더에서 고른 날짜
+  dayLimit: { end: DAY_STEP, start: DAY_STEP },
 };
+if (!state.day.startsWith(state.month)) state.day = ''; // 다른 달을 열었으면 날짜는 고르지 않은 상태로 둡니다.
 
 function syncUrl() {
   const url = new URL(location.href);
-  const entries = { status: state.filters.status, category: state.filters.category, region: state.filters.region, source: state.filters.source, q: state.filters.query, page: state.page > 1 ? String(state.page) : '' };
+  const entries = { status: state.filters.status, category: state.filters.category, region: state.filters.region, source: state.filters.source, q: state.filters.query, page: state.view === 'list' && state.page > 1 ? String(state.page) : '', view: state.view === 'calendar' ? 'calendar' : '', month: state.view === 'calendar' && state.month !== state.today.slice(0, 6) ? state.month : '' };
   Object.entries(entries).forEach(([key, value]) => (value ? url.searchParams.set(key, value) : url.searchParams.delete(key)));
   history.replaceState(null, '', url);
 }
@@ -61,6 +73,19 @@ function render({ scroll = false } = {}) {
   selects.category.innerHTML = optionList(facets.categories, state.filters.category, '전체 분야');
   selects.region.innerHTML = optionList(facets.regions, state.filters.region, '전체 지역');
 
+  viewToggle.querySelectorAll('[data-view]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.view === state.view)));
+  const onCalendar = state.view === 'calendar';
+  calendar.hidden = !onCalendar;
+
+  if (onCalendar) {
+    list.hidden = true;
+    pager.hidden = true;
+    empty.hidden = true;
+    renderCalendar(result);
+    syncUrl();
+    return;
+  }
+
   list.innerHTML = programCards(pageItems, state.today);
   list.hidden = result.length === 0;
   empty.hidden = result.length !== 0;
@@ -75,9 +100,68 @@ function render({ scroll = false } = {}) {
   if (scroll) controls.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 
+// ── 캘린더 보기 ──
+let calendarDays = new Map();
+
+function renderCalendar(result) {
+  calendarDays = groupByDay(result);
+  const { ends, starts } = monthTotals(calendarDays, state.month);
+  $('cal-title').textContent = `${state.month.slice(0, 4)}년 ${Number(state.month.slice(4, 6))}월`;
+  $('cal-today').disabled = state.month === state.today.slice(0, 6) && state.day === state.today;
+  calBody.innerHTML = calendarGrid({ month: state.month, days: calendarDays, today: state.today, selected: state.day });
+  renderDay();
+  summary.textContent = `${Number(state.month.slice(4, 6))}월 · 마감 ${ends.toLocaleString('ko-KR')}건 · 접수 시작 ${starts.toLocaleString('ko-KR')}건`;
+}
+
+function renderDay() {
+  calDay.innerHTML = dayDetail({ day: state.day, days: calendarDays, today: state.today, limit: state.dayLimit });
+}
+
+function pickDay(day) {
+  state.day = day;
+  state.dayLimit = { end: DAY_STEP, start: DAY_STEP };
+}
+
+function moveMonth(months) {
+  state.month = shiftMonth(state.month, months);
+  pickDay(state.month === state.today.slice(0, 6) ? state.today : '');
+  render();
+}
+
+viewToggle.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-view]');
+  if (!button || button.dataset.view === state.view) return;
+  state.view = button.dataset.view;
+  render();
+});
+$('cal-prev').addEventListener('click', () => moveMonth(-1));
+$('cal-next').addEventListener('click', () => moveMonth(1));
+$('cal-today').addEventListener('click', () => {
+  state.month = state.today.slice(0, 6);
+  pickDay(state.today);
+  render();
+});
+calBody.addEventListener('click', (event) => {
+  const cell = event.target.closest('[data-day]');
+  if (!cell) return;
+  pickDay(cell.dataset.day);
+  calBody.querySelectorAll('[data-day]').forEach((item) => item.setAttribute('aria-pressed', String(item === cell)));
+  $('cal-today').disabled = state.month === state.today.slice(0, 6) && state.day === state.today;
+  renderDay();
+  // 좁은 화면에서는 달력 아래 목록이 보이도록 내려 줍니다.
+  if (matchMedia('(max-width: 719px)').matches) calDay.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+});
+calDay.addEventListener('click', (event) => {
+  const more = event.target.closest('[data-cal-more]');
+  if (!more) return;
+  state.dayLimit[more.dataset.calMore] += DAY_STEP;
+  renderDay();
+});
+
 function update(changes) {
   Object.assign(state.filters, changes);
   state.page = 1;
+  state.dayLimit = { end: DAY_STEP, start: DAY_STEP };
   render();
 }
 
@@ -132,6 +216,7 @@ async function load() {
     console.error(error);
     list.hidden = true;
     pager.hidden = true;
+    calendar.hidden = true;
     controls.hidden = true;
     failed.hidden = false;
     summary.textContent = '';
@@ -163,6 +248,7 @@ watchAccess(({ level }) => {
   list.innerHTML = '';
   list.hidden = true;
   pager.hidden = true;
+  calendar.hidden = true;
   controls.hidden = true;
   empty.hidden = true;
   failed.hidden = true;
