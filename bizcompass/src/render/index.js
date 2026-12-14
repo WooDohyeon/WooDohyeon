@@ -18,7 +18,7 @@ function stats() {
     { value: ROADMAP_PROGRAM_COUNT, unit: '개', label: '단계별 지원사업' },
     { value: referenceCount(), unit: '곳', label: '실무 레퍼런스' },
     { value: COMMON_DOCS.length, unit: '종', label: '공통 준비서류' },
-    { value: FORM_CATALOG.length, unit: '종', label: '계약 서식' },
+    { value: FORM_CATALOG.length, unit: '종', label: '실무 서식' },
   ];
   return `<dl class="stats">${items.map((item) => `<div><dt>${item.label}</dt><dd>${item.value}<small>${item.unit}</small></dd></div>`).join('')}</dl>`;
 }
