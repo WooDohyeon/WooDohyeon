@@ -148,8 +148,8 @@ calBody.addEventListener('click', (event) => {
   calBody.querySelectorAll('[data-day]').forEach((item) => item.setAttribute('aria-pressed', String(item === cell)));
   $('cal-today').disabled = state.month === state.today.slice(0, 6) && state.day === state.today;
   renderDay();
-  // 좁은 화면에서는 달력 아래 목록이 보이도록 내려 줍니다.
-  if (matchMedia('(max-width: 719px)').matches) calDay.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  // 날짜를 누르면 달력 아래의 그날 공고 목록으로 화면을 옮깁니다.
+  calDay.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 });
 calDay.addEventListener('click', (event) => {
   const more = event.target.closest('[data-cal-more]');
