@@ -3,7 +3,10 @@ import { FORM_CATALOG, FORMAT_ORDER } from '../src/data/forms.catalog.js';
 import { FORMS_FOLDER, IR_FOLDER, IR_CATEGORY } from '../src/lib/firebase-config.js';
 import { listFiles, fileMetadata } from './firebase-service.js';
 
-const catalogById = new Map(FORM_CATALOG.map((form) => [form.id, form]));
+// 같은 서식인지 가릴 때 쓰는 이름: 한글 자모 표기(NFC)를 맞추고 띄어쓰기는 무시합니다.
+// (예: '개인정보 제3자 제공동의서.docx' 와 '개인정보 제3자 제공 동의서.pdf' 는 한 서식)
+const keyOf = (id) => id.normalize('NFC').replace(/\s+/g, '');
+const catalogByKey = new Map(FORM_CATALOG.map((form) => [keyOf(form.id), form]));
 
 // 읽는 폴더들. category 가 있으면 그 폴더의 파일은 모두 그 분류가 됩니다.
 // 목록 맨 앞에 고정할 서식 id(파일 이름). 적은 순서대로 앞에 옵니다.
@@ -50,13 +53,19 @@ export async function loadForms() {
     const fileName = parts.pop();
     const dot = fileName.lastIndexOf('.');
     if (dot <= 0 || !isFormPath(path)) return;
-    const id = fileName.slice(0, dot);
-    if (!groups.has(id)) groups.set(id, { files: {}, category: category || parts[0] || '' });
-    groups.get(id).files[fileName.slice(dot + 1).toLowerCase()] = { path };
+    const name = fileName.slice(0, dot);
+    const key = keyOf(name);
+    if (!groups.has(key)) groups.set(key, { id: name, files: {}, category: category || parts[0] || '' });
+    const group = groups.get(key);
+    // 띄어쓰기만 다른 이름이 섞여 있으면 더 띄어 쓴 이름을 서식 이름으로 씁니다.
+    if (name.length > group.id.length) group.id = name;
+    group.files[fileName.slice(dot + 1).toLowerCase()] = { path };
   }));
 
-  const forms = await Promise.all([...groups.entries()].map(async ([id, group]) => {
-    const known = catalogById.get(id);
+  const forms = await Promise.all([...groups.entries()].map(async ([key, group]) => {
+    const known = catalogByKey.get(key);
+    // 카탈로그에 있는 서식은 카탈로그의 id 를 씁니다. (화면의 '준비 중' 카드와 겹치지 않도록)
+    const id = known?.id || group.id;
     let updated = known?.updated || '';
     if (!updated) {
       const metas = await Promise.all(Object.values(group.files).map((file) => fileMetadata(file.path)));
@@ -83,7 +92,7 @@ export async function loadForms() {
     return index < 0 ? PINNED_FORMS.length : index;
   };
   const order = (form) => {
-    const index = FORM_CATALOG.findIndex((item) => item.id === form.id);
+    const index = FORM_CATALOG.findIndex((item) => keyOf(item.id) === keyOf(form.id));
     return index < 0 ? FORM_CATALOG.length : index;
   };
   return forms.sort((a, b) => pinned(a) - pinned(b) || order(a) - order(b) || a.title.localeCompare(b.title, 'ko'));
