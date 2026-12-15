@@ -39,9 +39,9 @@ function bizHtml(base) {
 
 // 로컬 개발·미리보기 서버에서 /api/* 를 Vercel 함수와 같은 코드(api/*.js)로 응답합니다.
 // 공고 인증키 · 서버 전용 계정 정보는 .env.local 에서 읽습니다.
-const SERVER_ENV = ['DATA_GO_KR_SERVICE_KEY', 'FIREBASE_SERVICE_EMAIL', 'FIREBASE_SERVICE_PASSWORD', 'NOTION_TOKEN', 'NOTION_DATABASE_ID', 'NOTION_OAUTH_CLIENT_ID', 'NOTION_OAUTH_CLIENT_SECRET', 'GOOGLE_SHEETS_KEY'];
+const SERVER_ENV = ['DATA_GO_KR_SERVICE_KEY', 'FIREBASE_SERVICE_EMAIL', 'FIREBASE_SERVICE_PASSWORD', 'NOTION_TOKEN', 'NOTION_DATABASE_ID', 'NOTION_OAUTH_CLIENT_ID', 'NOTION_OAUTH_CLIENT_SECRET', 'GOOGLE_SHEETS_KEY', 'SLACK_BOT_TOKEN', 'SLACK_SIGNING_SECRET', 'SLACK_SIGNUP_CHANNEL'];
 function localApi(env) {
-  const routes = Object.fromEntries(['programs', 'references', 'forms', 'form-file', 'form-preview', 'email-check', 'application-sync', 'insights', 'insight', 'insight-image', 'notion-connect', 'notion-callback'].map((name) => [name, `api/${name}.js`]));
+  const routes = Object.fromEntries(['programs', 'references', 'forms', 'form-file', 'form-preview', 'email-check', 'application-sync', 'signup-notify', 'slack-actions', 'insights', 'insight', 'insight-image', 'notion-connect', 'notion-callback'].map((name) => [name, `api/${name}.js`]));
   const handler = async (request, response, next) => {
     const match = /^\/api\/([\w-]+)\/?(\?.*)?$/.exec(request.url || '');
     if (!match || !routes[match[1]]) return next();
@@ -55,7 +55,14 @@ function localApi(env) {
         return undefined;
       }
       const headers = new Headers(Object.entries(request.headers).filter(([, value]) => typeof value === 'string'));
-      const result = await handlers[method](new Request(`http://localhost${request.url}`, { method, headers }));
+      // POST 는 본문도 넘깁니다. (슬랙 버튼 요청은 본문으로 서명을 확인합니다)
+      let body;
+      if (method === 'POST') {
+        const chunks = [];
+        for await (const chunk of request) chunks.push(chunk);
+        body = Buffer.concat(chunks);
+      }
+      const result = await handlers[method](new Request(`http://localhost${request.url}`, { method, headers, body }));
       response.statusCode = result.status;
       result.headers.forEach((value, key) => response.setHeader(key, value));
       response.end(Buffer.from(await result.arrayBuffer()));

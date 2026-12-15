@@ -87,6 +87,18 @@ Storage 의 `forms/` 폴더에 파일을 올리면 서식 페이지에 자동으
 
 1. Firebase 콘솔 → Authentication → 사용자 추가로 서버 전용 계정을 만듭니다. (긴 무작위 비밀번호. 이 계정으로는 사이트에 가입 정보를 만들지 않습니다.)
 2. 그 계정의 이메일 · 비밀번호를 Vercel 환경변수 `FIREBASE_SERVICE_EMAIL`, `FIREBASE_SERVICE_PASSWORD` 에 넣고 다시 배포합니다.
+
+### 슬랙 가입 알림 · 승인 버튼
+
+회원가입이 들어오면 슬랙 채널(`server/slack.js` 의 `SIGNUP_CHANNEL`)에 알림이 올라가고, 알림의 **승인** 버튼으로 바로 승인합니다.
+
+1. 슬랙 앱을 만들어 봇 권한 `chat:write` 를 주고, Interactivity 의 Request URL 을 `https://oz-bizlab.vercel.app/api/slack-actions/` 로 둡니다.
+2. 앱을 워크스페이스에 설치하고 알림 채널에 초대합니다.
+3. Vercel 환경변수 `SLACK_BOT_TOKEN`(Bot User OAuth Token), `SLACK_SIGNING_SECRET`(Signing Secret)을 넣고 다시 배포합니다.
+4. 데이터베이스 규칙(`firebase/database.rules.example.json`)을 게시합니다. 서버 전용 계정에게 '회원 상태를 승인으로 바꾸기' 한 가지만 허용합니다.
+
+환경변수가 없으면 알림을 보내지 않고, 가입은 그대로 진행됩니다. 승인 버튼은 그 채널에 있는 사람이면 누구나 누를 수 있습니다.
+
 3. `firebase/storage.rules` 에 적힌 UID 를 그 계정의 UID 로 맞춰 게시합니다. (현재 서버 전용 계정: `9HaSwE0Koba95HElj4ALshctfQm2`)
 
 환경변수가 없으면 서버는 로그인 없이 Storage 를 읽으므로, 규칙을 잠그기 전까지만 동작합니다.
