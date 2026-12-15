@@ -138,9 +138,17 @@ export async function signUp({ email, password, name, memberType, camp, cohort }
     await firebase.deleteUser(user).catch(() => {});
     throw error;
   }
+  notifySignup(user);
   const session = toSession(user, profile);
   writeHint(session);
   return session;
+}
+
+// 가입 사실을 운영진 슬랙 채널에 알립니다. 알리지 못해도 가입은 그대로 끝납니다.
+function notifySignup(user) {
+  user.getIdToken()
+    .then((token) => fetch(`${import.meta.env.BASE_URL}api/signup-notify/`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, keepalive: true }))
+    .catch(() => {});
 }
 
 export async function signIn(email, password) {

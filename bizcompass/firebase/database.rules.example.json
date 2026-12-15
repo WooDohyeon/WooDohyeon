@@ -29,7 +29,8 @@
           ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20"
         },
         "status": {
-          ".validate": "newData.val() === 'pending' || (newData.val() === 'approved' && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))"
+          ".write": "auth != null && auth.uid === '9HaSwE0Koba95HElj4ALshctfQm2' && data.exists() && newData.val() === 'approved'",
+          ".validate": "newData.val() === 'pending' || (newData.val() === 'approved' && (auth.uid === '9HaSwE0Koba95HElj4ALshctfQm2' || auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))"
         },
         "createdAt": {
           ".validate": "newData.val() === data.val() || newData.val() === now"

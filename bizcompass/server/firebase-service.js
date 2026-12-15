@@ -81,3 +81,28 @@ export async function emailTaken(email) {
   if (!response.ok) throw new Error(`회원 조회 실패 (${response.status})`);
   return Object.keys((await response.json()) || {}).length > 0;
 }
+
+/**
+ * 회원을 승인합니다. (슬랙 가입 알림의 승인 버튼)
+ * 데이터베이스 규칙은 서버 전용 계정에게 '있는 회원의 상태를 승인으로 바꾸기'만 허용합니다.
+ * 승인했으면 'approved', 그런 회원이 없으면 'missing' 을 돌려주고, 그 밖의 실패는 오류를 던집니다.
+ */
+export async function approveMember(uid) {
+  if (!/^[A-Za-z0-9_-]{6,128}$/.test(uid || '')) return 'missing';
+  const request = async (fresh) => {
+    const token = await serviceToken({ fresh });
+    if (!token) throw new Error('서버 전용 계정이 설정되지 않았습니다.');
+    return fetch(`${firebaseConfig.databaseURL}/users/${uid}/status.json?auth=${encodeURIComponent(token)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify('approved'),
+      signal: AbortSignal.timeout(10000),
+    });
+  };
+  let response = await request(false);
+  if (response.status === 401 || response.status === 403) response = await request(true);
+  // 회원 정보가 없으면 규칙이 쓰기를 거절합니다.
+  if (response.status === 401 || response.status === 403) return 'missing';
+  if (!response.ok) throw new Error(`회원 승인 실패 (${response.status})`);
+  return 'approved';
+}
