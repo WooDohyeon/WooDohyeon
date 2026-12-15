@@ -800,9 +800,21 @@ button.adm-stat[aria-pressed='true'] {
   }
 }
 
-/* 엑셀로 내려받기 */
-.adm-export {
-  margin-left: auto;
+/* 신청서 도구 줄: 검색 상자 바로 오른쪽에 엑셀로 내려받기 · 구글 시트에서 보기 */
+.adm-filters--tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.adm-filters--tools .adm-search {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.adm-filters--tools .adm-btn {
+  min-height: 44px;
+  text-decoration: none;
 }
 
 .adm-export:disabled {
