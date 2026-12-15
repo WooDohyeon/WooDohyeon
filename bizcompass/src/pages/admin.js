@@ -200,6 +200,7 @@ async function exportApplications() {
 }
 
 $('admin-apps-export').addEventListener('click', exportApplications);
+$('admin-apps-sheet').href = `https://docs.google.com/spreadsheets/d/${APPLICATION.sheet.spreadsheetId}/edit#gid=${APPLICATION.sheet.gid}`;
 
 const appDialog = $('admin-app-dialog');
 

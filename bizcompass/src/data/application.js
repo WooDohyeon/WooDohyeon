@@ -3,6 +3,8 @@
 export const APPLICATION = {
   program: 'monetization-camp', // 신청서를 저장하는 자리: applications/{program}/{회원 uid}
   title: '수익화 프로젝트',
+  // 신청서를 옮겨 적는 구글 시트. 기수가 바뀌면 tab(탭 이름)과 gid(주소 끝의 gid= 숫자)를 새 탭으로 바꿉니다.
+  sheet: { spreadsheetId: '1RspBfZnif6qZ6GSlC6XUo7vDPPn1WMACb8ac60F4iyU', tab: '1기(창업가 4,5기)', gid: 0 },
   motivation: { min: 50, max: 500 },
   plan: { min: 100, max: 1000 },
   // AI 툴 사용 · 마케팅비 지원금 사용 예정: 금액 합계는 total 을 넘을 수 없습니다.
