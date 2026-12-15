@@ -60,7 +60,12 @@ export function siteHeader({ base, home, name, mark, pill, other, links, cta = '
   </div>`;
 }
 
-export function head({ title = '', description, robots = '', site = '', base }) {
+// Google 태그 (방문 통계). 관리자 페이지에는 넣지 않습니다.
+const GOOGLE_TAG = 'G-S1228VB0MG';
+const googleTag = `<script async src="https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG}"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>`;
+
+export function head({ title = '', description, robots = '', site = '', analytics = '', base }) {
   // site="bizcare" 이면 OZ BizCare 이름 · 색상 · 스타일을 씁니다. (<html data-site="bizcare"> 와 함께)
   const care = site === 'bizcare';
   const brand = care ? CARE : SITE;
@@ -80,7 +85,8 @@ export function head({ title = '', description, robots = '', site = '', base }) 
     <link rel="icon" type="image/svg+xml" href="${base}favicon.svg" />
     <script>try{var h=JSON.parse(localStorage.getItem('bizcompass.auth')||'null');if(h&&h.status==='approved')document.documentElement.setAttribute('data-member','');document.documentElement.setAttribute('data-tier',(h&&h.tier)||'guest')}catch(e){}</script>
     <link rel="stylesheet" href="/src/styles/main.css" />${care ? `
-    <link rel="stylesheet" href="/src/styles/bizcare.css" />` : ''}`;
+    <link rel="stylesheet" href="/src/styles/bizcare.css" />` : ''}${analytics === 'off' ? '' : `
+    ${googleTag}`}`;
 }
 
 export function header({ active = '', base }) {
