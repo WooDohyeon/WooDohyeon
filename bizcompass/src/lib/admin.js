@@ -52,6 +52,13 @@ export async function setMemberStatus(uid, status) {
   if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'status-save-failed');
 }
 
+/** 회원 삭제: 로그인 계정 · 회원 정보 · 신청서 · 서식 요청을 모두 지웁니다. 되돌릴 수 없습니다. */
+export async function deleteMember(uid) {
+  const token = await currentToken();
+  const response = await fetch(`${import.meta.env.BASE_URL}api/signup/?delete=${encodeURIComponent(uid)}`, { method: 'POST', headers: { authorization: `Bearer ${token}` } });
+  if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'member-delete-failed');
+}
+
 /** 사업자등록증 제출 확인: true 면 서식 상세 · 다운로드가 열립니다. (수료생만 해당) */
 export async function setMemberBusiness(uid, verified) {
   const token = await currentToken();

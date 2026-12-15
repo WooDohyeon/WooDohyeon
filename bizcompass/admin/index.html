@@ -108,7 +108,7 @@
               <label><span class="sr-only">가입 유형</span><select id="admin-type"><option value="">전체 유형</option></select></label>
             </div>
 
-            <!-- 일괄 처리: 가입 대기에서는 선택 승인 · 전체 승인, 전체 회원에서는 유형 변경 -->
+            <!-- 일괄 처리: 가입 대기에서는 선택 승인 · 전체 승인, 전체 회원에서는 유형 변경. 두 곳 모두 선택 삭제 -->
             <div class="adm-bulk" id="admin-bulk" hidden>
               <strong id="admin-bulk-count">선택한 회원 없음</strong>
               <label id="admin-bulk-kind-wrap"><span class="sr-only">바꿀 유형</span>
@@ -123,6 +123,7 @@
               <button type="button" class="adm-btn adm-btn--primary" id="admin-bulk-apply" disabled>유형 변경</button>
               <button type="button" class="adm-btn" id="admin-bulk-approve" disabled hidden>선택 승인</button>
               <button type="button" class="adm-btn adm-btn--primary" id="admin-bulk-approve-all" hidden>전체 승인</button>
+              <button type="button" class="adm-btn adm-btn--danger" id="admin-bulk-delete" disabled>선택 삭제</button>
             </div>
 
             <p class="adm-alert" id="admin-message" role="alert" hidden></p>

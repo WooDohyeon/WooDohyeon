@@ -5,7 +5,7 @@ import { createSign } from 'node:crypto';
 
 const SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 const API = 'https://sheets.googleapis.com/v4/spreadsheets';
-let session = null; // { token, until }
+const sessions = new Map(); // 권한 범위(scope) → { token, until }
 
 function credentials() {
   const raw = (process.env.GOOGLE_SHEETS_KEY || '').trim();
@@ -25,12 +25,14 @@ export function sheetsReady() {
 
 const b64 = (value) => Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString('base64url');
 
-async function accessToken() {
+/** 서비스 계정으로 로그인한 토큰. scope 는 쓰려는 구글 기능의 권한 범위입니다. */
+export async function accessToken(scope = SCOPE) {
+  const session = sessions.get(scope);
   if (session && Date.now() < session.until) return session.token;
   const key = credentials();
   if (!key) throw new Error('GOOGLE_SHEETS_KEY 가 설정되지 않았습니다.');
   const now = Math.floor(Date.now() / 1000);
-  const unsigned = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({ iss: key.client_email, scope: SCOPE, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 })}`;
+  const unsigned = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({ iss: key.client_email, scope, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 })}`;
   const assertion = `${unsigned}.${createSign('RSA-SHA256').update(unsigned).sign(key.private_key, 'base64url')}`;
   const response = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
@@ -40,8 +42,8 @@ async function accessToken() {
   });
   if (!response.ok) throw new Error(`구글 로그인 실패 (${response.status})`);
   const data = await response.json();
-  session = { token: data.access_token, until: Date.now() + 50 * 60 * 1000 };
-  return session.token;
+  sessions.set(scope, { token: data.access_token, until: Date.now() + 50 * 60 * 1000 });
+  return data.access_token;
 }
 
 async function call(path, { method = 'GET', body } = {}) {
@@ -63,4 +65,10 @@ export async function readRange(spreadsheetId, range) {
 /** 표의 맨 아래에 줄을 덧붙입니다. 값은 적은 그대로(RAW) 넣어, 입력 내용이 수식으로 실행되지 않습니다. */
 export function appendRows(spreadsheetId, range, values) {
   return call(`${spreadsheetId}/values/${encodeURIComponent(range)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, { method: 'POST', body: { values } });
+}
+
+/** 탭(gid)에서 줄을 지웁니다. rows 는 0부터 세는 줄 번호입니다. (아래 줄부터 지워 번호가 밀리지 않게 합니다) */
+export function deleteRows(spreadsheetId, gid, rows) {
+  const requests = [...rows].sort((a, b) => b - a).map((row) => ({ deleteDimension: { range: { sheetId: gid, dimension: 'ROWS', startIndex: row, endIndex: row + 1 } } }));
+  return requests.length ? call(`${spreadsheetId}:batchUpdate`, { method: 'POST', body: { requests } }) : null;
 }
