@@ -29,9 +29,10 @@ export async function loadApplication(program, uid) {
 export async function submitApplication(program, uid, values) {
   const token = await getIdToken();
   if (!token) throw new ApplicationError('login-required');
+  const id = `${uid}-${Date.now()}`;
   let response;
   try {
-    response = await fetch(url(program, `${uid}-${Date.now()}`, token), {
+    response = await fetch(url(program, id, token), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...values, createdAt: { '.sv': 'timestamp' } }),
@@ -41,6 +42,8 @@ export async function submitApplication(program, uid, values) {
   }
   if (response.status === 401 || response.status === 403) throw new ApplicationError('not-allowed');
   if (!response.ok) throw new ApplicationError('save-failed');
+  // 접수한 신청서를 구글 시트에도 옮겨 적습니다. 실패해도 접수에는 영향이 없고, 관리자 페이지를 열 때 다시 옮깁니다.
+  fetch(`${import.meta.env.BASE_URL}api/application-sync/?id=${encodeURIComponent(id)}`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, keepalive: true }).catch(() => {});
 }
 
 const MESSAGES = {

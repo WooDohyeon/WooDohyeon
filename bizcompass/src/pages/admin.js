@@ -1,5 +1,5 @@
 // 관리자 페이지 — 사이트의 회원 로그인과 별개로, 관리자 계정으로 따로 로그인해야 열립니다.
-import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, kindOf, MEMBER_KINDS, listApplications, listFormRequests } from '../lib/admin.js';
+import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, kindOf, MEMBER_KINDS, listApplications, listFormRequests, syncApplicationSheet } from '../lib/admin.js';
 import { authMessage } from '../lib/auth.js';
 import { MEMBER_TYPES } from '../data/membership.js';
 import { APPLICATION } from '../data/application.js';
@@ -512,6 +512,7 @@ async function load() {
     appMessage.hidden = true;
     try {
       state.applications = (await listApplications(APPLICATION.program)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      syncApplicationSheet(); // 시트에 빠진 신청서가 있으면 채워 넣습니다.
     } catch (error) {
       state.applications = [];
       appMessage.textContent = authMessage(error);
