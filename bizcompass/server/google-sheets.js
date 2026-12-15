@@ -1,0 +1,66 @@
+// 구글 시트 읽기 · 쓰기 (서버 전용)
+// 시트 기록 전용 구글 계정(서비스 계정)의 키로 로그인합니다. 이 계정은 '공유'받은 시트에만 들어갈 수 있습니다.
+// 키는 Vercel 환경변수 GOOGLE_SHEETS_KEY 에 둡니다. (서비스 계정 키 JSON 파일을 base64 로 바꾼 한 줄, 또는 JSON 그대로)
+import { createSign } from 'node:crypto';
+
+const SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
+const API = 'https://sheets.googleapis.com/v4/spreadsheets';
+let session = null; // { token, until }
+
+function credentials() {
+  const raw = (process.env.GOOGLE_SHEETS_KEY || '').trim();
+  if (!raw) return null;
+  try {
+    const key = JSON.parse(raw.startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8'));
+    return key.client_email && key.private_key ? key : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 시트 연결이 설정되어 있는지 */
+export function sheetsReady() {
+  return credentials() !== null;
+}
+
+const b64 = (value) => Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString('base64url');
+
+async function accessToken() {
+  if (session && Date.now() < session.until) return session.token;
+  const key = credentials();
+  if (!key) throw new Error('GOOGLE_SHEETS_KEY 가 설정되지 않았습니다.');
+  const now = Math.floor(Date.now() / 1000);
+  const unsigned = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({ iss: key.client_email, scope: SCOPE, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 })}`;
+  const assertion = `${unsigned}.${createSign('RSA-SHA256').update(unsigned).sign(key.private_key, 'base64url')}`;
+  const response = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error(`구글 로그인 실패 (${response.status})`);
+  const data = await response.json();
+  session = { token: data.access_token, until: Date.now() + 50 * 60 * 1000 };
+  return session.token;
+}
+
+async function call(path, { method = 'GET', body } = {}) {
+  const response = await fetch(`${API}/${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${await accessToken()}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error(`구글 시트 요청 실패 (${response.status})`);
+  return response.json();
+}
+
+/** 범위의 값 (2차원 배열). 비어 있으면 [] */
+export async function readRange(spreadsheetId, range) {
+  return (await call(`${spreadsheetId}/values/${encodeURIComponent(range)}`)).values || [];
+}
+
+/** 표의 맨 아래에 줄을 덧붙입니다. 값은 적은 그대로(RAW) 넣어, 입력 내용이 수식으로 실행되지 않습니다. */
+export function appendRows(spreadsheetId, range, values) {
+  return call(`${spreadsheetId}/values/${encodeURIComponent(range)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, { method: 'POST', body: { values } });
+}
