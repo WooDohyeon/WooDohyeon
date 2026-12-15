@@ -76,7 +76,7 @@ async function checkEmail() {
   emailButton.disabled = true;
   let state = 'unknown';
   try {
-    const response = await fetch(`${BASE}api/email-check/?email=${encodeURIComponent(email)}`);
+    const response = await fetch(`${BASE}api/signup/?email=${encodeURIComponent(email)}`);
     if (response.ok) state = (await response.json()).taken ? 'taken' : 'free';
   } catch { /* 확인하지 못하면 가입할 때 다시 걸러집니다. */ }
   emailButton.disabled = false;

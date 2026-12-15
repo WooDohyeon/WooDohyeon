@@ -1,0 +1,14 @@
+// 회원가입에 딸린 서버 기능을 한곳에서 받습니다. (Vercel 무료 요금제는 서버 함수를 12개까지만 둘 수 있습니다)
+//   GET  /api/signup/?email=…  : 이메일 중복 확인                        → server/signup/email-check.js
+//   POST /api/signup/          : 방금 가입한 회원을 슬랙에 알림            → server/signup/notify.js
+//   POST /api/slack-actions/   : 슬랙 알림의 '승인' 버튼 (슬랙이 부릅니다) → server/signup/slack-actions.js
+// /api/slack-actions/ 는 vercel.json 의 rewrites 로 이 함수에 연결됩니다. 슬랙이 보낸 요청은 서명 헤더로 구분합니다.
+import { checkEmail } from '../server/signup/email-check.js';
+import { notifySignup } from '../server/signup/notify.js';
+import { slackAction } from '../server/signup/slack-actions.js';
+
+export const GET = checkEmail;
+
+export function POST(request) {
+  return request.headers.has('x-slack-signature') ? slackAction(request) : notifySignup(request);
+}

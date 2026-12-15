@@ -1,16 +1,16 @@
-// POST /api/signup-notify/ — 방금 가입한 회원을 슬랙 채널에 알립니다. (가입한 본인이 가입 직후에 부릅니다)
+// POST /api/signup/ — 방금 가입한 회원을 슬랙 채널에 알립니다. (가입한 본인이 가입 직후에 부릅니다)
 // 회원 정보는 부른 사람의 로그인 토큰으로 읽으므로, 남의 정보나 지어낸 내용은 알림에 들어갈 수 없습니다.
 // 승인 대기 상태이고 가입한 지 10분이 지나지 않은 회원만 알립니다.
-import { firebaseConfig } from '../src/lib/firebase-config.js';
-import { bearerToken } from '../server/member.js';
-import { slackReady, signupMessage, postMessage } from '../server/slack.js';
+import { firebaseConfig } from '../../src/lib/firebase-config.js';
+import { bearerToken } from '../member.js';
+import { slackReady, signupMessage, postMessage } from '../slack.js';
 
 const headers = { 'Cache-Control': 'no-store' };
 const FRESH_MS = 10 * 60 * 1000;
 const SITE = 'https://oz-bizlab.vercel.app';
 const sent = new Set(); // 같은 회원을 거듭 알리지 않게 기억해 둡니다. (서버가 새로 뜨면 비워집니다)
 
-export async function POST(request) {
+export async function notifySignup(request) {
   const token = bearerToken(request);
   if (!token) return Response.json({ error: '로그인이 필요합니다.' }, { status: 401, headers });
   // 슬랙 연결을 설정하지 않은 환경에서는 아무것도 하지 않습니다.

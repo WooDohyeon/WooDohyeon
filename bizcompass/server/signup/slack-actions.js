@@ -1,13 +1,13 @@
-// POST /api/slack-actions/ — 슬랙 가입 알림의 '승인' 버튼을 누르면 슬랙이 이 주소로 알려 줍니다.
+// POST /api/slack-actions/ (→ api/signup.js) — 슬랙 가입 알림의 '승인' 버튼을 누르면 슬랙이 이 주소로 알려 줍니다.
 // 슬랙 서명으로 진짜 슬랙 요청인지, 가입 알림 채널에서 누른 것인지 확인한 뒤 그 회원을 승인합니다.
 // 승인은 서버 전용 계정이 합니다. (데이터베이스 규칙이 이 계정에게 '승인으로 바꾸기' 한 가지만 허용합니다)
-import { approveMember } from '../server/firebase-service.js';
-import { APPROVE_ACTION, approvedMessage, respond, signupChannel, slackReady, verifySlackRequest } from '../server/slack.js';
+import { approveMember } from '../firebase-service.js';
+import { APPROVE_ACTION, approvedMessage, respond, signupChannel, slackReady, verifySlackRequest } from '../slack.js';
 
 const ok = () => new Response('', { status: 200 });
 const notice = (text) => ({ response_type: 'ephemeral', replace_original: false, text });
 
-export async function POST(request) {
+export async function slackAction(request) {
   const body = await request.text();
   if (!slackReady() || !verifySlackRequest(request, body)) return new Response('unauthorized', { status: 401 });
 
