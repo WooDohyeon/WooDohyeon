@@ -62,9 +62,9 @@ export async function readRange(spreadsheetId, range) {
   return (await call(`${spreadsheetId}/values/${encodeURIComponent(range)}`)).values || [];
 }
 
-/** 표의 맨 아래에 줄을 덧붙입니다. 값은 적은 그대로(RAW) 넣어, 입력 내용이 수식으로 실행되지 않습니다. */
-export function appendRows(spreadsheetId, range, values) {
-  return call(`${spreadsheetId}/values/${encodeURIComponent(range)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`, { method: 'POST', body: { values } });
+/** 정한 자리(range 의 첫 칸)부터 값을 적습니다. 값은 적은 그대로(RAW) 넣어, 입력 내용이 수식으로 실행되지 않습니다. */
+export function writeRange(spreadsheetId, range, values) {
+  return call(`${spreadsheetId}/values/${encodeURIComponent(range)}?valueInputOption=RAW`, { method: 'PUT', body: { values } });
 }
 
 /** 탭(gid)에서 줄을 지웁니다. rows 는 0부터 세는 줄 번호입니다. (아래 줄부터 지워 번호가 밀리지 않게 합니다) */
