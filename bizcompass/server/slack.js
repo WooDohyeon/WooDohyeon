@@ -4,6 +4,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 const SIGNUP_CHANNEL = 'C0CS5LSV3LP'; // #비즈랩-가입알림
+const MENTION = 'U06RYPQU3T2'; // 채널에 올리는 모든 알림에서 부르는 담당자 (슬랙 회원 ID). 환경변수 SLACK_MENTION 으로 바꿀 수 있습니다.
 export const APPROVE_ACTION = 'approve_member';
 
 export const signupChannel = () => process.env.SLACK_SIGNUP_CHANNEL || SIGNUP_CHANNEL;
@@ -62,12 +63,24 @@ export function approvedMessage(message, slackUserId) {
   return { replace_original: true, text: '회원가입 승인 완료', blocks };
 }
 
+// 알림 맨 앞에 담당자를 불러, 담당자에게 슬랙 알림이 가게 합니다.
+function withMention(message) {
+  const id = process.env.SLACK_MENTION || MENTION;
+  if (!/^[UW][A-Z0-9]{6,}$/.test(id)) return message;
+  const tag = `<@${id}>`;
+  const [first, ...rest] = message.blocks || [];
+  const blocks = first?.type === 'section' && first.text?.type === 'mrkdwn'
+    ? [{ ...first, text: { ...first.text, text: `${tag} ${first.text.text}` } }, ...rest]
+    : [{ type: 'section', text: { type: 'mrkdwn', text: tag } }, ...(message.blocks || [])];
+  return { ...message, text: `${tag} ${message.text || ''}`.trim(), blocks };
+}
+
 /** 채널에 메시지를 올립니다. 실패하면 오류를 던집니다. */
 export async function postMessage(message) {
   const response = await fetch('https://slack.com/api/chat.postMessage', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json; charset=utf-8', Authorization: `Bearer ${process.env.SLACK_BOT_TOKEN}` },
-    body: JSON.stringify({ channel: signupChannel(), ...message }),
+    body: JSON.stringify({ channel: signupChannel(), ...withMention(message) }),
     signal: AbortSignal.timeout(8000),
   });
   const result = response.ok ? await response.json() : null;
