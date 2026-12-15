@@ -1,5 +1,5 @@
 // 관리자 페이지 — 사이트의 회원 로그인과 별개로, 관리자 계정으로 따로 로그인해야 열립니다.
-import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, kindOf, MEMBER_KINDS, listApplications, listFormRequests, syncApplicationSheet } from '../lib/admin.js';
+import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, deleteMember, kindOf, MEMBER_KINDS, listApplications, listFormRequests, syncApplicationSheet } from '../lib/admin.js';
 import { authMessage } from '../lib/auth.js';
 import { MEMBER_TYPES } from '../data/membership.js';
 import { APPLICATION } from '../data/application.js';
@@ -377,7 +377,7 @@ function renderBulk(result = filtered()) {
   $('admin-check-head').hidden = !on;
   const count = state.selected.size;
   const idle = state.busy.size === 0;
-  $('admin-bulk-count').textContent = count ? `${count}명 선택` : pending ? '승인할 회원을 선택하거나 전체 승인을 누르세요' : '유형을 바꿀 회원을 선택하세요';
+  $('admin-bulk-count').textContent = count ? `${count}명 선택` : pending ? '승인 · 삭제할 회원을 선택하거나 전체 승인을 누르세요' : '유형을 바꾸거나 삭제할 회원을 선택하세요';
   $('admin-bulk-kind-wrap').hidden = pending;
   $('admin-bulk-apply').hidden = pending;
   $('admin-bulk-apply').disabled = !count || !$('admin-bulk-kind').value || !idle;
@@ -385,6 +385,7 @@ function renderBulk(result = filtered()) {
   $('admin-bulk-approve').disabled = !count || !idle;
   $('admin-bulk-approve-all').hidden = !pending;
   $('admin-bulk-approve-all').disabled = !result.length || !idle;
+  $('admin-bulk-delete').disabled = !count || !idle;
   $('admin-bulk-approve-all').textContent = `전체 승인 (${result.length}명)`;
   const all = $('admin-check-all');
   all.checked = result.length > 0 && count === result.length;
@@ -423,6 +424,42 @@ $('admin-bulk-approve-all').addEventListener('click', () => {
   const targets = filtered();
   const scoped = state.query || state.camp || state.cohort || state.type;
   approveMembers(targets, `${scoped ? '지금 조건에 맞는' : '가입 대기 중인'} ${targets.length}명 전체의 가입을 승인합니다. 계속할까요?`);
+});
+
+// 회원 삭제: 로그인 계정과 회원 정보 · 신청서 · 서식 요청을 모두 지웁니다. 한 명씩 차례로 지웁니다.
+$('admin-bulk-delete').addEventListener('click', async () => {
+  const targets = state.members.filter((member) => state.selected.has(member.uid));
+  if (!targets.length) return;
+  if (targets.some((member) => member.uid === state.me)) {
+    say('지금 로그인한 관리자 계정은 삭제할 수 없습니다. 선택에서 빼고 다시 시도해 주세요.');
+    return;
+  }
+  const names = targets.slice(0, 5).map((member) => member.name || member.email || member.uid).join(', ');
+  if (!window.confirm(`선택한 ${targets.length}명(${names}${targets.length > 5 ? ' 외' : ''})을 삭제합니다.\n로그인 계정, 회원 정보, 프로젝트 신청서, 서식 요청이 모두 지워지고 되돌릴 수 없습니다.\n계속할까요?`)) return;
+
+  say('');
+  targets.forEach((member) => state.busy.add(member.uid));
+  render();
+  const failed = [];
+  let reason = null;
+  for (const member of targets) {
+    try {
+      await deleteMember(member.uid);
+      state.members = state.members.filter((item) => item.uid !== member.uid);
+      state.applications = (state.applications || []).filter((item) => item.uid !== member.uid && !String(item.uid).startsWith(`${member.uid}-`));
+      state.requests = (state.requests || []).filter((item) => !String(item.id).startsWith(`${member.uid}-`));
+      state.selected.delete(member.uid);
+    } catch (error) {
+      failed.push(member.name || member.email || member.uid);
+      reason = error;
+    } finally {
+      state.busy.delete(member.uid);
+    }
+  }
+  if (failed.length) say(`${failed.length}명은 삭제하지 못했습니다 (${failed.slice(0, 5).join(', ')}${failed.length > 5 ? ' 외' : ''}). ${authMessage(reason)}`);
+  render();
+  renderApplications();
+  renderRequests();
 });
 
 list.addEventListener('change', (event) => {

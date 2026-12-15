@@ -88,6 +88,11 @@ Storage 의 `forms/` 폴더에 파일을 올리면 서식 페이지에 자동으
 1. Firebase 콘솔 → Authentication → 사용자 추가로 서버 전용 계정을 만듭니다. (긴 무작위 비밀번호. 이 계정으로는 사이트에 가입 정보를 만들지 않습니다.)
 2. 그 계정의 이메일 · 비밀번호를 Vercel 환경변수 `FIREBASE_SERVICE_EMAIL`, `FIREBASE_SERVICE_PASSWORD` 에 넣고 다시 배포합니다.
 
+### 회원 삭제
+
+관리자 페이지의 **선택 삭제**는 로그인 계정, 회원 정보, 프로젝트 신청서(구글 시트의 줄 포함), 서식 요청을 모두 지웁니다. (`server/signup/delete-member.js`)
+로그인 계정은 서비스 계정(`GOOGLE_SHEETS_KEY`)이 지우므로, 그 계정에 `firebaseauth.users.delete` 권한 하나만 담은 역할을 줘야 합니다.
+
 ### 슬랙 가입 알림 · 승인 버튼
 
 회원가입이 들어오면 슬랙 채널(`server/slack.js` 의 `SIGNUP_CHANNEL`)에 알림이 올라가고, 알림의 **승인** 버튼으로 바로 승인합니다.

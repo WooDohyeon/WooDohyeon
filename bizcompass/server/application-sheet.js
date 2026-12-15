@@ -2,7 +2,7 @@
 // 시트에 아직 없는 신청서만 맨 아래에 덧붙입니다. 이미 있는 줄은 건드리지 않으므로, 시트에서 메모 칸을 따로 써도 됩니다.
 // 어떤 신청서가 들어가 있는지는 맨 끝 '신청 ID' 칸으로 구분합니다. (이 칸을 지우면 같은 신청서가 다시 들어갑니다)
 import { APPLICATION } from '../src/data/application.js';
-import { readRange, appendRows } from './google-sheets.js';
+import { readRange, appendRows, deleteRows } from './google-sheets.js';
 
 // 프로그램별로 기록할 시트 (src/data/application.js 에서 정합니다)
 export const APPLICATION_SHEETS = {
@@ -64,4 +64,14 @@ export async function syncApplications(program, items) {
   const values = fresh.map((item, index) => applicationRow(item, last + index + 1));
   await appendRows(sheet.spreadsheetId, `${tab}!A1:${LAST}`, rows.length ? values : [HEADER, ...values]);
   return fresh.length;
+}
+
+/** 회원이 낸 신청서 줄을 시트에서 지웁니다. (회원 삭제) 지운 줄 수를 돌려줍니다. */
+export async function removeMemberRows(program, uid) {
+  const sheet = APPLICATION_SHEETS[program];
+  if (!sheet) return 0;
+  const rows = await readRange(sheet.spreadsheetId, `'${sheet.tab}'!A1:${LAST}`);
+  const mine = rows.map((row, index) => [text(row[ID_COLUMN]), index]).filter(([id, index]) => index > 0 && (id === uid || id.startsWith(`${uid}-`))).map(([, index]) => index);
+  await deleteRows(sheet.spreadsheetId, sheet.gid, mine);
+  return mine.length;
 }

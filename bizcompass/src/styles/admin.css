@@ -50,6 +50,17 @@
   color: var(--on-accent);
 }
 
+.adm-btn--danger {
+  margin-left: auto;
+  border-color: #d92d20;
+  color: #d92d20;
+}
+
+.adm-btn--danger:hover:not(:disabled) {
+  background: #d92d20;
+  color: #fff;
+}
+
 .adm-btn--primary:hover:not(:disabled) {
   background: color-mix(in srgb, var(--accent) 88%, var(--ink));
 }
