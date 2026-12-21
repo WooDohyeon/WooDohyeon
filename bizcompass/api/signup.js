@@ -19,7 +19,7 @@ export function POST(request) {
   if (request.headers.has('x-slack-signature')) return slackAction(request);
   const query = new URL(request.url).searchParams;
   if (query.has('delete')) return deleteMember(request, query.get('delete'));
-  if (query.has('license')) return bizLicense(request, query.get('license'));
+  if (query.has('license')) return bizLicense(request, query.get('license'), query.get('id') || undefined);
   if (query.get('notify') === 'license') return notifyLicense(request);
   return notifySignup(request);
 }

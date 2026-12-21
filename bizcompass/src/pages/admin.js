@@ -33,7 +33,7 @@ const TABS = {
 const SELECT_TABS = new Set(['pending', 'all']);
 
 const requestedTab = new URLSearchParams(location.search).get('tab');
-const state = { members: [], applications: [], licenses: {}, licQuery: '', appQuery: '', requests: [], reqQuery: '', selected: new Set(), me: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
+const state = { members: [], applications: [], licenses: [], licQuery: '', appQuery: '', requests: [], reqQuery: '', selected: new Set(), me: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
 
 function show(name) {
   Object.entries(views).forEach(([key, element]) => { element.hidden = key !== name; });
@@ -133,16 +133,22 @@ function renderApplications() {
 }
 
 // ── 사업자등록증 목록 ──
-// 제출 기록(bizLicenses)을 회원 정보와 묶어 최근 제출 순으로 보여 줍니다.
+// 제출 한 건이 한 줄입니다. 같은 회원이 다시 내면 줄이 하나 더 생깁니다. 회원 정보와 묶어 최근 제출 순으로 보여 줍니다.
 function licenseItems() {
   const keyword = state.licQuery.trim().toLowerCase();
-  return Object.entries(state.licenses)
-    .map(([uid, record]) => ({ uid, record, member: state.members.find((entry) => entry.uid === uid) }))
+  return state.licenses
+    .map((record) => {
+      // 그 회원이 낸 것 가운데 몇 번째인지 (오래된 것이 1번째)
+      const mine = state.licenses.filter((item) => item.uid === record.uid);
+      const order = mine.filter((item) => (item.createdAt || 0) <= (record.createdAt || 0)).length;
+      return { uid: record.uid, record, order, total: mine.length, member: state.members.find((entry) => entry.uid === record.uid) };
+    })
     .filter(({ member, record }) => !keyword || `${member?.name || ''} ${member?.email || ''} ${member?.camp || ''} ${record.fileName || ''}`.toLowerCase().includes(keyword))
     .sort((a, b) => (b.record.createdAt || 0) - (a.record.createdAt || 0));
 }
+const findLicense = (uid, id) => state.licenses.find((item) => item.uid === uid && item.id === id);
 
-function licenseRow({ uid, record, member }) {
+function licenseRow({ uid, record, member, order, total }) {
   // 제출 확인: 확인하면 그 수료생에게 서식 상세 · 다운로드가 열립니다. (승인된 수료생만)
   const canVerify = member && statusOf(member) === 'approved' && member.memberType === '수료생';
   const biz = member?.bizVerified === true;
@@ -153,12 +159,12 @@ function licenseRow({ uid, record, member }) {
   return `<tr>
     <td data-label="제출자"><div class="adm-person"><strong>${esc(member?.name || '(탈퇴한 회원)')}</strong><span>${esc(member?.email || '')}</span></div></td>
     <td data-label="유형 / 캠프"><div class="adm-person"><strong>${esc(member?.memberType || '–')}</strong><span>${member ? `${esc(member.camp || '')}${member.cohort ? ` ${esc(member.cohort)}기` : ''}` : ''}</span></div></td>
-    <td data-label="파일"><span class="adm-clip">${esc(record.fileName || '–')}</span></td>
+    <td data-label="파일"><div class="adm-person"><span class="adm-clip">${esc(record.fileName || '–')}</span>${total > 1 ? `<span>${order}번째 제출${order === total ? ' (최근)' : ''}</span>` : ''}</div></td>
     <td data-label="제출일">${esc(formatDate(record.createdAt))}</td>
     <td data-label="확인"><div class="adm-biz">${verify}</div></td>
     <td class="adm-cell-action"><div class="adm-actions">
-      <button type="button" class="adm-btn" data-license-save="${esc(uid)}">${icon('download', 16)}<span>내려받기</span></button>
-      <button type="button" class="adm-btn adm-btn--primary" data-license="${esc(uid)}">파일 보기</button>
+      <button type="button" class="adm-btn" data-license-save="${esc(uid)}" data-id="${esc(record.id)}">${icon('download', 16)}<span>내려받기</span></button>
+      <button type="button" class="adm-btn adm-btn--primary" data-license="${esc(uid)}" data-id="${esc(record.id)}">파일 보기</button>
     </div></td>
   </tr>`;
 }
@@ -348,14 +354,14 @@ async function togglePass(uid, passed) {
 }
 
 // 사업자등록증 보기: 새 창을 먼저 열어 두고(팝업 차단 방지) 파일을 받아 보여 줍니다.
-async function openLicense(uid, button) {
+async function openLicense(uid, id, button) {
   const view = window.open('', '_blank');
   button.disabled = true;
   try {
-    const url = URL.createObjectURL(await fetchBizLicense(uid));
+    const url = URL.createObjectURL(await fetchBizLicense(uid, id));
     if (view) view.location.replace(url);
     else {
-      const link = Object.assign(document.createElement('a'), { href: url, download: state.licenses[uid]?.fileName || '사업자등록증' });
+      const link = Object.assign(document.createElement('a'), { href: url, download: findLicense(uid, id)?.fileName || '사업자등록증' });
       link.click();
     }
     setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -368,20 +374,24 @@ async function openLicense(uid, button) {
 }
 
 // 사업자등록증 내려받기: '사업자등록증_이름.pdf' 처럼 누구의 파일인지 알 수 있는 이름으로 저장합니다.
+// 여러 번 낸 회원의 파일에는 제출한 날짜를 붙여 구분합니다. (사업자등록증_이름_20261222.pdf)
 const LICENSE_EXT = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-function licenseFileName(uid, type) {
+function licenseFileName(uid, id, type) {
   const member = state.members.find((entry) => entry.uid === uid);
+  const record = findLicense(uid, id);
   const name = (member?.name || '').replace(/[\\/:*?"<>|\s]+/g, ' ').trim();
-  const ext = LICENSE_EXT[type] || LICENSE_EXT[state.licenses[uid]?.type];
-  return `사업자등록증${name ? `_${name}` : ''}${ext ? `.${ext}` : ''}`;
+  const many = state.licenses.filter((item) => item.uid === uid).length > 1;
+  const date = many && record?.createdAt ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date(record.createdAt)).replace(/-/g, '') : '';
+  const ext = LICENSE_EXT[type] || LICENSE_EXT[record?.type];
+  return `사업자등록증${name ? `_${name}` : ''}${date ? `_${date}` : ''}${ext ? `.${ext}` : ''}`;
 }
 
-async function saveLicense(uid, button) {
+async function saveLicense(uid, id, button) {
   button.disabled = true;
   try {
-    const file = await fetchBizLicense(uid);
+    const file = await fetchBizLicense(uid, id);
     const url = URL.createObjectURL(file);
-    const link = Object.assign(document.createElement('a'), { href: url, download: licenseFileName(uid, file.type) });
+    const link = Object.assign(document.createElement('a'), { href: url, download: licenseFileName(uid, id, file.type) });
     document.body.append(link);
     link.click();
     link.remove();
@@ -396,7 +406,7 @@ async function saveLicense(uid, button) {
 $('admin-lics-list').addEventListener('click', (event) => {
   const save = event.target.closest('[data-license-save]');
   if (save && !save.disabled) {
-    saveLicense(save.dataset.licenseSave, save);
+    saveLicense(save.dataset.licenseSave, save.dataset.id, save);
     return;
   }
   const verify = event.target.closest('[data-license-biz]');
@@ -405,7 +415,7 @@ $('admin-lics-list').addEventListener('click', (event) => {
     return;
   }
   const license = event.target.closest('[data-license]');
-  if (license && !license.disabled) openLicense(license.dataset.license, license);
+  if (license && !license.disabled) openLicense(license.dataset.license, license.dataset.id, license);
 });
 $('admin-lics-search').addEventListener('input', (event) => { state.licQuery = event.target.value; renderLicenses(); });
 
@@ -451,7 +461,7 @@ function render() {
   $('admin-reqs-view').hidden = tab.view !== 'reqs';
   $('admin-lics-view').hidden = tab.view !== 'lics';
   const licBadge = $('admin-nav-licenses');
-  const licCount = Object.keys(state.licenses).length;
+  const licCount = state.licenses.length;
   licBadge.textContent = String(licCount);
   licBadge.hidden = licCount === 0;
   const reqBadge = $('admin-nav-requests');
@@ -592,7 +602,7 @@ $('admin-bulk-delete').addEventListener('click', async () => {
       state.members = state.members.filter((item) => item.uid !== member.uid);
       state.applications = (state.applications || []).filter((item) => item.uid !== member.uid && !String(item.uid).startsWith(`${member.uid}-`));
       state.requests = (state.requests || []).filter((item) => !String(item.id).startsWith(`${member.uid}-`));
-      delete state.licenses[member.uid];
+      state.licenses = state.licenses.filter((item) => item.uid !== member.uid);
       state.selected.delete(member.uid);
     } catch (error) {
       failed.push(member.name || member.email || member.uid);
@@ -707,7 +717,7 @@ async function load() {
     try {
       state.licenses = await listBizLicenses();
     } catch (error) {
-      state.licenses = {};
+      state.licenses = [];
       licMessage.textContent = authMessage(error);
       licMessage.hidden = false;
     }
@@ -768,7 +778,7 @@ $('admin-logout').addEventListener('click', async () => {
   state.members = [];
   state.applications = [];
   state.requests = [];
-  state.licenses = {};
+  state.licenses = [];
   $('admin-lics-list').innerHTML = '';
   $('admin-reqs-list').innerHTML = '';
   list.innerHTML = '';

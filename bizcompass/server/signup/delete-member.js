@@ -9,7 +9,7 @@ import { bearerToken } from '../member.js';
 import { accessToken, sheetsReady } from '../google-sheets.js';
 import { removeMemberRows } from '../application-sheet.js';
 import { deleteFile } from '../firebase-service.js';
-import { licensePath } from './biz-license.js';
+import { licensePath, submissionsOf } from '../../src/lib/biz-license-records.js';
 
 const headers = { 'Cache-Control': 'no-store' };
 const PROTECTED = new Set(['z6QmgmZyZ7bpGPEtaXoEt7udEYG3', '9HaSwE0Koba95HElj4ALshctfQm2']); // 최고 관리자 · 서버 전용 계정
@@ -65,9 +65,10 @@ export async function deleteMember(request, uid) {
     await remove('formRequests');
     await removeMemberRows(APPLICATION.program, uid);
     // 사업자등록증을 낸 회원만 파일과 제출 기록을 지웁니다.
-    const license = await db(`bizLicenses/${uid}.json?shallow=true`);
-    if (license.ok && (await license.json())) {
-      await deleteFile(licensePath(uid));
+    const license = await db(`bizLicenses/${uid}.json`);
+    const submissions = license.ok ? submissionsOf(await license.json()) : [];
+    if (submissions.length) {
+      for (const { id } of submissions) await deleteFile(licensePath(uid, id));
       const cleared = await db(`bizLicenses/${uid}.json`, { method: 'DELETE' });
       if (!cleared.ok) throw new Error(`사업자등록증 기록 삭제 실패 (${cleared.status})`);
     }
