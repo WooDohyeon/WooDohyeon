@@ -121,6 +121,22 @@ export async function listApplications(program) {
   return Object.entries(data).map(([uid, application]) => ({ uid, ...application }));
 }
 
+/** 사업자등록증 제출 기록 (bizLicenses). { 회원 uid: { fileName, type, size, createdAt } } */
+export async function listBizLicenses() {
+  const token = await currentToken();
+  const response = await fetch(`${firebaseConfig.databaseURL}/bizLicenses.json?auth=${encodeURIComponent(token)}`);
+  if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'license-load-failed');
+  return (await response.json()) || {};
+}
+
+/** 회원이 낸 사업자등록증 파일. 서버가 관리자인지 확인한 뒤 돌려줍니다. */
+export async function fetchBizLicense(uid) {
+  const token = await currentToken();
+  const response = await fetch(`${import.meta.env.BASE_URL}api/signup/?license=${encodeURIComponent(uid)}`, { method: 'POST', headers: { authorization: `Bearer ${token}` } });
+  if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'license-load-failed');
+  return response.blob();
+}
+
 /** 접수된 신청서 가운데 구글 시트에 아직 없는 것을 옮겨 적습니다. (조용히 시도하고, 실패해도 화면에는 영향이 없습니다) */
 export async function syncApplicationSheet() {
   try {

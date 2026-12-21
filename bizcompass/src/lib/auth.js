@@ -198,6 +198,7 @@ export async function watchSession(callback) {
 
 const SETUP_MESSAGE = '회원 기능을 준비하고 있습니다. 잠시 후 다시 이용해 주세요.';
 const MESSAGES = {
+  'license-load-failed': '사업자등록증을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
   'auth/email-already-in-use': '이미 가입된 이메일입니다. 로그인해 주세요.',
   'auth/invalid-email': '이메일 주소 형식을 확인해 주세요.',
   'auth/missing-email': '이메일을 입력해 주세요.',

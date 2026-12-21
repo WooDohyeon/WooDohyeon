@@ -136,6 +136,29 @@
           ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
         }
       }
+    },
+    "bizLicenses": {
+      ".read": "auth != null && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+        ".write": "auth != null && ((auth.uid === $uid && newData.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved' && root.child('users').child(auth.uid).child('participant').val() === true) || (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+        ".validate": "newData.hasChildren(['fileName', 'type', 'size', 'createdAt'])",
+        "fileName": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+        },
+        "type": {
+          ".validate": "newData.val() === 'application/pdf' || newData.val() === 'image/jpeg' || newData.val() === 'image/png' || newData.val() === 'image/webp'"
+        },
+        "size": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10485760"
+        },
+        "createdAt": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

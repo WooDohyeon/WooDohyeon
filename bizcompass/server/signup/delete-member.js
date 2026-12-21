@@ -1,13 +1,15 @@
 // POST /api/signup/?delete=<회원 uid> — 회원을 삭제합니다. (관리자 페이지에서 부릅니다)
 // 부른 사람이 관리자인지 로그인 토큰으로 확인한 뒤, 그 회원의 정보를 모두 지웁니다.
 //   1) 로그인 계정 (Firebase Authentication) — 서비스 계정(GOOGLE_SHEETS_KEY)에 준 '계정 삭제' 권한으로 지웁니다.
-//   2) 프로젝트 신청서 · 서식 요청 (Realtime Database) 과 구글 시트의 신청서 줄
+//   2) 프로젝트 신청서 · 서식 요청 (Realtime Database) 과 구글 시트의 신청서 줄, 제출한 사업자등록증 파일과 기록
 //   3) 회원 정보 (users/{uid}) — 맨 마지막에 지워, 중간에 실패하면 목록에 남아 다시 삭제할 수 있습니다.
 import { firebaseConfig } from '../../src/lib/firebase-config.js';
 import { APPLICATION } from '../../src/data/application.js';
 import { bearerToken } from '../member.js';
 import { accessToken, sheetsReady } from '../google-sheets.js';
 import { removeMemberRows } from '../application-sheet.js';
+import { deleteFile } from '../firebase-service.js';
+import { licensePath } from './biz-license.js';
 
 const headers = { 'Cache-Control': 'no-store' };
 const PROTECTED = new Set(['z6QmgmZyZ7bpGPEtaXoEt7udEYG3', '9HaSwE0Koba95HElj4ALshctfQm2']); // 최고 관리자 · 서버 전용 계정
@@ -62,6 +64,13 @@ export async function deleteMember(request, uid) {
     await remove(`applications/${APPLICATION.program}`);
     await remove('formRequests');
     await removeMemberRows(APPLICATION.program, uid);
+    // 사업자등록증을 낸 회원만 파일과 제출 기록을 지웁니다.
+    const license = await db(`bizLicenses/${uid}.json?shallow=true`);
+    if (license.ok && (await license.json())) {
+      await deleteFile(licensePath(uid));
+      const cleared = await db(`bizLicenses/${uid}.json`, { method: 'DELETE' });
+      if (!cleared.ok) throw new Error(`사업자등록증 기록 삭제 실패 (${cleared.status})`);
+    }
 
     const removed = await db(`users/${uid}.json`, { method: 'DELETE' });
     if (!removed.ok) throw new Error(`회원 정보 삭제 실패 (${removed.status})`);

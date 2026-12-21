@@ -11,6 +11,14 @@ service firebase.storage {
       allow read: if request.auth != null && request.auth.uid == '9HaSwE0Koba95HElj4ALshctfQm2';
       allow write: if false;
     }
+    // 수익화 프로젝트 참여자가 낸 사업자등록증 (biz/{회원 uid}/license)
+    // 본인만 올릴 수 있고(PDF · 사진, 10MB 이하), 읽기와 지우기는 사이트 서버만 합니다. 운영진은 관리자 페이지에서 서버를 거쳐 봅니다.
+    match /biz/{uid}/license {
+      allow read, delete: if request.auth != null && request.auth.uid == '9HaSwE0Koba95HElj4ALshctfQm2';
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.size > 0 && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('application/pdf|image/jpeg|image/png|image/webp');
+    }
     // IR자료('IR 자료' 폴더)도 같은 방식으로 사이트 서버만 읽습니다.
     match /{folder}/{allPaths=**} {
       allow read: if folder == 'IR 자료' && request.auth != null && request.auth.uid == '9HaSwE0Koba95HElj4ALshctfQm2';

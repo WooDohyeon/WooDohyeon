@@ -32,10 +32,10 @@ async function serviceToken({ fresh = false } = {}) {
 
 const STORAGE = `https://firebasestorage.googleapis.com/v0/b/${firebaseConfig.storageBucket}/o`;
 
-async function storageFetch(url, timeout) {
+async function storageFetch(url, timeout, method = 'GET') {
   const request = async (fresh) => {
     const token = await serviceToken({ fresh });
-    return fetch(url, { headers: token ? { Authorization: `Firebase ${token}` } : {}, signal: AbortSignal.timeout(timeout) });
+    return fetch(url, { method, headers: token ? { Authorization: `Firebase ${token}` } : {}, signal: AbortSignal.timeout(timeout) });
   };
   const response = await request(false);
   // 토큰이 만료된 경우 한 번만 새로 로그인해 다시 시도합니다.
@@ -66,6 +66,12 @@ export async function fileMetadata(path) {
 /** 파일 내용. 호출한 쪽에서 response.ok 를 확인합니다. */
 export function fetchFile(path) {
   return storageFetch(`${STORAGE}/${encodeURIComponent(path)}?alt=media`, 20000);
+}
+
+/** 파일을 지웁니다. 없던 파일이면 그대로 넘어가고, 그 밖의 실패는 오류를 던집니다. */
+export async function deleteFile(path) {
+  const response = await storageFetch(`${STORAGE}/${encodeURIComponent(path)}`, 10000, 'DELETE');
+  if (!response.ok && response.status !== 404) throw new Error(`파일 삭제 실패 (${response.status})`);
 }
 
 /** 이 이메일로 가입한 회원이 있는지 (회원가입의 이메일 중복 확인). 확인하지 못하면 오류를 던집니다. */

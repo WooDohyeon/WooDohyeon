@@ -2281,6 +2281,115 @@ html[data-pj-ok] #pj-gate {
   color: #fff;
 }
 
+/* 사업자등록증 제출하기 */
+.pj-license {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding: clamp(20px, 3.5vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #fff;
+}
+
+.pj-license > * {
+  min-width: 0;
+}
+
+.pj-license-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pj-license-head h2 {
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+
+.pj-license-state {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--paper-2, #f2f2ef);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.pj-license-state.is-done {
+  background: var(--accent);
+  color: #fff;
+}
+
+.pj-license-text,
+.pj-license-done {
+  color: var(--ink-soft);
+}
+
+.pj-license-done {
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.pj-license-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pj-license-file {
+  position: relative;
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.pj-license-file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.pj-license-file input:focus-visible + .btn {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pj-license-file .btn {
+  flex: none;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+.pj-license-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pj-license-hint {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.pj-license-error {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--danger, #c0392b);
+}
+
 /* 지금 할 일 카드 */
 .pj-now {
   display: grid;

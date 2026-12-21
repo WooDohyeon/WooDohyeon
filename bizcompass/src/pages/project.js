@@ -2,6 +2,7 @@
 // 오늘 날짜에 맞춰 진행 상태와 '이번 주'를 보여 주고, 탭(대시보드 · 주차 · 종료 후)을 바꾸고, 체크 표시를 기억합니다.
 // 체크 표시는 이 브라우저에만 저장합니다. (서버에 보내지 않습니다)
 import { watchAccess, currentAccess, gateBox } from './common.js';
+import { loadLicense, submitLicense, licenseMessage } from '../lib/biz-license.js';
 
 
 const data = JSON.parse(document.body.dataset.pj || '{}');
@@ -16,7 +17,10 @@ function guard(access) {
   const session = access.session;
   const allowed = Boolean(session && session.status === 'approved' && (session.participant || session.isAdmin));
   document.documentElement.toggleAttribute('data-pj-ok', allowed);
-  if (allowed) return;
+  if (allowed) {
+    startLicense(session.uid);
+    return;
+  }
   // 지난번 로그인 기록만 있는 동안에는(실제 로그인 확인 전) '확인하는 중' 을 그대로 둡니다.
   if (session && !session.uid) return;
   const box = !session ? gateBox('guest', { title: '수익화 프로젝트 참여자 공간입니다', text: '수익화 프로젝트 합격자만 이용할 수 있습니다. 합격자라면 로그인해 주세요.' })
@@ -28,6 +32,73 @@ function guard(access) {
         </div>`;
   gate.innerHTML = `<div class="wrap">${box}</div>`;
 }
+
+// ── 사업자등록증 제출하기 ───────────────────────────────────────
+const license = {
+  uid: '',
+  form: document.getElementById('pj-license-form'),
+  input: document.getElementById('pj-license-input'),
+  name: document.getElementById('pj-license-name'),
+  submit: document.getElementById('pj-license-submit'),
+  state: document.getElementById('pj-license-state'),
+  done: document.getElementById('pj-license-done'),
+  error: document.getElementById('pj-license-error'),
+};
+const dateText = (time) => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(time));
+
+function licenseError(text) {
+  license.error.textContent = text;
+  license.error.hidden = !text;
+}
+
+function showLicense(record) {
+  license.state.textContent = record ? '제출 완료' : '미제출';
+  license.state.classList.toggle('is-done', Boolean(record));
+  license.done.hidden = !record;
+  if (record) license.done.textContent = `${dateText(record.createdAt)}에 제출했습니다 · ${record.fileName}. 파일을 바꾸려면 다시 올려 주세요.`;
+  license.submit.textContent = record ? '다시 제출하기' : '제출하기';
+}
+
+// 합격자로 확인되면 한 번만 제출 여부를 불러옵니다.
+async function startLicense(uid) {
+  if (!uid || license.uid === uid) return;
+  license.uid = uid;
+  try {
+    showLicense(await loadLicense(uid));
+  } catch (error) {
+    license.state.textContent = '확인 실패';
+    licenseError(licenseMessage(error));
+  }
+}
+
+license.input.addEventListener('change', () => {
+  const file = license.input.files[0];
+  license.name.textContent = file ? file.name : '선택한 파일 없음';
+  license.submit.disabled = !file;
+  licenseError('');
+});
+
+license.form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!license.uid || license.submit.disabled) return;
+  const label = license.submit.textContent;
+  licenseError('');
+  license.submit.disabled = true;
+  license.input.disabled = true;
+  license.submit.textContent = '올리는 중…';
+  try {
+    showLicense(await submitLicense(license.uid, license.input.files[0]));
+    license.input.value = '';
+    license.name.textContent = '선택한 파일 없음';
+  } catch (error) {
+    license.submit.textContent = label;
+    license.submit.disabled = false;
+    licenseError(licenseMessage(error));
+  } finally {
+    license.input.disabled = false;
+  }
+});
+
 watchAccess(guard);
 guard(currentAccess());
 
