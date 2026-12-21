@@ -42,6 +42,8 @@ export async function submitLicense(uid, file) {
   const record = { fileName: file.name.slice(0, 200) || '사업자등록증', type: file.type, size: file.size, createdAt: { '.sv': 'timestamp' } };
   const response = await fetch(recordUrl(uid, token), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(record) });
   if (!response.ok) throw new LicenseError('license-upload-failed');
+  // 제출 사실을 운영진 슬랙 채널에 알립니다. 알리지 못해도 제출은 그대로 끝납니다.
+  fetch(`${import.meta.env.BASE_URL}api/signup/?notify=license`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, keepalive: true }).catch(() => {});
   return response.json();
 }
 
