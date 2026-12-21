@@ -2178,3 +2178,256 @@
     display: none;
   }
 }
+
+/* ── 수익화 프로젝트 운영 페이지 (/project/) — BizCare 메뉴 없는 전용 화면 ─────────────── */
+.pj-top {
+  border-bottom: 1px solid var(--line);
+}
+
+.pj-top .site-auth {
+  margin-left: auto;
+}
+
+.pj-footer .footer-bottom {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.pj-page .care-gate-back {
+  display: none;
+}
+
+.pj-facts {
+  margin-top: clamp(24px, 4vw, 36px);
+}
+
+/* 지금 할 일 카드 */
+.pj-now {
+  display: grid;
+  gap: 24px;
+  padding: clamp(24px, 4vw, 36px);
+  border-radius: var(--radius-lg);
+  background: var(--second);
+  color: var(--on-second);
+}
+
+.pj-now-head {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.pj-now h2 {
+  margin: 4px 0 0;
+  font-size: clamp(1.5rem, 3.4vw, 2rem);
+  letter-spacing: -0.03em;
+  color: inherit;
+}
+
+.pj-now-head p {
+  color: var(--on-second-soft);
+}
+
+.pj-now-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--second-2);
+}
+
+.pj-now-foot .pj-progress {
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+
+.pj-prep {
+  display: grid;
+  gap: 2px;
+}
+
+.pj-prep li {
+  display: flex;
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid var(--second-2);
+}
+
+.pj-prep .icon {
+  flex: none;
+  margin-top: 4px;
+  color: var(--accent-soft);
+}
+
+.pj-prep strong {
+  font-weight: 700;
+}
+
+.pj-prep p {
+  margin-top: 2px;
+  font-size: 0.9375rem;
+  color: var(--on-second-soft);
+}
+
+/* 진행 막대 */
+.pj-progress {
+  display: grid;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pj-progress i {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.pj-progress em {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.pj-now .pj-progress i {
+  background: var(--second-2);
+}
+
+.pj-now .pj-progress em {
+  background: var(--accent-soft);
+}
+
+/* 주차 카드 */
+.pj-week summary {
+  padding-right: 64px;
+}
+
+.pj-week-state {
+  flex: none;
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--band);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ink-faint);
+}
+
+.pj-week-state.is-now {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.pj-week .mz-week-body > p b {
+  margin-right: 6px;
+  color: var(--ink);
+}
+
+.pj-week .pj-progress {
+  margin-top: 18px;
+  color: var(--ink-soft);
+}
+
+.pj-checks {
+  margin-top: 14px;
+}
+
+.pj-checks li {
+  border-top: 1px solid var(--line);
+}
+
+.pj-check {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+  cursor: pointer;
+}
+
+.pj-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.pj-check span {
+  display: grid;
+  gap: 2px;
+}
+
+.pj-check strong {
+  font-weight: 700;
+}
+
+.pj-check small {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.pj-check input:checked + span strong {
+  color: var(--ink-faint);
+  text-decoration: line-through;
+}
+
+.pj-save-note,
+.pj-meet-note,
+.pj-reward-note {
+  margin-top: 16px;
+  font-size: 0.875rem;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+.pj-meet {
+  margin-top: 24px;
+  text-align: center;
+}
+
+/* 지원금 조건 */
+.pj-reward {
+  display: grid;
+  gap: 12px;
+}
+
+.pj-reward li {
+  padding: 22px clamp(20px, 3vw, 28px);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.pj-reward h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.pj-reward p {
+  margin-top: 4px;
+  color: var(--ink-soft);
+}
+
+@media (min-width: 760px) {
+  .pj-reward {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 599px) {
+  .pj-week-state {
+    display: none;
+  }
+
+  .pj-now-foot .btn {
+    width: 100%;
+  }
+}

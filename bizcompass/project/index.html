@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko" data-site="bizcare">
+  <head>
+    <!--@head site="bizcare" title="수익화 프로젝트 1기" description="수익화 프로젝트 참여자를 위한 운영 페이지. 주차별 할 일과 진행 상황을 확인합니다." robots="noindex"-->
+  </head>
+  <body data-page="bizcare-project" data-pj="<!--@pj-dates-->">
+    <!--@pj-header-->
+    <main id="main">
+      <section class="page-hero">
+        <div class="wrap">
+          <span class="tag tag--accent" id="pj-status">수익화 프로젝트 1기</span>
+          <h1>수익화 프로젝트 1기</h1>
+          <p class="page-hero-lead">3주 동안 내 서비스로 첫 수익을 냅니다. 이번 주에 할 일을 확인하고, 마친 항목을 하나씩 체크해 보세요.</p>
+          <!--@pj-facts-->
+        </div>
+      </section>
+
+      <!-- 지금 할 일: 시작 전 준비 · 이번 주 · 종료 가운데 날짜에 맞는 카드 하나 -->
+      <section class="section" aria-label="지금 할 일">
+        <div class="wrap mz-narrow">
+          <!--@pj-now-->
+        </div>
+      </section>
+
+      <!-- 주차별 커리큘럼 -->
+      <section class="section section--line" id="curriculum" aria-labelledby="curriculum-title">
+        <div class="wrap mz-narrow">
+          <div class="section-head section-head--center">
+            <div>
+              <h2 id="curriculum-title">3주 커리큘럼</h2>
+            </div>
+            <p>고객을 만나고, 첫 매출을 만들고, 다음 전략을 세웁니다. 마친 항목은 체크해 두세요.</p>
+          </div>
+          <!--@pj-weeks-->
+          <p class="pj-save-note">체크 표시는 지금 쓰는 기기의 브라우저에만 저장됩니다.</p>
+        </div>
+      </section>
+
+      <!-- 한 주의 흐름 -->
+      <section class="section" aria-labelledby="loop-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2 id="loop-title">매주 이렇게 진행합니다</h2>
+            </div>
+            <p>함께 배우고, 내 서비스에 적용하고, 사업개발 코치에게 피드백을 받습니다.</p>
+          </div>
+          <!--@mz-loop-->
+          <div class="pj-meet"><!--@pj-meet--></div>
+        </div>
+      </section>
+
+      <!-- 지원금 조건 -->
+      <section class="section section--line" aria-labelledby="reward-title">
+        <div class="wrap mz-narrow">
+          <div class="section-head section-head--center">
+            <div>
+              <h2 id="reward-title">단 1,000원이라도 수익을 내면,<br />AI 툴 사용 · 마케팅비 지원금 50만 원</h2>
+            </div>
+          </div>
+          <!--@pj-reward-->
+        </div>
+      </section>
+
+      <!-- 막힐 때 -->
+      <section class="section section--cta">
+        <div class="wrap">
+          <div class="cta-band">
+            <div>
+              <h2>막히는 지점이 있다면<br />바로 물어보세요</h2>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn--accent" href="<!--@kakao-mentoring-url-->" target="_blank" rel="noopener noreferrer">사업개발 코치에게 묻기</a>
+              <a class="btn btn--main" href="{{base}}forms/" target="_blank" rel="noopener">실무 서식 보기</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!--@pj-footer-->
+    <script type="module" src="/src/pages/project.js"></script>
+  </body>
+</html>
