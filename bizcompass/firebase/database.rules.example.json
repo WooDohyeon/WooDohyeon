@@ -51,7 +51,7 @@
         ".read": "auth != null && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin')",
         "$uid": {
           ".read": "auth != null && (auth.uid === $uid || $uid.beginsWith(auth.uid + '-') || (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))",
-          ".write": "auth != null && (((auth.uid === $uid || $uid.beginsWith(auth.uid + '-')) && !data.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved' && root.child('users').child(auth.uid).child('memberType').val() === '수료생') || (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+          ".write": "auth != null && (($program !== 'monetization-camp' && (auth.uid === $uid || $uid.beginsWith(auth.uid + '-')) && !data.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved' && root.child('users').child(auth.uid).child('memberType').val() === '수료생') || (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))",
           ".validate": "newData.hasChildren(['name', 'phone', 'email', 'camp', 'cohort', 'motivation', 'plan', 'createdAt'])",
           "name": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"

@@ -183,6 +183,17 @@ function fill(account) {
 }
 
 async function start(account) {
+  // 모집이 끝나면 누구에게도 신청서를 보여 주지 않습니다. (src/data/application.js 의 closed)
+  if (APPLICATION.closed) {
+    gate.innerHTML = `<div class="gate-box">
+      <span class="tag">모집 마감</span>
+      <h3>${escapeHtml(APPLICATION.title)} 모집이 마감되었습니다</h3>
+      <p>신청해 주신 분들께는 결과를 따로 안내드립니다. 다음 모집이 열리면 다시 신청하실 수 있어요.</p>
+      <div class="gate-actions"><a class="btn btn--accent" href="${import.meta.env.BASE_URL}bizcare/programs/monetization/">수익화 프로젝트로 돌아가기</a></div>
+    </div>`;
+    show('gate');
+    return;
+  }
   session = account;
   if (!account) {
     gate.innerHTML = gateBox('guest', { title: '로그인 후 신청서를 작성할 수 있어요', text: '신청자 정보는 로그인한 계정에서 불러옵니다. 로그인하면 이 페이지로 돌아옵니다.' });
@@ -207,6 +218,7 @@ async function start(account) {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (APPLICATION.closed) return;
   message.hidden = true;
   const values = readForm();
   const problem = validate(values);
