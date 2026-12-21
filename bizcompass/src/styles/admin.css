@@ -581,6 +581,12 @@ button.adm-stat[aria-pressed='true'] {
   content: none;
 }
 
+/* 한 줄에 버튼이 둘 이상일 때 (예: 내려받기 · 파일 보기) */
+.adm-actions {
+  display: grid;
+  gap: 8px;
+}
+
 .adm-cell-action .adm-btn {
   width: 100%;
   min-height: 44px;
@@ -720,6 +726,12 @@ button.adm-stat[aria-pressed='true'] {
     display: table-cell;
     width: 1%;
     text-align: right;
+  }
+
+  .adm-actions {
+    display: flex;
+    justify-content: flex-end;
+    white-space: nowrap;
   }
 
   .adm-cell-action .adm-btn {
