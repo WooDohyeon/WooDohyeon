@@ -52,6 +52,17 @@ export async function setMemberStatus(uid, status) {
   if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'status-save-failed');
 }
 
+/** 수익화 프로젝트 합격 처리: true 면 그 회원이 운영 페이지(/project/)를 볼 수 있습니다. */
+export async function setMemberParticipant(uid, participant) {
+  const token = await currentToken();
+  const response = await fetch(`${USERS_URL}/${encodeURIComponent(uid)}/participant.json?auth=${encodeURIComponent(token)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Boolean(participant)),
+  });
+  if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'status-save-failed');
+}
+
 /** 회원 삭제: 로그인 계정 · 회원 정보 · 신청서 · 서식 요청을 모두 지웁니다. 되돌릴 수 없습니다. */
 export async function deleteMember(uid) {
   const token = await currentToken();

@@ -1,12 +1,35 @@
-// 수익화 프로젝트 운영 페이지 — 오늘 날짜에 맞춰 진행 상태와 '이번 주'를 보여 주고, 체크 표시를 기억합니다.
+// 수익화 프로젝트 운영 페이지 — 합격자만 볼 수 있습니다.
+// 오늘 날짜에 맞춰 진행 상태와 '이번 주'를 보여 주고, 탭(대시보드 · 주차 · 종료 후)을 바꾸고, 체크 표시를 기억합니다.
 // 체크 표시는 이 브라우저에만 저장합니다. (서버에 보내지 않습니다)
-import './common.js';
+import { watchAccess, currentAccess, gateBox } from './common.js';
 
-// 전용 화면이라, 수료생이 아닐 때 나오는 안내의 'OZ BizCare 메인으로' 버튼은 감춥니다. (src/styles/bizcare.css 의 .pj-page)
-document.body.classList.add('pj-page');
 
 const data = JSON.parse(document.body.dataset.pj || '{}');
 const KEY = `bizcare.project.${data.cohort || ''}`;
+
+// ── 합격자 확인 ─────────────────────────────────────────────────
+// 관리자가 신청서 화면에서 합격 처리한 회원(participant)과 관리자만 내용을 봅니다.
+// 내용은 CSS 가 가리고 있다가, 합격자로 확인되면 <html data-pj-ok> 를 붙여 보여 줍니다.
+const gate = document.getElementById('pj-gate');
+function guard(access) {
+  if (!access) return;
+  const session = access.session;
+  const allowed = Boolean(session && session.status === 'approved' && (session.participant || session.isAdmin));
+  document.documentElement.toggleAttribute('data-pj-ok', allowed);
+  if (allowed) return;
+  // 지난번 로그인 기록만 있는 동안에는(실제 로그인 확인 전) '확인하는 중' 을 그대로 둡니다.
+  if (session && !session.uid) return;
+  const box = !session ? gateBox('guest', { title: '수익화 프로젝트 참여자 공간입니다', text: '수익화 프로젝트 합격자만 이용할 수 있습니다. 합격자라면 로그인해 주세요.' })
+    : session.status !== 'approved' ? gateBox('pending', {})
+      : `<div class="gate-box">
+          <span class="tag tag--second">합격자 전용</span>
+          <h3>수익화 프로젝트 합격자만 볼 수 있어요</h3>
+          <p>이 계정은 참여자로 등록되어 있지 않습니다. 합격 안내를 받았는데 보이지 않는다면 사업개발 코치에게 알려 주세요.</p>
+        </div>`;
+  gate.innerHTML = `<div class="wrap">${box}</div>`;
+}
+watchAccess(guard);
+guard(currentAccess());
 
 // 한국 시간의 오늘 날짜 'YYYY-MM-DD'. 주소에 ?today=2027-01-05 를 붙이면 그 날짜의 화면을 미리 볼 수 있습니다.
 const preview = new URLSearchParams(location.search).get('today');
@@ -33,16 +56,32 @@ else status.textContent = `${data.cohort} · ${now + 1}주차 진행 중`;
 
 document.querySelectorAll('[data-pj-now]').forEach((card) => { card.hidden = card.dataset.pjNow !== String(now); });
 
-// 주차마다 상태를 붙이고, 이번 주(시작 전에는 1주차)를 펼칩니다.
-document.querySelectorAll('[data-pj-week]').forEach((week) => {
-  const index = Number(week.dataset.pjWeek);
-  const state = week.querySelector('[data-pj-state]');
+// 주차마다 상태(진행 중 · 지난 주 · 예정)를 붙입니다.
+document.querySelectorAll('[data-pj-state]').forEach((state) => {
+  const index = Number(state.dataset.pjState);
   const current = now === index;
   const done = now === 'after' || (typeof now === 'number' && index < now);
   state.textContent = current ? '진행 중' : done ? '지난 주' : '예정';
   state.classList.toggle('is-now', current);
-  week.open = current || (now === 'before' && index === 0);
 });
+// 탭에도 이번 주를 표시합니다.
+document.querySelectorAll('[data-pj-tab]').forEach((tab) => {
+  tab.classList.toggle('is-now', typeof now === 'number' ? tab.dataset.pjTab === `week-${now + 1}` : now === 'after' && tab.dataset.pjTab === 'after');
+});
+
+// ── 탭 ──────────────────────────────────────────────────────────
+// 주소 끝의 #week-2 같은 이름으로 탭을 엽니다. 이름이 없으면 대시보드입니다.
+function showTab(scroll) {
+  const id = data.tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : data.tabs[0];
+  document.querySelectorAll('[data-pj-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.pjTab === id)));
+  document.querySelectorAll('[data-pj-panel]').forEach((panel) => { panel.hidden = panel.dataset.pjPanel !== id; });
+  if (!scroll) return;
+  // 탭을 바꾸면 탭 줄이 화면 위에 오도록 올려 줍니다. (이미 위쪽이면 그대로)
+  const top = document.querySelector('.pj-hero').getBoundingClientRect().bottom + scrollY;
+  if (scrollY > top) scrollTo({ top });
+}
+addEventListener('hashchange', () => showTab(true));
+showTab(false);
 
 // ── 체크 표시 ───────────────────────────────────────────────────
 function readChecks() {
@@ -56,10 +95,10 @@ const checks = readChecks();
 const boxes = [...document.querySelectorAll('[data-pj-check]')];
 
 function renderProgress() {
-  document.querySelectorAll('[data-pj-week]').forEach((week) => {
-    const mine = [...week.querySelectorAll('[data-pj-check]')];
+  data.weeks.forEach((_, index) => {
+    const mine = boxes.filter((box) => box.dataset.pjCheck.startsWith(`w${index + 1}-`));
     const count = mine.filter((box) => box.checked).length;
-    document.querySelectorAll(`[data-pj-progress="${week.dataset.pjWeek}"]`).forEach((bar) => {
+    document.querySelectorAll(`[data-pj-progress="${index}"]`).forEach((bar) => {
       bar.querySelector('b').textContent = count;
       bar.querySelector('em').style.width = `${mine.length ? (count / mine.length) * 100 : 0}%`;
       bar.classList.toggle('is-done', mine.length > 0 && count === mine.length);
@@ -79,10 +118,3 @@ boxes.forEach((box) => {
   });
 });
 renderProgress();
-
-// '이번 주 할 일 보기' 로 내려갈 때 그 주차를 펼칩니다.
-document.addEventListener('click', (event) => {
-  const link = event.target.closest('a[href^="#week-"]');
-  const week = link && document.querySelector(link.getAttribute('href'));
-  if (week) week.open = true;
-});

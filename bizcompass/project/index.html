@@ -6,63 +6,74 @@
   <body data-page="bizcare-project" data-pj="<!--@pj-dates-->">
     <!--@pj-header-->
     <main id="main">
-      <section class="page-hero">
+      <!-- 합격자인지 확인하는 동안 · 합격자가 아닐 때 (src/pages/project.js 가 채웁니다) -->
+      <section class="section care-gate pj-gate" id="pj-gate">
+        <div class="wrap"><p class="apply-loading" role="status">참여자 정보를 확인하는 중입니다…</p></div>
+      </section>
+
+      <section class="page-hero pj-hero">
         <div class="wrap">
           <span class="tag tag--accent" id="pj-status">수익화 프로젝트 1기</span>
           <h1>수익화 프로젝트 1기</h1>
           <p class="page-hero-lead">3주 동안 내 서비스로 첫 수익을 냅니다. 이번 주에 할 일을 확인하고, 마친 항목을 하나씩 체크해 보세요.</p>
-          <!--@pj-facts-->
         </div>
       </section>
 
-      <!-- 지금 할 일: 시작 전 준비 · 이번 주 · 종료 가운데 날짜에 맞는 카드 하나 -->
-      <section class="section" aria-label="지금 할 일">
-        <div class="wrap mz-narrow">
-          <!--@pj-now-->
-        </div>
-      </section>
+      <!--@pj-tabs-->
 
-      <!-- 주차별 커리큘럼 -->
-      <section class="section section--line" id="curriculum" aria-labelledby="curriculum-title">
-        <div class="wrap mz-narrow">
-          <div class="section-head section-head--center">
-            <div>
-              <h2 id="curriculum-title">3주 커리큘럼</h2>
-            </div>
-            <p>고객을 만나고, 첫 매출을 만들고, 다음 전략을 세웁니다. 마친 항목은 체크해 두세요.</p>
+      <!-- 대시보드 -->
+      <div class="pj-panel" id="pj-panel-dashboard" role="tabpanel" aria-labelledby="pj-tab-dashboard" data-pj-panel="dashboard">
+        <section class="section">
+          <div class="wrap">
+            <!--@pj-now-->
+            <h2 class="pj-title">주차별 진행 상황</h2>
+            <!--@pj-overview-->
+            <!--@pj-facts-->
           </div>
-          <!--@pj-weeks-->
-          <p class="pj-save-note">체크 표시는 지금 쓰는 기기의 브라우저에만 저장됩니다.</p>
-        </div>
-      </section>
+        </section>
 
-      <!-- 한 주의 흐름 -->
-      <section class="section" aria-labelledby="loop-title">
-        <div class="wrap">
-          <div class="section-head">
-            <div>
-              <h2 id="loop-title">매주 이렇게 진행합니다</h2>
+        <section class="section section--line" aria-labelledby="loop-title">
+          <div class="wrap">
+            <div class="section-head">
+              <div>
+                <h2 id="loop-title">매주 이렇게 진행합니다</h2>
+              </div>
+              <p>함께 배우고, 내 서비스에 적용하고, 사업개발 코치에게 피드백을 받습니다.</p>
             </div>
-            <p>함께 배우고, 내 서비스에 적용하고, 사업개발 코치에게 피드백을 받습니다.</p>
+            <!--@mz-loop-->
+            <div class="pj-meet"><!--@pj-meet--></div>
           </div>
-          <!--@mz-loop-->
-          <div class="pj-meet"><!--@pj-meet--></div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 지원금 조건 -->
-      <section class="section section--line" aria-labelledby="reward-title">
-        <div class="wrap mz-narrow">
-          <div class="section-head section-head--center">
-            <div>
-              <h2 id="reward-title">단 1,000원이라도 수익을 내면,<br />AI 툴 사용 · 마케팅비 지원금 50만 원</h2>
+        <section class="section" aria-labelledby="reward-title">
+          <div class="wrap mz-narrow">
+            <div class="section-head section-head--center">
+              <div>
+                <h2 id="reward-title">단 1,000원이라도 수익을 내면,<br />AI 툴 사용 · 마케팅비 지원금 50만 원</h2>
+              </div>
             </div>
+            <!--@pj-reward-->
           </div>
-          <!--@pj-reward-->
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <!-- 막힐 때 -->
+      <!-- 1 · 2 · 3주차 -->
+      <div class="pj-panel" id="pj-panel-week-1" role="tabpanel" aria-labelledby="pj-tab-week-1" data-pj-panel="week-1" hidden>
+        <section class="section"><div class="wrap mz-narrow"><!--@pj-week no="1"--></div></section>
+      </div>
+      <div class="pj-panel" id="pj-panel-week-2" role="tabpanel" aria-labelledby="pj-tab-week-2" data-pj-panel="week-2" hidden>
+        <section class="section"><div class="wrap mz-narrow"><!--@pj-week no="2"--></div></section>
+      </div>
+      <div class="pj-panel" id="pj-panel-week-3" role="tabpanel" aria-labelledby="pj-tab-week-3" data-pj-panel="week-3" hidden>
+        <section class="section"><div class="wrap mz-narrow"><!--@pj-week no="3"--></div></section>
+      </div>
+
+      <!-- 종료 후 -->
+      <div class="pj-panel" id="pj-panel-after" role="tabpanel" aria-labelledby="pj-tab-after" data-pj-panel="after" hidden>
+        <section class="section"><div class="wrap mz-narrow"><!--@pj-after--></div></section>
+      </div>
+
+      <!-- 막힐 때 (모든 탭 아래) -->
       <section class="section section--cta">
         <div class="wrap">
           <div class="cta-band">

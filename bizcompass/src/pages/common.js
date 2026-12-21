@@ -68,7 +68,9 @@ const accessListeners = [];
 function setAccess(session) {
   const level = !session ? 'guest' : session.status === 'approved' ? 'member' : 'pending';
   const tier = session?.tier || tierOf(session);
-  const changed = !access || access.level !== level || access.tier !== tier;
+  // 합격자 표시 · 관리자 여부 · 실제 로그인 확인 여부가 바뀌어도 다시 알립니다. (수익화 프로젝트 운영 페이지가 봅니다)
+  const mark = (value) => `${Boolean(value?.participant)}|${Boolean(value?.isAdmin)}|${Boolean(value?.uid)}`;
+  const changed = !access || access.level !== level || access.tier !== tier || mark(access.session) !== mark(session);
   access = { level, tier, session: session || null };
   // 등급별로 화면을 가리는 CSS 가 이 표시를 봅니다. (예: OZ BizCare 하위 페이지)
   document.documentElement.dataset.tier = tier;
@@ -152,13 +154,6 @@ const TIER_NOTICE = {
     text: 'OZ BizCare의 프로그램 · 창업 로드맵 · 멘토링은 수료생만 이용할 수 있습니다.',
     guest: 'OZ BizCare의 프로그램 · 창업 로드맵 · 멘토링은 수료생만 이용할 수 있습니다. 수료생이라면 로그인해 주세요.',
   },
-  // 수익화 프로젝트 운영 페이지 (/project/)
-  project: {
-    tag: '참여자 전용',
-    title: '수익화 프로젝트 참여자 공간입니다',
-    text: '수익화 프로젝트에 참여하는 수료생만 이용할 수 있습니다.',
-    guest: '수익화 프로젝트에 참여하는 수료생만 이용할 수 있습니다. 참여자라면 로그인해 주세요.',
-  },
   // IR자료: 사업자등록증을 내지 않은 수료생도 볼 수 있습니다.
   ir: {
     tag: '수료생 전용',
@@ -218,7 +213,8 @@ export function tierGateBox(what) {
 const isAlumni = () => access?.tier === 'alumni' || access?.tier === 'verified';
 const CARE_HOME = `${BASE}bizcare/`;
 const onCareHome = document.documentElement.dataset.site === 'bizcare' && document.body.dataset.page === 'bizcare';
-const onCarePage = document.documentElement.dataset.site === 'bizcare' && !onCareHome;
+// 수익화 프로젝트 운영 페이지(/project/)는 합격자 확인을 따로 합니다. (src/pages/project.js)
+const onCarePage = document.documentElement.dataset.site === 'bizcare' && !onCareHome && document.body.dataset.page !== 'bizcare-project';
 
 // 링크 · 버튼을 누를 때 등급을 확인합니다. (가로채기는 편의일 뿐, 실제 보호는 각 페이지와 서버가 합니다)
 document.addEventListener('click', (event) => {
@@ -258,7 +254,7 @@ function guardCarePage() {
     gate.className = 'section care-gate';
     main.prepend(gate);
   }
-  gate.innerHTML = `<div class="wrap">${tierGateBox(document.body.dataset.page === 'bizcare-project' ? 'project' : 'bizcare')}<p class="care-gate-back"><a class="btn" href="${CARE_HOME}">OZ BizCare 메인으로</a></p></div>`;
+  gate.innerHTML = `<div class="wrap">${tierGateBox('bizcare')}<p class="care-gate-back"><a class="btn" href="${CARE_HOME}">OZ BizCare 메인으로</a></p></div>`;
 }
 accessListeners.push(guardCarePage);
 

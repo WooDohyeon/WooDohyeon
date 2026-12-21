@@ -38,6 +38,9 @@
         "bizVerified": {
           ".validate": "newData.isBoolean() && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin')"
         },
+        "participant": {
+          ".validate": "newData.isBoolean() && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin')"
+        },
         "role": {
           ".validate": "newData.val() === 'admin' && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin')"
         },
