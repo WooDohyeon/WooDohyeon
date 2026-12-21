@@ -1,5 +1,6 @@
 // OZ BizCare (수료생 공간) 의 공통 조각과 내용 렌더러
 import { esc, icon } from './util.js';
+import { APPLICATION } from '../data/application.js';
 import { SITE, CARE, siteHeader, companyMark, brandLogo } from './layout.js';
 import { MONETIZATION, RESEARCH, NXR_LAB, PLAN, CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_PROGRAM_RULE_ARCHIVED, CARE_ROADMAP, CARE_ROADMAP_END, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
 
@@ -24,10 +25,12 @@ export function careMark(size = 32) {
 
 // 수익화 프로젝트 상세페이지 주소
 // 보관(archived)한 프로그램은 목록과 로드맵에서 뺍니다.
-const PROGRAMS = CARE_PROGRAMS.filter((program) => !program.archived);
+// 수익화 프로젝트 모집을 마감하면(src/data/application.js 의 closed) 상세페이지로 가는 길을 모두 없앱니다.
+const PROGRAMS = CARE_PROGRAMS.filter((program) => !program.archived)
+  .map((program) => (APPLICATION.closed && program.id === CAMP_ID ? { ...program, detail: undefined } : program));
 const ARCHIVED = new Set(CARE_PROGRAMS.filter((program) => program.archived).map((program) => program.title));
 
-const CAMP_DETAIL = CARE_PROGRAMS.find((program) => program.id === CAMP_ID)?.detail || `bizcare/programs/#${CAMP_ID}`;
+const CAMP_DETAIL = PROGRAMS.find((program) => program.id === CAMP_ID)?.detail || `bizcare/programs/#${CAMP_ID}`;
 
 const navLinks = (base, active) => CARE_NAV.map((item) => `<a href="${base}${item.path}"${item.id === active ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`).join('');
 
@@ -41,7 +44,9 @@ export function careHeader({ active = '', base }) {
     pill: '수료생 공간',
     other: { href: base, label: SITE.name },
     links: navLinks(base, active),
-    cta: `<a class="btn btn--accent site-cta" href="${base}${CAMP_DETAIL}" aria-label="수익화 프로젝트 신청하기"><span class="site-cta-long">수익화 프로젝트</span>신청하기</a>`,
+    cta: APPLICATION.closed
+      ? ''
+      : `<a class="btn btn--accent site-cta" href="${base}${CAMP_DETAIL}" aria-label="수익화 프로젝트 신청하기"><span class="site-cta-long">수익화 프로젝트</span>신청하기</a>`,
   });
 }
 
@@ -116,7 +121,9 @@ export function careProgramRows({ base }) {
         <p>${esc(program.summary).replace(/\n/g, ' ')}</p>
       </div>
       <dl>${facts}</dl>
-      <a class="btn ${open ? 'btn--accent' : ''}" href="${base}${program.detail || `bizcare/programs/#${esc(program.id)}`}">${program.detail ? '자세히 보기' : open ? '프로젝트 신청하기' : '모집 알림 받기'}</a>
+      ${program.status === '모집 마감'
+    ? '<button type="button" class="btn" disabled>모집 마감</button>'
+    : `<a class="btn ${open ? 'btn--accent' : ''}" href="${base}${program.detail || `bizcare/programs/#${esc(program.id)}`}">${program.detail ? '자세히 보기' : open ? '프로젝트 신청하기' : '모집 알림 받기'}</a>`}
     </li>`;
   }).join('');
   return `<ul class="care-rows">${rows}</ul>`;
@@ -145,7 +152,9 @@ function programCard(program, base) {
     : `<button type="button" class="btn care-notify" data-apply="${esc(program.id)}" data-soon="${esc(program.title)} 신청">프로젝트 신청하기</button>`;
   const button = open
     ? apply
-    : `<button type="button" class="btn care-notify" data-notify="${esc(program.id)}" data-soon="${esc(program.title)} 모집 알림">${icon('bell', 18)} 모집 알림 받기</button>`;
+    : program.status === '모집 마감'
+      ? '<button type="button" class="btn care-notify" disabled>모집 마감</button>'
+      : `<button type="button" class="btn care-notify" data-notify="${esc(program.id)}" data-soon="${esc(program.title)} 모집 알림">${icon('bell', 18)} 모집 알림 받기</button>`;
   const facts = program.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
   const strong = program.status === '상시 운영' || program.status === '모집 중';
   return `<article class="care-program${program.featured ? ' care-program--featured' : ''}" id="${esc(program.id)}">
@@ -488,4 +497,21 @@ export function plFaq() {
     <summary>${esc(item.q)}</summary>
     <p>${esc(item.a)}</p>
   </details>`).join('')}</div>`;
+}
+
+// 수익화 프로젝트 상세페이지의 모집 상태 표시와 신청 버튼. 마감(src/data/application.js 의 closed)이면 눌리지 않는 '모집 마감' 버튼이 됩니다.
+export function mzStatus() {
+  return APPLICATION.closed ? '<span class="tag tag--accent">모집 마감</span>' : '<span class="tag tag--accent">모집 중</span>';
+}
+
+export function mzApplyButton({ base, variant = '' }) {
+  const cls = variant === 'band' ? 'btn btn--accent mz-apply-btn' : 'btn';
+  return APPLICATION.closed
+    ? `<button type="button" class="${cls}" disabled>모집이 마감되었습니다</button>`
+    : `<a class="${cls}" href="${base}bizcare/programs/monetization/apply/">프로젝트 신청하기</a>`;
+}
+
+// 모집을 마감하면 상세페이지 · 신청서 화면에 들어오자마자 프로그램 목록으로 돌려보냅니다. (<head> 안에 넣습니다)
+export function mzClosedRedirect({ base }) {
+  return APPLICATION.closed ? `<script>location.replace('${base}bizcare/programs/')</script>` : '';
 }
