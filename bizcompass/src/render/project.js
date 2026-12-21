@@ -65,6 +65,28 @@ export function pjNow() {
   return before + weeks + after;
 }
 
+// 사업자등록증 제출하기 (대시보드, 지금 할 일 카드 바로 밑). 제출 여부와 올리기는 src/pages/project.js 가 처리합니다.
+export function pjLicense() {
+  return `<section class="pj-license" aria-labelledby="pj-license-title">
+    <div class="pj-license-head">
+      <h2 id="pj-license-title">사업자등록증 제출하기</h2>
+      <span class="pj-license-state" id="pj-license-state">확인하는 중</span>
+    </div>
+    <p class="pj-license-text">사업자 등록을 마쳤다면 사업자등록증을 올려 주세요. 올린 파일은 운영진만 확인합니다.</p>
+    <p class="pj-license-done" id="pj-license-done" hidden></p>
+    <form class="pj-license-form" id="pj-license-form" novalidate>
+      <label class="pj-license-file">
+        <input type="file" id="pj-license-input" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" />
+        <span class="btn btn--line">${icon('file', 16)}<span>파일 선택</span></span>
+        <span class="pj-license-name" id="pj-license-name">선택한 파일 없음</span>
+      </label>
+      <button type="submit" class="btn btn--accent" id="pj-license-submit" disabled>제출하기</button>
+    </form>
+    <p class="pj-license-hint">PDF 또는 사진(JPG · PNG) 파일, 10MB 이하</p>
+    <p class="pj-license-error" id="pj-license-error" role="alert" hidden></p>
+  </section>`;
+}
+
 // 대시보드의 주차 요약 카드: 누르면 그 주차 탭으로 갑니다.
 export function pjOverview() {
   const cards = MONETIZATION.weeks.map((week, index) => `<li>

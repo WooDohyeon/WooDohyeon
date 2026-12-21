@@ -1,5 +1,5 @@
 // 관리자 페이지 — 사이트의 회원 로그인과 별개로, 관리자 계정으로 따로 로그인해야 열립니다.
-import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, setMemberParticipant, deleteMember, kindOf, MEMBER_KINDS, listApplications, listFormRequests, syncApplicationSheet } from '../lib/admin.js';
+import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, setMemberParticipant, deleteMember, kindOf, MEMBER_KINDS, listApplications, listBizLicenses, fetchBizLicense, listFormRequests, syncApplicationSheet } from '../lib/admin.js';
 import { authMessage } from '../lib/auth.js';
 import { MEMBER_TYPES } from '../data/membership.js';
 import { APPLICATION } from '../data/application.js';
@@ -31,7 +31,7 @@ const TABS = {
 const SELECT_TABS = new Set(['pending', 'all']);
 
 const requestedTab = new URLSearchParams(location.search).get('tab');
-const state = { members: [], applications: [], appQuery: '', requests: [], reqQuery: '', selected: new Set(), me: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
+const state = { members: [], applications: [], licenses: {}, appQuery: '', requests: [], reqQuery: '', selected: new Set(), me: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
 
 function show(name) {
   Object.entries(views).forEach(([key, element]) => { element.hidden = key !== name; });
@@ -109,12 +109,19 @@ function applicationRow(item) {
   const pass = !member ? '<span class="adm-muted">탈퇴한 회원</span>'
     : `<span class="adm-pill adm-pill--${passed ? 'approved' : 'none'}">${passed ? '합격' : '미정'}</span>
        <button type="button" class="adm-btn adm-btn--small" data-pass="${esc(member.uid)}" data-pass-next="${passed ? 'off' : 'on'}"${busy ? ' disabled' : ''}>${passed ? '합격 취소' : '합격 처리'}</button>`;
+  // 사업자등록증: 운영 페이지에서 참여자가 올린 파일
+  const record = member && state.licenses[member.uid];
+  const license = record
+    ? `<span class="adm-pill adm-pill--approved">제출</span>
+       <button type="button" class="adm-btn adm-btn--small" data-license="${esc(member.uid)}" title="${esc(`${record.fileName} · ${formatDate(record.createdAt)}`)}">보기</button>`
+    : '<span class="adm-muted">미제출</span>';
   return `<tr>
     <td data-label="신청자"><div class="adm-person"><strong>${esc(item.name || '(이름 없음)')}</strong><span>${esc(item.email || '')}</span></div></td>
     <td data-label="전화번호">${esc(item.phone || '–')}</td>
     <td data-label="캠프 / 기수"><div class="adm-person"><strong>${esc(item.camp || '–')}</strong><span>${item.cohort ? `${esc(item.cohort)}기` : ''}</span></div></td>
     <td data-label="신청일">${esc(formatDate(item.createdAt))}</td>
     <td data-label="합격"><div class="adm-biz">${pass}</div></td>
+    <td data-label="사업자등록증"><div class="adm-biz">${license}</div></td>
     <td class="adm-cell-action"><button type="button" class="adm-btn adm-btn--primary" data-application="${esc(item.uid)}">내용 보기</button></td>
   </tr>`;
 }
@@ -304,7 +311,32 @@ async function togglePass(uid, passed) {
   }
 }
 
+// 사업자등록증 보기: 새 창을 먼저 열어 두고(팝업 차단 방지) 파일을 받아 보여 줍니다.
+async function openLicense(uid, button) {
+  const view = window.open('', '_blank');
+  button.disabled = true;
+  try {
+    const url = URL.createObjectURL(await fetchBizLicense(uid));
+    if (view) view.location.replace(url);
+    else {
+      const link = Object.assign(document.createElement('a'), { href: url, download: state.licenses[uid]?.fileName || '사업자등록증' });
+      link.click();
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (error) {
+    view?.close();
+    window.alert(authMessage(error));
+  } finally {
+    button.disabled = false;
+  }
+}
+
 $('admin-apps-list').addEventListener('click', (event) => {
+  const license = event.target.closest('[data-license]');
+  if (license && !license.disabled) {
+    openLicense(license.dataset.license, license);
+    return;
+  }
   const pass = event.target.closest('[data-pass]');
   if (pass && !pass.disabled) {
     togglePass(pass.dataset.pass, pass.dataset.passNext === 'on');
@@ -583,6 +615,8 @@ async function load() {
     appMessage.hidden = true;
     try {
       state.applications = (await listApplications(APPLICATION.program)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      // 사업자등록증 제출 기록은 불러오지 못해도 신청서는 그대로 보여 줍니다.
+      state.licenses = await listBizLicenses().catch(() => ({}));
       syncApplicationSheet(); // 시트에 빠진 신청서가 있으면 채워 넣습니다.
     } catch (error) {
       state.applications = [];
