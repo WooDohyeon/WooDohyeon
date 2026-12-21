@@ -189,7 +189,7 @@ async function start(account) {
       <span class="tag">모집 마감</span>
       <h3>${escapeHtml(APPLICATION.title)} 모집이 마감되었습니다</h3>
       <p>신청해 주신 분들께는 결과를 따로 안내드립니다. 다음 모집이 열리면 다시 신청하실 수 있어요.</p>
-      <div class="gate-actions"><a class="btn btn--accent" href="${import.meta.env.BASE_URL}bizcare/programs/monetization/">수익화 프로젝트로 돌아가기</a></div>
+      <div class="gate-actions"><a class="btn btn--accent" href="${import.meta.env.BASE_URL}bizcare/programs/">프로그램 목록으로</a></div>
     </div>`;
     show('gate');
     return;

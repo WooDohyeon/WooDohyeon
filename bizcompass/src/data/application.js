@@ -3,7 +3,7 @@
 export const APPLICATION = {
   program: 'monetization-camp', // 신청서를 저장하는 자리: applications/{program}/{회원 uid}
   title: '수익화 프로젝트',
-  // 모집 마감: true 면 신청서를 받지 않습니다. 신청 버튼이 '모집 마감'으로 바뀌고 신청서 화면에는 마감 안내가 나옵니다.
+  // 모집 마감: true 면 신청서를 받지 않습니다. 상세페이지와 신청서 화면에 들어갈 수 없고(프로그램 목록으로 돌려보냅니다), 그리로 가는 버튼도 사라집니다.
   // 다시 모집할 때는 false 로 바꾸고, src/data/bizcare.js 의 수익화 프로젝트 status 를 '모집 중' 으로, 데이터베이스 규칙의 마감 조건도 함께 풀어 주세요.
   closed: true,
   // 신청서를 옮겨 적는 구글 시트. 기수가 바뀌면 tab(탭 이름)과 gid(주소 끝의 gid= 숫자)를 새 탭으로 바꿉니다.

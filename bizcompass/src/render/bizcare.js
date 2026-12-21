@@ -25,10 +25,12 @@ export function careMark(size = 32) {
 
 // 수익화 프로젝트 상세페이지 주소
 // 보관(archived)한 프로그램은 목록과 로드맵에서 뺍니다.
-const PROGRAMS = CARE_PROGRAMS.filter((program) => !program.archived);
+// 수익화 프로젝트 모집을 마감하면(src/data/application.js 의 closed) 상세페이지로 가는 길을 모두 없앱니다.
+const PROGRAMS = CARE_PROGRAMS.filter((program) => !program.archived)
+  .map((program) => (APPLICATION.closed && program.id === CAMP_ID ? { ...program, detail: undefined } : program));
 const ARCHIVED = new Set(CARE_PROGRAMS.filter((program) => program.archived).map((program) => program.title));
 
-const CAMP_DETAIL = CARE_PROGRAMS.find((program) => program.id === CAMP_ID)?.detail || `bizcare/programs/#${CAMP_ID}`;
+const CAMP_DETAIL = PROGRAMS.find((program) => program.id === CAMP_ID)?.detail || `bizcare/programs/#${CAMP_ID}`;
 
 const navLinks = (base, active) => CARE_NAV.map((item) => `<a href="${base}${item.path}"${item.id === active ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`).join('');
 
@@ -43,7 +45,7 @@ export function careHeader({ active = '', base }) {
     other: { href: base, label: SITE.name },
     links: navLinks(base, active),
     cta: APPLICATION.closed
-      ? `<a class="btn btn--accent site-cta" href="${base}${CAMP_DETAIL}" aria-label="수익화 프로젝트 보기"><span class="site-cta-long">수익화 프로젝트</span>보기</a>`
+      ? ''
       : `<a class="btn btn--accent site-cta" href="${base}${CAMP_DETAIL}" aria-label="수익화 프로젝트 신청하기"><span class="site-cta-long">수익화 프로젝트</span>신청하기</a>`,
   });
 }
@@ -119,7 +121,9 @@ export function careProgramRows({ base }) {
         <p>${esc(program.summary).replace(/\n/g, ' ')}</p>
       </div>
       <dl>${facts}</dl>
-      <a class="btn ${open ? 'btn--accent' : ''}" href="${base}${program.detail || `bizcare/programs/#${esc(program.id)}`}">${program.detail ? '자세히 보기' : open ? '프로젝트 신청하기' : '모집 알림 받기'}</a>
+      ${program.status === '모집 마감'
+    ? '<button type="button" class="btn" disabled>모집 마감</button>'
+    : `<a class="btn ${open ? 'btn--accent' : ''}" href="${base}${program.detail || `bizcare/programs/#${esc(program.id)}`}">${program.detail ? '자세히 보기' : open ? '프로젝트 신청하기' : '모집 알림 받기'}</a>`}
     </li>`;
   }).join('');
   return `<ul class="care-rows">${rows}</ul>`;
@@ -148,8 +152,8 @@ function programCard(program, base) {
     : `<button type="button" class="btn care-notify" data-apply="${esc(program.id)}" data-soon="${esc(program.title)} 신청">프로젝트 신청하기</button>`;
   const button = open
     ? apply
-    : program.status === '모집 마감' && program.detail
-      ? `<a class="btn care-notify" href="${base}${program.detail}">자세히 보기</a>`
+    : program.status === '모집 마감'
+      ? '<button type="button" class="btn care-notify" disabled>모집 마감</button>'
       : `<button type="button" class="btn care-notify" data-notify="${esc(program.id)}" data-soon="${esc(program.title)} 모집 알림">${icon('bell', 18)} 모집 알림 받기</button>`;
   const facts = program.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('');
   const strong = program.status === '상시 운영' || program.status === '모집 중';
@@ -505,4 +509,9 @@ export function mzApplyButton({ base, variant = '' }) {
   return APPLICATION.closed
     ? `<button type="button" class="${cls}" disabled>모집이 마감되었습니다</button>`
     : `<a class="${cls}" href="${base}bizcare/programs/monetization/apply/">프로젝트 신청하기</a>`;
+}
+
+// 모집을 마감하면 상세페이지 · 신청서 화면에 들어오자마자 프로그램 목록으로 돌려보냅니다. (<head> 안에 넣습니다)
+export function mzClosedRedirect({ base }) {
+  return APPLICATION.closed ? `<script>location.replace('${base}bizcare/programs/')</script>` : '';
 }
