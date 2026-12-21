@@ -30,7 +30,7 @@ export function readHint() {
 
 function writeHint(session) {
   try {
-    if (session) localStorage.setItem(HINT_KEY, JSON.stringify({ name: session.name, status: session.status, tier: session.tier || tierOf(session) }));
+    if (session) localStorage.setItem(HINT_KEY, JSON.stringify({ name: session.name, status: session.status, tier: session.tier || tierOf(session), participant: session.participant === true }));
     else {
       localStorage.removeItem(HINT_KEY);
       sessionStorage.removeItem(REFERENCES_CACHE_KEY); // 로그아웃하면 이 탭에 보관한 회원 전용 목록도 지웁니다.
@@ -118,6 +118,7 @@ function toSession(user, profile) {
     cohort: profile?.cohort || null,
     status: profile?.status || 'pending',
     bizVerified: profile?.bizVerified === true, // 관리자가 사업자등록증 제출을 확인한 수료생
+    participant: profile?.participant === true, // 관리자가 합격 처리한 수익화 프로젝트 참여자 (/project/ 를 볼 수 있습니다)
     hasProfile: Boolean(profile),
     isAdmin: false,
   };

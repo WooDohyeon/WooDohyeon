@@ -1,5 +1,5 @@
 // 관리자 페이지 — 사이트의 회원 로그인과 별개로, 관리자 계정으로 따로 로그인해야 열립니다.
-import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, deleteMember, kindOf, MEMBER_KINDS, listApplications, listFormRequests, syncApplicationSheet } from '../lib/admin.js';
+import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, setMemberParticipant, deleteMember, kindOf, MEMBER_KINDS, listApplications, listFormRequests, syncApplicationSheet } from '../lib/admin.js';
 import { authMessage } from '../lib/auth.js';
 import { MEMBER_TYPES } from '../data/membership.js';
 import { APPLICATION } from '../data/application.js';
@@ -98,12 +98,23 @@ function filteredApplications() {
   return state.applications.filter((item) => !keyword || `${item.name} ${item.email} ${item.phone} ${item.camp}`.toLowerCase().includes(keyword));
 }
 
+// 신청서 이름은 '{회원 uid}' 또는 '{회원 uid}-{제출 시각}' 입니다.
+const applicantUid = (item) => String(item.uid).replace(/-\d+$/, '');
+
 function applicationRow(item) {
+  // 합격 처리: 그 회원이 수익화 프로젝트 운영 페이지(/project/)를 볼 수 있게 됩니다.
+  const member = state.members.find((entry) => entry.uid === applicantUid(item));
+  const passed = member?.participant === true;
+  const busy = member && state.busy.has(member.uid);
+  const pass = !member ? '<span class="adm-muted">탈퇴한 회원</span>'
+    : `<span class="adm-pill adm-pill--${passed ? 'approved' : 'none'}">${passed ? '합격' : '미정'}</span>
+       <button type="button" class="adm-btn adm-btn--small" data-pass="${esc(member.uid)}" data-pass-next="${passed ? 'off' : 'on'}"${busy ? ' disabled' : ''}>${passed ? '합격 취소' : '합격 처리'}</button>`;
   return `<tr>
     <td data-label="신청자"><div class="adm-person"><strong>${esc(item.name || '(이름 없음)')}</strong><span>${esc(item.email || '')}</span></div></td>
     <td data-label="전화번호">${esc(item.phone || '–')}</td>
     <td data-label="캠프 / 기수"><div class="adm-person"><strong>${esc(item.camp || '–')}</strong><span>${item.cohort ? `${esc(item.cohort)}기` : ''}</span></div></td>
     <td data-label="신청일">${esc(formatDate(item.createdAt))}</td>
+    <td data-label="합격"><div class="adm-biz">${pass}</div></td>
     <td class="adm-cell-action"><button type="button" class="adm-btn adm-btn--primary" data-application="${esc(item.uid)}">내용 보기</button></td>
   </tr>`;
 }
@@ -276,7 +287,29 @@ function openRequest(id) {
 appDialog.addEventListener('click', (event) => {
   if (event.target === appDialog || event.target.closest('[data-dialog-close]')) appDialog.close();
 });
+async function togglePass(uid, passed) {
+  const member = state.members.find((entry) => entry.uid === uid);
+  if (!member) return;
+  say('');
+  state.busy.add(uid);
+  renderApplications();
+  try {
+    await setMemberParticipant(uid, passed);
+    member.participant = passed;
+  } catch (error) {
+    window.alert(`${member.name || member.email}: ${authMessage(error)}`);
+  } finally {
+    state.busy.delete(uid);
+    renderApplications();
+  }
+}
+
 $('admin-apps-list').addEventListener('click', (event) => {
+  const pass = event.target.closest('[data-pass]');
+  if (pass && !pass.disabled) {
+    togglePass(pass.dataset.pass, pass.dataset.passNext === 'on');
+    return;
+  }
   const button = event.target.closest('[data-application]');
   if (button) openApplication(button.dataset.application);
 });

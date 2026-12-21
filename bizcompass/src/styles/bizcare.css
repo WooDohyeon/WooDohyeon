@@ -2184,22 +2184,101 @@
   border-bottom: 1px solid var(--line);
 }
 
-.pj-top .site-auth {
-  margin-left: auto;
-}
-
 .pj-footer .footer-bottom {
   margin-top: 0;
   padding-top: 0;
   border-top: 0;
 }
 
-.pj-page .care-gate-back {
+/* 합격자만 봅니다: 확인되기 전에는 안내(#pj-gate)만 보이고, 확인되면 <html data-pj-ok> 로 내용을 엽니다. */
+html:not([data-pj-ok]) body[data-page='bizcare-project'] main > :not(#pj-gate) {
   display: none;
 }
 
+html[data-pj-ok] #pj-gate {
+  display: none;
+}
+
+.pj-hero {
+  padding-bottom: clamp(28px, 4vw, 40px);
+}
+
+/* 탭 줄: 스크롤해도 위에 붙어 있습니다. */
+.pj-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg, #fff);
+}
+
+.pj-tabs .wrap {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pj-tabs .wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.pj-tab {
+  position: relative;
+  flex: none;
+  padding: 16px 14px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.pj-tab:hover {
+  color: var(--ink);
+}
+
+.pj-tab[aria-selected='true'] {
+  color: var(--ink);
+}
+
+.pj-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ink);
+}
+
+/* 이번 주 탭에는 점을 찍습니다. */
+.pj-tab.is-now::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.pj-panel > .section:first-child {
+  padding-top: clamp(32px, 5vw, 56px);
+}
+
+.pj-title {
+  margin: clamp(36px, 5vw, 56px) 0 16px;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
 .pj-facts {
-  margin-top: clamp(24px, 4vw, 36px);
+  margin-top: 16px;
+}
+
+.pj-facts dd {
+  color: #fff;
 }
 
 /* 지금 할 일 카드 */
@@ -2244,11 +2323,6 @@
   max-width: 360px;
 }
 
-.pj-prep {
-  display: grid;
-  gap: 2px;
-}
-
 .pj-prep li {
   display: flex;
   gap: 12px;
@@ -2278,6 +2352,7 @@
   gap: 8px;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
 }
 
 .pj-progress i {
@@ -2297,6 +2372,10 @@
   transition: width 0.25s ease;
 }
 
+.pj-now .pj-progress {
+  color: inherit;
+}
+
 .pj-now .pj-progress i {
   background: var(--second-2);
 }
@@ -2305,14 +2384,51 @@
   background: var(--accent-soft);
 }
 
-/* 주차 카드 */
-.pj-week summary {
-  padding-right: 64px;
+/* 대시보드의 주차 요약 카드 */
+.pj-overview {
+  display: grid;
+  gap: 12px;
+}
+
+.pj-card {
+  display: grid;
+  gap: 6px;
+  height: 100%;
+  padding: 22px clamp(20px, 3vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: border-color 0.15s ease;
+}
+
+.pj-card:hover {
+  border-color: var(--ink);
+}
+
+.pj-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.pj-card strong {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.pj-card > small {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.pj-card .pj-progress {
+  margin-top: 14px;
 }
 
 .pj-week-state {
   flex: none;
-  margin-left: auto;
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--band);
@@ -2326,14 +2442,44 @@
   color: var(--on-accent);
 }
 
-.pj-week .mz-week-body > p b {
-  margin-right: 6px;
+/* 주차 탭 · 종료 후 탭 */
+.pj-week-head {
+  display: grid;
+  gap: 8px;
+}
+
+.pj-week-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.pj-week-date {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.pj-week-head h2 {
+  margin: 6px 0 4px;
+  font-size: clamp(1.625rem, 3.6vw, 2.25rem);
+  letter-spacing: -0.03em;
+}
+
+.pj-week-head p {
+  color: var(--ink-soft);
+}
+
+.pj-week-head p b {
+  margin-right: 8px;
   color: var(--ink);
 }
 
-.pj-week .pj-progress {
-  margin-top: 18px;
-  color: var(--ink-soft);
+.pj-week-list {
+  margin-top: 28px;
+  padding: clamp(20px, 3vw, 28px);
+  border-radius: var(--radius-lg);
+  background: var(--band);
 }
 
 .pj-checks {
@@ -2347,7 +2493,7 @@
 .pj-check {
   display: flex;
   gap: 14px;
-  padding: 14px 0;
+  padding: 16px 0;
   cursor: pointer;
 }
 
@@ -2393,6 +2539,42 @@
   text-align: center;
 }
 
+.pj-after {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.pj-after li {
+  display: flex;
+  gap: 16px;
+  padding: 22px clamp(20px, 3vw, 28px);
+  border-radius: var(--radius-lg);
+  background: var(--band);
+}
+
+.pj-after .mz-loop-step {
+  flex: none;
+}
+
+.pj-after h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.pj-after p {
+  margin-top: 4px;
+  color: var(--ink-soft);
+}
+
+.pj-after-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
 /* 지원금 조건 */
 .pj-reward {
   display: grid;
@@ -2402,7 +2584,7 @@
 .pj-reward li {
   padding: 22px clamp(20px, 3vw, 28px);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--band);
 }
 
 .pj-reward h3 {
@@ -2417,17 +2599,15 @@
 }
 
 @media (min-width: 760px) {
+  .pj-overview,
   .pj-reward {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 
 @media (max-width: 599px) {
-  .pj-week-state {
-    display: none;
-  }
-
-  .pj-now-foot .btn {
+  .pj-now-foot .btn,
+  .pj-after-links .btn {
     width: 100%;
   }
 }

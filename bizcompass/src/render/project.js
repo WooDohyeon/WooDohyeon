@@ -18,6 +18,20 @@ export function pjFacts() {
   return `<dl class="mz-facts pj-facts">${PROJECT.facts.map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
 }
 
+// 탭: 대시보드 · 1~3주차 · 종료 후. 주소 끝의 #dashboard · #week-1 · #after 로도 열립니다.
+export const PJ_TABS = [
+  { id: 'dashboard', label: '대시보드' },
+  ...MONETIZATION.weeks.map((week, index) => ({ id: `week-${index + 1}`, label: `${index + 1}주차` })),
+  { id: 'after', label: '종료 후' },
+];
+
+export function pjTabs() {
+  const tabs = PJ_TABS.map((tab, index) => `<a class="pj-tab" href="#${tab.id}" role="tab" id="pj-tab-${tab.id}" aria-controls="pj-panel-${tab.id}" aria-selected="${index === 0}" data-pj-tab="${tab.id}">${esc(tab.label)}</a>`).join('');
+  return `<nav class="pj-tabs" aria-label="수익화 프로젝트 메뉴"><div class="wrap" role="tablist">${tabs}</div></nav>`;
+}
+
+const progress = (index, total) => `<div class="pj-progress" data-pj-progress="${index}"><span><b>0</b> / ${total} 완료</span><i><em></em></i></div>`;
+
 // 지금 할 일 카드. 화면에서 날짜에 맞는 카드 하나만 남깁니다. (data-pj-now: before · 0,1,2 · after)
 export function pjNow() {
   const prep = PROJECT.prep.map((item) => `<li>${icon('check', 16)}<div><strong>${esc(item.title)}</strong><p>${esc(item.text)}</p></div></li>`).join('');
@@ -36,7 +50,7 @@ export function pjNow() {
       <p>${esc(week.goal)}.</p>
     </div>
     <div class="pj-now-foot">
-      <div class="pj-progress" data-pj-progress="${index}"><span><b>0</b> / ${week.lessons.length} 완료</span><i><em></em></i></div>
+      ${progress(index, week.lessons.length)}
       <a class="btn btn--accent" href="#week-${index + 1}">이번 주 할 일 보기</a>
     </div>
   </article>`).join('');
@@ -44,35 +58,65 @@ export function pjNow() {
     <div class="pj-now-head">
       <span class="tag">운영 종료</span>
       <h2>3주 과정을 마쳤습니다</h2>
-      <p>수고하셨습니다. 아래 커리큘럼에서 지난 내용을 다시 볼 수 있고, 다음 단계는 창업 로드맵에서 이어 가세요.</p>
+      <p>수고하셨습니다. 지원금 안내와 다음 단계는 종료 후 탭에서 확인하세요.</p>
     </div>
+    <div class="pj-now-foot"><a class="btn btn--accent" href="#after">종료 후 안내 보기</a></div>
   </article>`;
   return before + weeks + after;
 }
 
-// 주차별 커리큘럼: 항목마다 체크할 수 있습니다. (체크 표시는 이 브라우저에만 저장됩니다)
-export function pjWeeks() {
-  const weeks = MONETIZATION.weeks.map((week, index) => {
-    const lessons = week.lessons.map((lesson, order) => `<li>
-        <label class="pj-check">
-          <input type="checkbox" data-pj-check="w${index + 1}-${order + 1}" />
-          <span><strong>${esc(lesson.title)}</strong><small>${lesson.points.map(esc).join(' · ')}</small></span>
-        </label>
-      </li>`).join('');
-    return `<details class="mz-week pj-week" id="week-${index + 1}" data-pj-week="${index}">
-      <summary>
-        <span class="mz-week-no">${index + 1}<small>주차</small></span>
-        <span class="mz-week-title"><strong>${esc(week.title)}</strong>${rangeText(PROJECT.weeks[index])}</span>
-        <span class="pj-week-state" data-pj-state="${index}"></span>
-      </summary>
-      <div class="mz-week-body">
-        <p><b>이번 주 목표</b> ${esc(week.goal)}.<br />${esc(week.summary)}</p>
-        <div class="pj-progress" data-pj-progress="${index}"><span><b>0</b> / ${week.lessons.length} 완료</span><i><em></em></i></div>
-        <ul class="pj-checks">${lessons}</ul>
-      </div>
-    </details>`;
-  }).join('');
-  return `<div class="mz-curriculum">${weeks}</div>`;
+// 대시보드의 주차 요약 카드: 누르면 그 주차 탭으로 갑니다.
+export function pjOverview() {
+  const cards = MONETIZATION.weeks.map((week, index) => `<li>
+    <a class="pj-card" href="#week-${index + 1}" data-pj-week="${index}">
+      <span class="pj-card-top"><span class="mz-week-no">${index + 1}<small>주차</small></span><span class="pj-week-state" data-pj-state="${index}"></span></span>
+      <strong>${esc(week.title)}</strong>
+      <small>${rangeText(PROJECT.weeks[index])}</small>
+      ${progress(index, week.lessons.length)}
+    </a>
+  </li>`).join('');
+  return `<ul class="pj-overview">${cards}</ul>`;
+}
+
+// 주차 탭 하나의 내용: 목표와 체크리스트. (체크 표시는 이 브라우저에만 저장됩니다)
+export function pjWeek({ no }) {
+  const index = Number(no) - 1;
+  const week = MONETIZATION.weeks[index];
+  const lessons = week.lessons.map((lesson, order) => `<li>
+      <label class="pj-check">
+        <input type="checkbox" data-pj-check="w${index + 1}-${order + 1}" />
+        <span><strong>${esc(lesson.title)}</strong><small>${lesson.points.map(esc).join(' · ')}</small></span>
+      </label>
+    </li>`).join('');
+  return `<div class="pj-week" data-pj-week="${index}">
+    <header class="pj-week-head">
+      <span class="pj-week-meta"><span class="mz-week-no">${index + 1}<small>주차</small></span><span class="pj-week-state" data-pj-state="${index}"></span><span class="pj-week-date">${rangeText(PROJECT.weeks[index])}</span></span>
+      <h2>${esc(week.title)}</h2>
+      <p><b>이번 주 목표</b>${esc(week.goal)}.</p>
+      <p>${esc(week.summary)}</p>
+    </header>
+    <div class="pj-week-list">
+      ${progress(index, week.lessons.length)}
+      <ul class="pj-checks">${lessons}</ul>
+    </div>
+    <p class="pj-save-note">체크 표시는 지금 쓰는 기기의 브라우저에만 저장됩니다.</p>
+  </div>`;
+}
+
+// 종료 후 탭
+export function pjAfter({ base }) {
+  const items = PROJECT.after.map((item, index) => `<li><span class="mz-loop-step">${index + 1}</span><div><h3>${esc(item.title)}</h3><p>${esc(item.text)}</p></div></li>`).join('');
+  return `<header class="pj-week-head">
+    <span class="pj-week-meta"><span class="tag" data-pj-after-tag>${dayText(PROJECT.end)} 종료 후</span></span>
+    <h2>프로젝트가 끝난 뒤에는</h2>
+    <p>3주를 마친 뒤에 할 일입니다. 첫 수익을 다음 매출로 이어 가세요.</p>
+  </header>
+  <ol class="pj-after">${items}</ol>
+  <div class="pj-after-links">
+    <a class="btn btn--accent" href="${base}bizcare/roadmap/" target="_blank" rel="noopener">창업 로드맵 보기</a>
+    <a class="btn" href="${base}bizcare/mentoring/" target="_blank" rel="noopener">멘토링 알아보기</a>
+    <a class="btn" href="${base}forms/" target="_blank" rel="noopener">실무 서식 보기</a>
+  </div>`;
 }
 
 // 온라인 모임 접속 안내
@@ -91,7 +135,7 @@ export function pjReward() {
 
 // 화면 스크립트가 쓰는 날짜 (data-* 로 넘깁니다)
 export function pjDates() {
-  return esc(JSON.stringify({ cohort: PROJECT.cohort, start: PROJECT.start, end: PROJECT.end, weeks: PROJECT.weeks }));
+  return esc(JSON.stringify({ cohort: PROJECT.cohort, start: PROJECT.start, end: PROJECT.end, weeks: PROJECT.weeks, tabs: PJ_TABS.map((tab) => tab.id) }));
 }
 
 // 전용 머리글: 로고 · 기수 · 로그인만 둡니다. (다른 공간으로 가는 메뉴는 없습니다)
