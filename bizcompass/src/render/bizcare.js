@@ -11,6 +11,7 @@ export const CARE_NAV = [
   { id: 'programs', label: '프로그램', path: 'bizcare/programs/' },
   { id: 'roadmap', label: '창업 로드맵', path: 'bizcare/roadmap/' },
   { id: 'mentoring', label: '멘토링', path: 'bizcare/mentoring/' },
+  { id: 'project', label: '수익화 프로젝트 1기', path: 'bizcare/project/' }, // 참여자 운영 페이지 (src/data/project.js)
 ];
 
 // 브랜드 마크: 돌봄(Care)과 성장을 뜻하는 새싹

@@ -10,6 +10,7 @@ import { COMMON_DOCS } from '../data/documents.js';
 import { FORM_CATALOG } from '../data/forms.catalog.js';
 import { CAMPS, COHORTS } from '../data/membership.js';
 import { esc, icon, brandMark } from './util.js';
+import { pjFacts, pjNow, pjWeeks, pjMeet, pjReward, pjDates } from './project.js';
 import { KAKAO_MENTORING_URL } from '../data/bizcare.js';
 import { careHeader, careFooter, careMark, careRuler, careHeroCard, careProgramRows, careProgramRule, carePrograms, careProgramNotes, careRoadmap, mentorAreas, mentorMethods, mentorFaq, mzFacts, mzStatus, mzApplyButton, mzClosedRedirect, mzReward, mzWorries, mzChanges, mzLoop, mzRequirement, mzCurriculum, mzFaq, rsFacts, rsFlow, rsViews, rsWeek, rsItems, rsCompare, nxFacts, nxChanges, nxBenefits, nxRules, nxRequirement, plFacts, plWorries, plSteps, plParts, plLinks, plFaq } from './bizcare.js';
 
@@ -62,6 +63,12 @@ export const renderers = {
   'kakao-mentoring-url': () => KAKAO_MENTORING_URL,
   'mentor-faq': mentorFaq,
   // 수익화 프로젝트 상세페이지
+  'pj-facts': pjFacts,
+  'pj-now': pjNow,
+  'pj-weeks': pjWeeks,
+  'pj-meet': pjMeet,
+  'pj-reward': pjReward,
+  'pj-dates': pjDates,
   'mz-facts': mzFacts,
   'mz-status': mzStatus,
   'mz-apply-button': mzApplyButton,
