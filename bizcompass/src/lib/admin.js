@@ -1,6 +1,7 @@
 // 관리자 전용 — 회원 사이트의 로그인과 분리된 별도 로그인 세션을 씁니다.
 // 관리자 여부는 화면이 아니라 데이터베이스 규칙이 판단합니다. (규칙에 등록된 계정만 회원 목록을 읽고 상태를 바꿀 수 있습니다.)
 import { firebaseConfig } from './firebase-config.js';
+import { submissionsOf } from './biz-license-records.js';
 
 const USERS_URL = `${firebaseConfig.databaseURL}/users`;
 
@@ -121,18 +122,18 @@ export async function listApplications(program) {
   return Object.entries(data).map(([uid, application]) => ({ uid, ...application }));
 }
 
-/** 사업자등록증 제출 기록 (bizLicenses). { 회원 uid: { fileName, type, size, createdAt } } */
+/** 사업자등록증 제출 목록 (bizLicenses). 제출 한 건이 한 줄입니다: [{ uid, id, fileName, type, size, createdAt }] */
 export async function listBizLicenses() {
   const token = await currentToken();
   const response = await fetch(`${firebaseConfig.databaseURL}/bizLicenses.json?auth=${encodeURIComponent(token)}`);
   if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'license-load-failed');
-  return (await response.json()) || {};
+  return Object.entries((await response.json()) || {}).flatMap(([uid, value]) => submissionsOf(value).map((record) => ({ uid, ...record })));
 }
 
 /** 회원이 낸 사업자등록증 파일. 서버가 관리자인지 확인한 뒤 돌려줍니다. */
-export async function fetchBizLicense(uid) {
+export async function fetchBizLicense(uid, id) {
   const token = await currentToken();
-  const response = await fetch(`${import.meta.env.BASE_URL}api/signup/?license=${encodeURIComponent(uid)}`, { method: 'POST', headers: { authorization: `Bearer ${token}` } });
+  const response = await fetch(`${import.meta.env.BASE_URL}api/signup/?license=${encodeURIComponent(uid)}&id=${encodeURIComponent(id)}`, { method: 'POST', headers: { authorization: `Bearer ${token}` } });
   if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'license-load-failed');
   return response.blob();
 }

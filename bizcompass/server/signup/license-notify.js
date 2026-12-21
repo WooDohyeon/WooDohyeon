@@ -1,8 +1,9 @@
 // POST /api/signup/?notify=license — 사업자등록증 제출을 슬랙 채널에 알립니다. (제출한 본인이 제출 직후에 부릅니다)
 // 회원 정보와 제출 기록은 부른 사람의 로그인 토큰으로 읽으므로, 남의 정보나 지어낸 내용은 알림에 들어갈 수 없습니다.
-// 제출한 지 10분이 지나지 않은 기록만, 한 번씩만 알립니다. (다시 제출하면 다시 알립니다)
+// 제출한 지 10분이 지나지 않은 기록만, 한 번씩만 알립니다. (다시 제출하면 새 제출 건이라 다시 알립니다)
 import { firebaseConfig } from '../../src/lib/firebase-config.js';
 import { bearerToken } from '../member.js';
+import { submissionsOf } from '../../src/lib/biz-license-records.js';
 import { slackReady, licenseChannel, licenseMessage, postMessage } from '../slack.js';
 
 const headers = { 'Cache-Control': 'no-store' };
@@ -27,8 +28,9 @@ export async function notifyLicense(request) {
     const [profileResponse, recordResponse] = await Promise.all([read(`users/${uid}`), read(`bizLicenses/${uid}`)]);
     if ([profileResponse, recordResponse].some((response) => response.status === 401 || response.status === 403)) return Response.json({ error: '권한이 없습니다.' }, { status: 403, headers });
     if (!profileResponse.ok || !recordResponse.ok) throw new Error(`제출 기록을 읽지 못했습니다. (${profileResponse.status} · ${recordResponse.status})`);
-    const [profile, record] = [await profileResponse.json(), await recordResponse.json()];
-    const key = `${uid}:${record?.createdAt}`;
+    // 가장 최근에 낸 한 건을 알립니다.
+    const [profile, record] = [await profileResponse.json(), submissionsOf(await recordResponse.json())[0]];
+    const key = `${uid}:${record?.id}`;
     const fresh = profile && record && Date.now() - Number(record.createdAt || 0) < FRESH_MS;
     if (!fresh || sent.has(key)) return Response.json({ sent: false }, { headers });
     sent.add(key);

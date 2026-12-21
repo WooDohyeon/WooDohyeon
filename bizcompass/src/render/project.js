@@ -72,8 +72,8 @@ export function pjLicense() {
       <h2 id="pj-license-title">사업자등록증 제출하기</h2>
       <span class="pj-license-state" id="pj-license-state">확인하는 중</span>
     </div>
-    <p class="pj-license-text">사업자 등록을 마쳤다면 사업자등록증을 올려 주세요. 올린 파일은 운영진만 확인합니다.</p>
-    <p class="pj-license-done" id="pj-license-done" hidden></p>
+    <p class="pj-license-text">사업자 등록을 마쳤다면 사업자등록증을 올려 주세요. 올린 파일은 운영진만 확인합니다. 다시 내면 새 제출 건으로 따로 남습니다.</p>
+    <ul class="pj-license-done" id="pj-license-done" aria-label="제출한 사업자등록증" hidden></ul>
     <form class="pj-license-form" id="pj-license-form" novalidate>
       <label class="pj-license-file">
         <input type="file" id="pj-license-input" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" />

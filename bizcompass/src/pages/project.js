@@ -2,7 +2,7 @@
 // 오늘 날짜에 맞춰 진행 상태와 '이번 주'를 보여 주고, 탭(대시보드 · 주차 · 종료 후)을 바꾸고, 체크 표시를 기억합니다.
 // 체크 표시는 이 브라우저에만 저장합니다. (서버에 보내지 않습니다)
 import { watchAccess, currentAccess, gateBox } from './common.js';
-import { loadLicense, submitLicense, licenseMessage } from '../lib/biz-license.js';
+import { loadLicenses, submitLicense, licenseMessage } from '../lib/biz-license.js';
 
 
 const data = JSON.parse(document.body.dataset.pj || '{}');
@@ -51,12 +51,19 @@ function licenseError(text) {
   license.error.hidden = !text;
 }
 
-function showLicense(record) {
-  license.state.textContent = record ? '제출 완료' : '미제출';
-  license.state.classList.toggle('is-done', Boolean(record));
-  license.done.hidden = !record;
-  if (record) license.done.textContent = `${dateText(record.createdAt)}에 제출했습니다 · ${record.fileName}. 파일을 바꾸려면 다시 올려 주세요.`;
-  license.submit.textContent = record ? '다시 제출하기' : '제출하기';
+// 제출할 때마다 한 건씩 따로 남습니다. 낸 것을 최근 순으로 모두 보여 줍니다.
+function showLicense(records) {
+  license.records = records;
+  const done = records.length > 0;
+  license.state.textContent = done ? `제출 완료${records.length > 1 ? ` · ${records.length}건` : ''}` : '미제출';
+  license.state.classList.toggle('is-done', done);
+  license.done.hidden = !done;
+  license.done.replaceChildren(...records.map((record) => {
+    const item = document.createElement('li');
+    item.textContent = `${dateText(record.createdAt)} 제출 · ${record.fileName}`;
+    return item;
+  }));
+  license.submit.textContent = done ? '추가로 제출하기' : '제출하기';
 }
 
 // 합격자로 확인되면 한 번만 제출 여부를 불러옵니다.
@@ -64,7 +71,7 @@ async function startLicense(uid) {
   if (!uid || license.uid === uid) return;
   license.uid = uid;
   try {
-    showLicense(await loadLicense(uid));
+    showLicense(await loadLicenses(uid));
   } catch (error) {
     license.state.textContent = '확인 실패';
     licenseError(licenseMessage(error));
@@ -87,7 +94,7 @@ license.form.addEventListener('submit', async (event) => {
   license.input.disabled = true;
   license.submit.textContent = '올리는 중…';
   try {
-    showLicense(await submitLicense(license.uid, license.input.files[0]));
+    showLicense([await submitLicense(license.uid, license.input.files[0]), ...(license.records || [])]);
     license.input.value = '';
     license.name.textContent = '선택한 파일 없음';
   } catch (error) {
