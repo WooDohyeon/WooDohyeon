@@ -2179,7 +2179,25 @@
   }
 }
 
-/* ── 수익화 프로젝트 운영 페이지 (/bizcare/project/) ─────────────── */
+/* ── 수익화 프로젝트 운영 페이지 (/project/) — BizCare 메뉴 없는 전용 화면 ─────────────── */
+.pj-top {
+  border-bottom: 1px solid var(--line);
+}
+
+.pj-top .site-auth {
+  margin-left: auto;
+}
+
+.pj-footer .footer-bottom {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.pj-page .care-gate-back {
+  display: none;
+}
+
 .pj-facts {
   margin-top: clamp(24px, 4vw, 36px);
 }

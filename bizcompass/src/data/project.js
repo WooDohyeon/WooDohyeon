@@ -1,4 +1,4 @@
-// 수익화 프로젝트 운영 페이지 (/bizcare/project/) — 참여자가 진행 중에 보는 화면입니다.
+// 수익화 프로젝트 운영 페이지 (/project/) — 참여자가 진행 중에 보는 화면입니다.
 // 주차별 커리큘럼 내용은 src/data/bizcare.js 의 MONETIZATION.weeks 를 그대로 씁니다. (상세페이지와 같은 내용)
 // 여기에는 운영에 필요한 것만 둡니다: 기수, 주차별 날짜, 시작 전 준비, 바로가기.
 export const PROJECT = {

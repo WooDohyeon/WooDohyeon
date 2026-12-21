@@ -2,6 +2,9 @@
 // 체크 표시는 이 브라우저에만 저장합니다. (서버에 보내지 않습니다)
 import './common.js';
 
+// 전용 화면이라, 수료생이 아닐 때 나오는 안내의 'OZ BizCare 메인으로' 버튼은 감춥니다. (src/styles/bizcare.css 의 .pj-page)
+document.body.classList.add('pj-page');
+
 const data = JSON.parse(document.body.dataset.pj || '{}');
 const KEY = `bizcare.project.${data.cohort || ''}`;
 

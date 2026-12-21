@@ -152,6 +152,13 @@ const TIER_NOTICE = {
     text: 'OZ BizCare의 프로그램 · 창업 로드맵 · 멘토링은 수료생만 이용할 수 있습니다.',
     guest: 'OZ BizCare의 프로그램 · 창업 로드맵 · 멘토링은 수료생만 이용할 수 있습니다. 수료생이라면 로그인해 주세요.',
   },
+  // 수익화 프로젝트 운영 페이지 (/project/)
+  project: {
+    tag: '참여자 전용',
+    title: '수익화 프로젝트 참여자 공간입니다',
+    text: '수익화 프로젝트에 참여하는 수료생만 이용할 수 있습니다.',
+    guest: '수익화 프로젝트에 참여하는 수료생만 이용할 수 있습니다. 참여자라면 로그인해 주세요.',
+  },
   // IR자료: 사업자등록증을 내지 않은 수료생도 볼 수 있습니다.
   ir: {
     tag: '수료생 전용',
@@ -251,7 +258,7 @@ function guardCarePage() {
     gate.className = 'section care-gate';
     main.prepend(gate);
   }
-  gate.innerHTML = `<div class="wrap">${tierGateBox('bizcare')}<p class="care-gate-back"><a class="btn" href="${CARE_HOME}">OZ BizCare 메인으로</a></p></div>`;
+  gate.innerHTML = `<div class="wrap">${tierGateBox(document.body.dataset.page === 'bizcare-project' ? 'project' : 'bizcare')}<p class="care-gate-back"><a class="btn" href="${CARE_HOME}">OZ BizCare 메인으로</a></p></div>`;
 }
 accessListeners.push(guardCarePage);
 

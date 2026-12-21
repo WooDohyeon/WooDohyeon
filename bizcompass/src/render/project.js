@@ -1,6 +1,8 @@
-// 수익화 프로젝트 운영 페이지 조각 (/bizcare/project/)
+// 수익화 프로젝트 운영 페이지 조각 (/project/)
+// BizLab · BizCare 메뉴와 떨어진 전용 화면이라, 머리글과 바닥글도 여기서 따로 만듭니다.
 // 날짜에 따라 달라지는 부분(진행 상태 · 이번 주 · 체크 표시)은 src/pages/project.js 가 화면에서 채웁니다.
 import { esc, icon } from './util.js';
+import { brandLogo, companyMark } from './layout.js';
 import { MONETIZATION } from '../data/bizcare.js';
 import { PROJECT } from '../data/project.js';
 
@@ -90,4 +92,30 @@ export function pjReward() {
 // 화면 스크립트가 쓰는 날짜 (data-* 로 넘깁니다)
 export function pjDates() {
   return esc(JSON.stringify({ cohort: PROJECT.cohort, start: PROJECT.start, end: PROJECT.end, weeks: PROJECT.weeks }));
+}
+
+// 전용 머리글: 로고 · 기수 · 로그인만 둡니다. (다른 공간으로 가는 메뉴는 없습니다)
+export function pjHeader({ base }) {
+  return `<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <div class="site-top pj-top">
+    <div class="wrap">
+      <a class="brand brand--oz" href="${base}project/" aria-label="수익화 프로젝트 ${esc(PROJECT.cohort)} 처음으로">${brandLogo(base, '수익화 프로젝트')}</a>
+      <span class="site-pill">${esc(PROJECT.cohort)} 참여자 공간</span>
+      <div class="site-auth" data-auth>
+        <a class="auth-link" href="${base}login/">${icon('user', 18)}<span>로그인</span></a>
+        <a class="auth-join" href="${base}signup/">회원가입</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+export function pjFooter({ base }) {
+  return `<footer class="site-footer pj-footer">
+    <div class="wrap">
+      <div class="footer-bottom">
+        <small class="footer-company">${companyMark(base)}<span>© 2026 수익화 프로젝트 ${esc(PROJECT.cohort)}.</span></small>
+        <small>문의는 사업개발 코치 카카오톡 오픈채팅으로 해 주세요.</small>
+      </div>
+    </div>
+  </footer>`;
 }
