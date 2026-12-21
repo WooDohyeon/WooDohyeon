@@ -156,7 +156,10 @@ function licenseRow({ uid, record, member }) {
     <td data-label="파일"><span class="adm-clip">${esc(record.fileName || '–')}</span></td>
     <td data-label="제출일">${esc(formatDate(record.createdAt))}</td>
     <td data-label="확인"><div class="adm-biz">${verify}</div></td>
-    <td class="adm-cell-action"><button type="button" class="adm-btn adm-btn--primary" data-license="${esc(uid)}">파일 보기</button></td>
+    <td class="adm-cell-action"><div class="adm-actions">
+      <button type="button" class="adm-btn" data-license-save="${esc(uid)}">${icon('download', 16)}<span>내려받기</span></button>
+      <button type="button" class="adm-btn adm-btn--primary" data-license="${esc(uid)}">파일 보기</button>
+    </div></td>
   </tr>`;
 }
 
@@ -364,7 +367,38 @@ async function openLicense(uid, button) {
   }
 }
 
+// 사업자등록증 내려받기: '사업자등록증_이름.pdf' 처럼 누구의 파일인지 알 수 있는 이름으로 저장합니다.
+const LICENSE_EXT = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+function licenseFileName(uid, type) {
+  const member = state.members.find((entry) => entry.uid === uid);
+  const name = (member?.name || '').replace(/[\\/:*?"<>|\s]+/g, ' ').trim();
+  const ext = LICENSE_EXT[type] || LICENSE_EXT[state.licenses[uid]?.type];
+  return `사업자등록증${name ? `_${name}` : ''}${ext ? `.${ext}` : ''}`;
+}
+
+async function saveLicense(uid, button) {
+  button.disabled = true;
+  try {
+    const file = await fetchBizLicense(uid);
+    const url = URL.createObjectURL(file);
+    const link = Object.assign(document.createElement('a'), { href: url, download: licenseFileName(uid, file.type) });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (error) {
+    window.alert(authMessage(error));
+  } finally {
+    button.disabled = false;
+  }
+}
+
 $('admin-lics-list').addEventListener('click', (event) => {
+  const save = event.target.closest('[data-license-save]');
+  if (save && !save.disabled) {
+    saveLicense(save.dataset.licenseSave, save);
+    return;
+  }
   const verify = event.target.closest('[data-license-biz]');
   if (verify && !verify.disabled) {
     toggleBusiness(verify.dataset.licenseBiz, verify.dataset.biz === 'on');
