@@ -25,13 +25,15 @@ const TABS = {
   applications: { title: `${APPLICATION.title} 신청서`, icon: 'file', view: 'apps' },
   // 서식 요청: 서식 페이지에서 회원이 보낸 요청 목록
   requests: { title: '서식 요청', icon: 'file', view: 'reqs' },
+  // 사업자등록증: 회원이 올린 사업자등록증 파일 목록
+  licenses: { title: '사업자등록증', icon: 'file', view: 'lics' },
 };
 
 // 회원을 골라 한꺼번에 처리할 수 있는 화면
 const SELECT_TABS = new Set(['pending', 'all']);
 
 const requestedTab = new URLSearchParams(location.search).get('tab');
-const state = { members: [], applications: [], licenses: {}, appQuery: '', requests: [], reqQuery: '', selected: new Set(), me: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
+const state = { members: [], applications: [], licenses: {}, licQuery: '', appQuery: '', requests: [], reqQuery: '', selected: new Set(), me: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
 
 function show(name) {
   Object.entries(views).forEach(([key, element]) => { element.hidden = key !== name; });
@@ -109,19 +111,12 @@ function applicationRow(item) {
   const pass = !member ? '<span class="adm-muted">탈퇴한 회원</span>'
     : `<span class="adm-pill adm-pill--${passed ? 'approved' : 'none'}">${passed ? '합격' : '미정'}</span>
        <button type="button" class="adm-btn adm-btn--small" data-pass="${esc(member.uid)}" data-pass-next="${passed ? 'off' : 'on'}"${busy ? ' disabled' : ''}>${passed ? '합격 취소' : '합격 처리'}</button>`;
-  // 사업자등록증: 운영 페이지에서 참여자가 올린 파일
-  const record = member && state.licenses[member.uid];
-  const license = record
-    ? `<span class="adm-pill adm-pill--approved">제출</span>
-       <button type="button" class="adm-btn adm-btn--small" data-license="${esc(member.uid)}" title="${esc(`${record.fileName} · ${formatDate(record.createdAt)}`)}">보기</button>`
-    : '<span class="adm-muted">미제출</span>';
   return `<tr>
     <td data-label="신청자"><div class="adm-person"><strong>${esc(item.name || '(이름 없음)')}</strong><span>${esc(item.email || '')}</span></div></td>
     <td data-label="전화번호">${esc(item.phone || '–')}</td>
     <td data-label="캠프 / 기수"><div class="adm-person"><strong>${esc(item.camp || '–')}</strong><span>${item.cohort ? `${esc(item.cohort)}기` : ''}</span></div></td>
     <td data-label="신청일">${esc(formatDate(item.createdAt))}</td>
     <td data-label="합격"><div class="adm-biz">${pass}</div></td>
-    <td data-label="사업자등록증"><div class="adm-biz">${license}</div></td>
     <td class="adm-cell-action"><button type="button" class="adm-btn adm-btn--primary" data-application="${esc(item.uid)}">내용 보기</button></td>
   </tr>`;
 }
@@ -135,6 +130,44 @@ function renderApplications() {
   empty.hidden = result.length !== 0;
   empty.textContent = state.appQuery ? '조건에 맞는 신청서가 없습니다.' : '아직 접수된 신청서가 없습니다.';
   $('admin-apps-summary').textContent = `${result.length}건`;
+}
+
+// ── 사업자등록증 목록 ──
+// 제출 기록(bizLicenses)을 회원 정보와 묶어 최근 제출 순으로 보여 줍니다.
+function licenseItems() {
+  const keyword = state.licQuery.trim().toLowerCase();
+  return Object.entries(state.licenses)
+    .map(([uid, record]) => ({ uid, record, member: state.members.find((entry) => entry.uid === uid) }))
+    .filter(({ member, record }) => !keyword || `${member?.name || ''} ${member?.email || ''} ${member?.camp || ''} ${record.fileName || ''}`.toLowerCase().includes(keyword))
+    .sort((a, b) => (b.record.createdAt || 0) - (a.record.createdAt || 0));
+}
+
+function licenseRow({ uid, record, member }) {
+  // 제출 확인: 확인하면 그 수료생에게 서식 상세 · 다운로드가 열립니다. (승인된 수료생만)
+  const canVerify = member && statusOf(member) === 'approved' && member.memberType === '수료생';
+  const biz = member?.bizVerified === true;
+  const busy = state.busy.has(uid);
+  const verify = !canVerify ? '<span class="adm-muted">–</span>'
+    : `<span class="adm-pill adm-pill--${biz ? 'approved' : 'none'}">${biz ? '확인 완료' : '확인 전'}</span>
+       <button type="button" class="adm-btn adm-btn--small" data-license-biz="${esc(uid)}" data-biz="${biz ? 'off' : 'on'}"${busy ? ' disabled' : ''}>${biz ? '확인 취소' : '제출 확인'}</button>`;
+  return `<tr>
+    <td data-label="제출자"><div class="adm-person"><strong>${esc(member?.name || '(탈퇴한 회원)')}</strong><span>${esc(member?.email || '')}</span></div></td>
+    <td data-label="유형 / 캠프"><div class="adm-person"><strong>${esc(member?.memberType || '–')}</strong><span>${member ? `${esc(member.camp || '')}${member.cohort ? ` ${esc(member.cohort)}기` : ''}` : ''}</span></div></td>
+    <td data-label="파일"><span class="adm-clip">${esc(record.fileName || '–')}</span></td>
+    <td data-label="제출일">${esc(formatDate(record.createdAt))}</td>
+    <td data-label="확인"><div class="adm-biz">${verify}</div></td>
+    <td class="adm-cell-action"><button type="button" class="adm-btn adm-btn--primary" data-license="${esc(uid)}">파일 보기</button></td>
+  </tr>`;
+}
+
+function renderLicenses() {
+  const result = licenseItems();
+  $('admin-lics-list').innerHTML = result.map(licenseRow).join('');
+  $('admin-lics-table-wrap').hidden = result.length === 0;
+  const empty = $('admin-lics-empty');
+  empty.hidden = result.length !== 0;
+  empty.textContent = state.licQuery ? '조건에 맞는 제출이 없습니다.' : '아직 제출된 사업자등록증이 없습니다.';
+  $('admin-lics-summary').textContent = `${result.length}건`;
 }
 
 // ── 서식 요청 목록 ──
@@ -331,12 +364,18 @@ async function openLicense(uid, button) {
   }
 }
 
-$('admin-apps-list').addEventListener('click', (event) => {
-  const license = event.target.closest('[data-license]');
-  if (license && !license.disabled) {
-    openLicense(license.dataset.license, license);
+$('admin-lics-list').addEventListener('click', (event) => {
+  const verify = event.target.closest('[data-license-biz]');
+  if (verify && !verify.disabled) {
+    toggleBusiness(verify.dataset.licenseBiz, verify.dataset.biz === 'on');
     return;
   }
+  const license = event.target.closest('[data-license]');
+  if (license && !license.disabled) openLicense(license.dataset.license, license);
+});
+$('admin-lics-search').addEventListener('input', (event) => { state.licQuery = event.target.value; renderLicenses(); });
+
+$('admin-apps-list').addEventListener('click', (event) => {
   const pass = event.target.closest('[data-pass]');
   if (pass && !pass.disabled) {
     togglePass(pass.dataset.pass, pass.dataset.passNext === 'on');
@@ -376,6 +415,11 @@ function render() {
   $('admin-members-view').hidden = Boolean(tab.view);
   $('admin-apps-view').hidden = tab.view !== 'apps';
   $('admin-reqs-view').hidden = tab.view !== 'reqs';
+  $('admin-lics-view').hidden = tab.view !== 'lics';
+  const licBadge = $('admin-nav-licenses');
+  const licCount = Object.keys(state.licenses).length;
+  licBadge.textContent = String(licCount);
+  licBadge.hidden = licCount === 0;
   const reqBadge = $('admin-nav-requests');
   reqBadge.textContent = String(state.requests.length);
   reqBadge.hidden = state.requests.length === 0;
@@ -395,6 +439,7 @@ function render() {
 
   if (tab.view) {
     if (tab.view === 'apps') renderApplications();
+    else if (tab.view === 'lics') renderLicenses();
     else renderRequests();
     return;
   }
@@ -513,6 +558,7 @@ $('admin-bulk-delete').addEventListener('click', async () => {
       state.members = state.members.filter((item) => item.uid !== member.uid);
       state.applications = (state.applications || []).filter((item) => item.uid !== member.uid && !String(item.uid).startsWith(`${member.uid}-`));
       state.requests = (state.requests || []).filter((item) => !String(item.id).startsWith(`${member.uid}-`));
+      delete state.licenses[member.uid];
       state.selected.delete(member.uid);
     } catch (error) {
       failed.push(member.name || member.email || member.uid);
@@ -525,6 +571,7 @@ $('admin-bulk-delete').addEventListener('click', async () => {
   render();
   renderApplications();
   renderRequests();
+  renderLicenses();
 });
 
 list.addEventListener('change', (event) => {
@@ -615,13 +662,20 @@ async function load() {
     appMessage.hidden = true;
     try {
       state.applications = (await listApplications(APPLICATION.program)).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      // 사업자등록증 제출 기록은 불러오지 못해도 신청서는 그대로 보여 줍니다.
-      state.licenses = await listBizLicenses().catch(() => ({}));
       syncApplicationSheet(); // 시트에 빠진 신청서가 있으면 채워 넣습니다.
     } catch (error) {
       state.applications = [];
       appMessage.textContent = authMessage(error);
       appMessage.hidden = false;
+    }
+    const licMessage = $('admin-lics-message');
+    licMessage.hidden = true;
+    try {
+      state.licenses = await listBizLicenses();
+    } catch (error) {
+      state.licenses = {};
+      licMessage.textContent = authMessage(error);
+      licMessage.hidden = false;
     }
     const reqMessage = $('admin-reqs-message');
     reqMessage.hidden = true;
@@ -680,10 +734,32 @@ $('admin-logout').addEventListener('click', async () => {
   state.members = [];
   state.applications = [];
   state.requests = [];
+  state.licenses = {};
+  $('admin-lics-list').innerHTML = '';
   $('admin-reqs-list').innerHTML = '';
   list.innerHTML = '';
   $('admin-apps-list').innerHTML = '';
 });
+
+// 사업자등록증 제출 확인 · 취소 (회원 목록과 사업자등록증 화면에서 함께 씁니다)
+async function toggleBusiness(uid, verified) {
+  const member = state.members.find((item) => item.uid === uid);
+  if (!member) return;
+  say('');
+  state.busy.add(uid);
+  render();
+  try {
+    await setMemberBusiness(uid, verified);
+    member.bizVerified = verified;
+  } catch (error) {
+    const text = `${member.name || member.email}: ${authMessage(error)}`;
+    if (TABS[state.tab].view) window.alert(text); // 회원 목록이 아닌 화면에는 안내 줄이 없습니다.
+    else say(text);
+  } finally {
+    state.busy.delete(uid);
+    render();
+  }
+}
 
 list.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-uid]');
@@ -693,18 +769,7 @@ list.addEventListener('click', async (event) => {
   if (!member) return;
 
   if (biz) {
-    say('');
-    state.busy.add(uid);
-    render();
-    try {
-      await setMemberBusiness(uid, biz === 'on');
-      member.bizVerified = biz === 'on';
-    } catch (error) {
-      say(`${member.name || member.email}: ${authMessage(error)}`);
-    } finally {
-      state.busy.delete(uid);
-      render();
-    }
+    toggleBusiness(uid, biz === 'on');
     return;
   }
 

@@ -60,6 +60,9 @@
           <p class="adm-nav-label">신청서</p>
           <button type="button" class="adm-nav-item" data-tab="applications"><!--@icon name="file" size="18"--><span>수익화 프로젝트</span><b class="adm-badge" id="admin-nav-applications" hidden>0</b></button>
 
+          <p class="adm-nav-label">제출 서류</p>
+          <button type="button" class="adm-nav-item" data-tab="licenses"><!--@icon name="file" size="18"--><span>사업자등록증</span><b class="adm-badge" id="admin-nav-licenses" hidden>0</b></button>
+
           <p class="adm-nav-label">요청</p>
           <button type="button" class="adm-nav-item" data-tab="requests"><!--@icon name="file" size="18"--><span>서식 요청</span><b class="adm-badge" id="admin-nav-requests" hidden>0</b></button>
 
@@ -164,12 +167,41 @@
             <div class="adm-table-wrap" id="admin-apps-table-wrap">
               <table class="adm-table">
                 <thead>
-                  <tr><th scope="col">신청자</th><th scope="col">전화번호</th><th scope="col">캠프 / 기수</th><th scope="col">신청일</th><th scope="col">합격</th><th scope="col">사업자등록증</th><th scope="col"><span class="sr-only">보기</span></th></tr>
+                  <tr><th scope="col">신청자</th><th scope="col">전화번호</th><th scope="col">캠프 / 기수</th><th scope="col">신청일</th><th scope="col">합격</th><th scope="col"><span class="sr-only">보기</span></th></tr>
                 </thead>
                 <tbody id="admin-apps-list"></tbody>
               </table>
             </div>
             <p class="adm-empty" id="admin-apps-empty" hidden>아직 접수된 신청서가 없습니다.</p>
+          </section>
+
+          <!-- 사업자등록증 제출 목록 -->
+          <section class="adm-card" id="admin-lics-view" hidden>
+            <div class="adm-card-head">
+              <h3>사업자등록증</h3>
+              <p>회원이 올린 사업자등록증입니다. ‘파일 보기’로 내용을 확인한 뒤 ‘제출 확인’을 누르면 그 수료생에게 서식 상세 · 다운로드가 열립니다.</p>
+            </div>
+
+            <div class="adm-filters">
+              <label class="adm-search">
+                <!--@icon name="search" size="18"-->
+                <span class="sr-only">사업자등록증 검색</span>
+                <input type="search" id="admin-lics-search" placeholder="이름, 이메일, 캠프, 파일 이름 검색" autocomplete="off" />
+              </label>
+            </div>
+
+            <p class="adm-alert" id="admin-lics-message" role="alert" hidden></p>
+            <p class="adm-count" id="admin-lics-summary" aria-live="polite"></p>
+
+            <div class="adm-table-wrap" id="admin-lics-table-wrap">
+              <table class="adm-table">
+                <thead>
+                  <tr><th scope="col">제출자</th><th scope="col">유형 / 캠프</th><th scope="col">파일</th><th scope="col">제출일</th><th scope="col">확인</th><th scope="col"><span class="sr-only">보기</span></th></tr>
+                </thead>
+                <tbody id="admin-lics-list"></tbody>
+              </table>
+            </div>
+            <p class="adm-empty" id="admin-lics-empty" hidden>아직 제출된 사업자등록증이 없습니다.</p>
           </section>
 
           <!-- 서식 요청 목록 -->
