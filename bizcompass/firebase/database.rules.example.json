@@ -162,6 +162,20 @@
           }
         }
       }
+    },
+    "projectSigns": {
+      ".read": "auth != null && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+        ".write": "auth != null && ((auth.uid === $uid && !data.exists() && newData.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved' && root.child('users').child(auth.uid).child('participant').val() === true) || (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+        ".validate": "newData.hasChildren(['createdAt'])",
+        "createdAt": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

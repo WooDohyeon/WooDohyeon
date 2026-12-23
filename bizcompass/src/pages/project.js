@@ -3,6 +3,7 @@
 // 체크 표시는 이 브라우저에만 저장합니다. (서버에 보내지 않습니다)
 import { watchAccess, currentAccess, gateBox } from './common.js';
 import { loadLicenses, submitLicense, licenseMessage } from '../lib/biz-license.js';
+import { loadSign, completeSign } from '../lib/project-sign.js';
 
 
 const data = JSON.parse(document.body.dataset.pj || '{}');
@@ -19,6 +20,7 @@ function guard(access) {
   document.documentElement.toggleAttribute('data-pj-ok', allowed);
   if (allowed) {
     startLicense(session.uid);
+    startSign(session.uid);
     return;
   }
   // 지난번 로그인 기록만 있는 동안에는(실제 로그인 확인 전) '확인하는 중' 을 그대로 둡니다.
@@ -77,6 +79,53 @@ async function startLicense(uid) {
     licenseError(licenseMessage(error));
   }
 }
+
+// ── 신청서 서명하기 ──
+const sign = {
+  uid: '',
+  submit: document.getElementById('pj-sign-submit'),
+  state: document.getElementById('pj-sign-state'),
+  done: document.getElementById('pj-sign-done'),
+  error: document.getElementById('pj-sign-error'),
+};
+
+function signError(text) {
+  sign.error.textContent = text;
+  sign.error.hidden = !text;
+}
+
+function showSign(record) {
+  const done = Boolean(record);
+  sign.state.textContent = done ? '서명 완료' : '미완료';
+  sign.state.classList.toggle('is-done', done);
+  sign.done.hidden = !done;
+  sign.done.textContent = done ? `${new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long', timeZone: 'Asia/Seoul' }).format(new Date(record.createdAt))}에 서명 완료로 표시했어요.` : '';
+  sign.submit.hidden = done;
+  sign.submit.disabled = done;
+}
+
+async function startSign(uid) {
+  if (!uid || sign.uid === uid) return;
+  sign.uid = uid;
+  try {
+    showSign(await loadSign(uid));
+  } catch {
+    sign.state.textContent = '확인 실패';
+    signError('서명 완료 여부를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.');
+  }
+}
+
+sign.submit.addEventListener('click', async () => {
+  if (!sign.uid || sign.submit.disabled) return;
+  signError('');
+  sign.submit.disabled = true;
+  try {
+    showSign(await completeSign(sign.uid));
+  } catch {
+    sign.submit.disabled = false;
+    signError('서명 완료로 표시하지 못했습니다. 잠시 후 다시 눌러 주세요.');
+  }
+});
 
 license.input.addEventListener('change', () => {
   const file = license.input.files[0];

@@ -122,6 +122,14 @@ export async function listApplications(program) {
   return Object.entries(data).map(([uid, application]) => ({ uid, ...application }));
 }
 
+/** 신청서 서명을 마쳤다고 표시한 회원 (projectSigns): { 회원 uid: 표시한 시각 } */
+export async function listProjectSigns() {
+  const token = await currentToken();
+  const response = await fetch(`${firebaseConfig.databaseURL}/projectSigns.json?auth=${encodeURIComponent(token)}`);
+  if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'load-failed');
+  return Object.fromEntries(Object.entries((await response.json()) || {}).map(([uid, record]) => [uid, record?.createdAt || 0]));
+}
+
 /** 사업자등록증 제출 목록 (bizLicenses). 제출 한 건이 한 줄입니다: [{ uid, id, fileName, type, size, createdAt }] */
 export async function listBizLicenses() {
   const token = await currentToken();

@@ -2296,6 +2296,30 @@ html[data-pj-ok] #pj-gate {
   min-width: 0;
 }
 
+/* 신청서 서명하기(왼쪽) · 사업자등록증 제출하기(오른쪽) */
+.pj-docs {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+  align-items: stretch;
+}
+
+.pj-docs > .pj-license {
+  margin-top: 0;
+  align-content: start;
+}
+
+@media (min-width: 860px) {
+  .pj-docs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pj-sign-done {
+  font-weight: 600;
+  color: var(--ink);
+}
+
 .pj-license-head {
   display: flex;
   flex-wrap: wrap;
