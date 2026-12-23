@@ -54,9 +54,10 @@ export async function removeRowsOf(sheet, idTitle, uid) {
 
 /**
  * 시트에 그 칸이 없으면 첫 줄 끝에 칸 제목을 붙이고, 이미 적힌 줄 가운데 그 칸이 빈 줄을 채웁니다. (나중에 추가한 칸을 예전 줄에도 넣을 때)
- * 칸의 내용은 ID 칸의 값만으로 만들 수 있어야 합니다. 채운 줄 수를 돌려줍니다. 빈 시트는 건드리지 않습니다.
+ * 칸의 내용은 그 줄에 이미 적힌 값으로 만듭니다. (fields[title] 에 { id, row: {칸 제목: 값} } 을 넘깁니다)
+ * stale(값) 이 참인 칸은 비어 있지 않아도 다시 적습니다. 채운 줄 수를 돌려줍니다. 빈 시트는 건드리지 않습니다.
  */
-export async function fillColumn(sheet, { fields, idTitle }, title) {
+export async function fillColumn(sheet, { fields, idTitle }, title, stale = () => false) {
   if (!sheet) return 0;
   const tab = tabRange(sheet);
   const rows = await readRange(sheet.spreadsheetId, `${tab}!A1:AZ`);
@@ -70,7 +71,9 @@ export async function fillColumn(sheet, { fields, idTitle }, title) {
   const values = rows.map((row, index) => {
     if (index === 0) return title;
     const id = text(row[idColumn]);
-    return text(row[column]) || (id ? fields[title]({ id }) : '');
+    const current = text(row[column]);
+    if (!id || (current && !stale(current))) return current;
+    return text(fields[title]({ id, row: Object.fromEntries(titles.map((name, at) => [name, text(row[at])])) })) || current;
   });
   const changed = values.filter((value, index) => value !== text(rows[index][column])).length;
   if (!changed) return 0;
