@@ -1,5 +1,8 @@
 // 프로젝트 신청서 — 지금은 수익화 프로젝트에만 씁니다.
 // 글자 수 기준은 화면(src/pages/apply.js)과 데이터베이스 규칙(firebase/database.rules.example.json)이 함께 따릅니다.
+// 사업자등록증 제출을 옮겨 적는 구글 시트 탭 (수익화 프로젝트 시트의 '사업자등록증' 탭). gid 는 주소 끝의 gid= 숫자입니다.
+export const LICENSE_SHEET = { spreadsheetId: '1RspBfZnif6qZ6GSlC6XUo7vDPPn1WMACb8ac60F4iyU', tab: '사업자등록증', gid: 1425006856 };
+
 export const APPLICATION = {
   program: 'monetization-camp', // 신청서를 저장하는 자리: applications/{program}/{회원 uid}
   title: '수익화 프로젝트',

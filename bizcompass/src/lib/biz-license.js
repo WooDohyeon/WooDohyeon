@@ -47,6 +47,8 @@ export async function submitLicense(uid, file) {
   if (!response.ok) throw new LicenseError('license-upload-failed');
   // 제출 사실을 운영진 슬랙 채널에 알립니다. 알리지 못해도 제출은 그대로 끝납니다.
   fetch(`${import.meta.env.BASE_URL}api/signup/?notify=license`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, keepalive: true }).catch(() => {});
+  // 구글 시트의 사업자등록증 탭에도 옮겨 적습니다. 적지 못해도 관리자 페이지가 열릴 때 다시 채웁니다.
+  fetch(`${import.meta.env.BASE_URL}api/application-sync/?license=mine`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, keepalive: true }).catch(() => {});
   return { id, ...(await response.json()) };
 }
 

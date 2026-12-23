@@ -146,6 +146,14 @@ export async function syncApplicationSheet() {
   } catch { /* 시트 기록은 다음에 다시 시도합니다. */ }
 }
 
+/** 제출된 사업자등록증 가운데 구글 시트에 아직 없는 것을 옮겨 적습니다. (조용히 시도하고, 실패해도 화면에는 영향이 없습니다) */
+export async function syncLicenseSheet() {
+  try {
+    const token = await currentToken();
+    await fetch(`${import.meta.env.BASE_URL}api/application-sync/?license=all`, { method: 'POST', headers: { authorization: `Bearer ${token}` } });
+  } catch { /* 시트 기록은 다음에 다시 시도합니다. */ }
+}
+
 /** 서식 요청 목록 (formRequests). 관리자 계정이 아니면 'not-admin' 오류가 납니다. */
 export async function listFormRequests() {
   const token = await currentToken();

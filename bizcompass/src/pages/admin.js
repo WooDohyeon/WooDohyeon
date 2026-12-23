@@ -1,8 +1,8 @@
 // 관리자 페이지 — 사이트의 회원 로그인과 별개로, 관리자 계정으로 따로 로그인해야 열립니다.
-import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, setMemberParticipant, deleteMember, kindOf, MEMBER_KINDS, listApplications, listBizLicenses, fetchBizLicense, listFormRequests, syncApplicationSheet } from '../lib/admin.js';
+import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, setMemberParticipant, deleteMember, kindOf, MEMBER_KINDS, listApplications, listBizLicenses, fetchBizLicense, listFormRequests, syncApplicationSheet, syncLicenseSheet } from '../lib/admin.js';
 import { authMessage } from '../lib/auth.js';
 import { MEMBER_TYPES } from '../data/membership.js';
-import { APPLICATION } from '../data/application.js';
+import { APPLICATION, LICENSE_SHEET } from '../data/application.js';
 import { esc, icon } from '../render/util.js';
 
 const $ = (id) => document.getElementById(id);
@@ -260,6 +260,7 @@ async function exportApplications() {
 }
 
 $('admin-apps-export').addEventListener('click', exportApplications);
+$('admin-lics-sheet').href = `https://docs.google.com/spreadsheets/d/${LICENSE_SHEET.spreadsheetId}/edit#gid=${LICENSE_SHEET.gid}`;
 $('admin-apps-sheet').href = `https://docs.google.com/spreadsheets/d/${APPLICATION.sheet.spreadsheetId}/edit#gid=${APPLICATION.sheet.gid}`;
 
 const appDialog = $('admin-app-dialog');
@@ -716,6 +717,7 @@ async function load() {
     licMessage.hidden = true;
     try {
       state.licenses = await listBizLicenses();
+      if (state.licenses.length) syncLicenseSheet(); // 시트에 빠진 제출 건이 있으면 채워 넣습니다.
     } catch (error) {
       state.licenses = [];
       licMessage.textContent = authMessage(error);
