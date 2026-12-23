@@ -51,3 +51,31 @@ export async function removeRowsOf(sheet, idTitle, uid) {
   await deleteRows(sheet.spreadsheetId, sheet.gid, mine);
   return mine.length;
 }
+
+/**
+ * 시트에 그 칸이 없으면 첫 줄 끝에 칸 제목을 붙이고, 이미 적힌 줄 가운데 그 칸이 빈 줄을 채웁니다. (나중에 추가한 칸을 예전 줄에도 넣을 때)
+ * 칸의 내용은 ID 칸의 값만으로 만들 수 있어야 합니다. 채운 줄 수를 돌려줍니다. 빈 시트는 건드리지 않습니다.
+ */
+export async function fillColumn(sheet, { fields, idTitle }, title) {
+  if (!sheet) return 0;
+  const tab = tabRange(sheet);
+  const rows = await readRange(sheet.spreadsheetId, `${tab}!A1:AZ`);
+  if (!rows.length) return 0;
+  const titles = titlesOf(rows[0]);
+  const idColumn = titles.indexOf(idTitle);
+  if (idColumn < 0) return 0;
+  const found = titles.indexOf(title);
+  // 새 칸은 지금까지 쓰인 칸 가운데 가장 오른쪽 칸의 다음 자리에 둡니다. (제목 없는 메모 칸을 덮어쓰지 않게)
+  const column = found >= 0 ? found : Math.max(...rows.map((row) => row.length));
+  const values = rows.map((row, index) => {
+    if (index === 0) return title;
+    const id = text(row[idColumn]);
+    return text(row[column]) || (id ? fields[title]({ id }) : '');
+  });
+  const changed = values.filter((value, index) => value !== text(rows[index][column])).length;
+  if (!changed) return 0;
+  const name = columnName(column);
+  await writeRange(sheet.spreadsheetId, `${tab}!${name}1:${name}${rows.length}`, values.map((value) => [value]));
+  return changed;
+}
+
