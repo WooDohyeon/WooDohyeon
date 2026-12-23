@@ -33,6 +33,8 @@ const TABS = {
 const SELECT_TABS = new Set(['pending', 'all']);
 
 const requestedTab = new URLSearchParams(location.search).get('tab');
+// 구글 시트의 '다운로드' 주소로 들어오면(?file=회원uid-제출번호) 로그인한 뒤 그 파일을 바로 내려받습니다.
+let requestedFile = new URLSearchParams(location.search).get('file');
 const state = { members: [], applications: [], licenses: [], licQuery: '', appQuery: '', requests: [], reqQuery: '', selected: new Set(), me: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
 
 function show(name) {
@@ -387,7 +389,7 @@ function licenseFileName(uid, id, type) {
   return `사업자등록증${name ? `_${name}` : ''}${date ? `_${date}` : ''}${ext ? `.${ext}` : ''}`;
 }
 
-async function saveLicense(uid, id, button) {
+async function saveLicense(uid, id, button = document.createElement('button')) {
   button.disabled = true;
   try {
     const file = await fetchBizLicense(uid, id);
@@ -402,6 +404,24 @@ async function saveLicense(uid, id, button) {
   } finally {
     button.disabled = false;
   }
+}
+
+// 시트에서 넘어온 주소의 파일을 내려받습니다. 한 번만 하고, 새로고침해도 다시 받지 않게 주소에서 지웁니다.
+function saveRequestedLicense() {
+  if (!requestedFile) return;
+  const key = requestedFile;
+  requestedFile = null;
+  const url = new URL(location.href);
+  url.searchParams.delete('file');
+  history.replaceState(null, '', url);
+  const item = state.licenses.find((record) => `${record.uid}-${record.id}` === key);
+  const message = $('admin-lics-message');
+  if (!item) {
+    message.textContent = '시트에서 연 제출 서류를 찾지 못했습니다. 이미 삭제된 회원의 서류일 수 있습니다.';
+    message.hidden = false;
+    return;
+  }
+  saveLicense(item.uid, item.id, document.querySelector(`[data-license-save="${CSS.escape(item.uid)}"][data-id="${CSS.escape(item.id)}"]`) || undefined);
 }
 
 $('admin-lics-list').addEventListener('click', (event) => {
@@ -736,6 +756,7 @@ async function load() {
     state.members = members.sort((a, b) => (statusOf(a) === statusOf(b) ? (b.createdAt || 0) - (a.createdAt || 0) : statusOf(a) === 'pending' ? -1 : 1));
     show('panel');
     render();
+    if ($('admin-lics-message').hidden) saveRequestedLicense();
   } catch (error) {
     if (error?.code === 'not-admin') {
       await adminSignOut().catch(() => {});
