@@ -3,11 +3,21 @@
 import { LICENSE_SHEET } from '../src/data/application.js';
 import { submissionsOf } from '../src/lib/biz-license-records.js';
 import { appendMissing, fillColumn, removeRowsOf, text, dateText } from './sheet-rows.js';
+import { permanentUrl } from './signup/license-download.js';
 
 const ID_TITLE = '제출 ID'; // '{회원 uid}-{제출 번호}'
 const LINK_TITLE = '다운로드';
-// 시트에서 누르면 관리자 페이지가 열려 그 파일을 내려받습니다. 관리자로 로그인해야 받을 수 있으므로, 시트를 본 사람이 누구든 주소만으로는 파일이 열리지 않습니다.
-export const licenseLink = (id) => (id ? `https://oz-bizlab.vercel.app/admin/?tab=licenses&file=${encodeURIComponent(id)}` : '');
+const SITE = 'https://oz-bizlab.vercel.app';
+/**
+ * 시트에서 누르면 로그인 없이 그 파일을 바로 내려받는 주소입니다. (server/signup/license-download.js)
+ * 서명 키가 없는 환경에서는 관리자 페이지로 가는 주소를 대신 적습니다. (관리자로 로그인하면 내려받습니다)
+ * @param {string} id 제출 ID '{회원 uid}-{제출 번호}'
+ */
+export function licenseLink(id, name) {
+  const at = text(id).lastIndexOf('-');
+  if (at < 1) return '';
+  return permanentUrl(id.slice(0, at), id.slice(at + 1), name) || `${SITE}/admin/?tab=licenses&file=${encodeURIComponent(id)}`;
+}
 const FIELDS = {
   번호: (item, number) => number,
   이름: (item) => text(item.name),
@@ -18,7 +28,7 @@ const FIELDS = {
   제출일: (item) => dateText(item.createdAt),
   '파일 이름': (item) => text(item.fileName),
   [ID_TITLE]: (item) => text(item.id),
-  [LINK_TITLE]: (item) => licenseLink(text(item.id)),
+  [LINK_TITLE]: (item) => licenseLink(text(item.id), item.name ?? item.row?.이름),
 };
 const LAYOUT = { fields: FIELDS, idTitle: ID_TITLE, header: Object.keys(FIELDS) };
 
@@ -34,8 +44,8 @@ export function licenseItems(uid, profile, records) {
 /** 시트에 없는 제출 건을 적습니다. 새로 넣은 건수를 돌려줍니다. */
 export async function syncLicenses(items) {
   if (!items.length) return 0;
-  // 다운로드 칸이 생기기 전에 적힌 줄에도 주소를 채웁니다.
-  await fillColumn(LICENSE_SHEET, LAYOUT, LINK_TITLE);
+  // 다운로드 칸이 생기기 전에 적힌 줄에도 주소를 채우고, 우리 사이트의 예전 주소(관리자 페이지로 가는 주소 · 키가 바뀌기 전 주소)는 지금 주소로 바꿉니다.
+  await fillColumn(LICENSE_SHEET, LAYOUT, LINK_TITLE, (value) => value.startsWith(`${SITE}/`));
   return appendMissing(LICENSE_SHEET, LAYOUT, items);
 }
 
