@@ -8,6 +8,7 @@ import { APPLICATION } from '../../src/data/application.js';
 import { bearerToken } from '../member.js';
 import { accessToken, sheetsReady } from '../google-sheets.js';
 import { removeMemberRows } from '../application-sheet.js';
+import { removeLicenseRows } from '../license-sheet.js';
 import { deleteFile } from '../firebase-service.js';
 import { licensePath, submissionsOf } from '../../src/lib/biz-license-records.js';
 
@@ -69,6 +70,7 @@ export async function deleteMember(request, uid) {
     const submissions = license.ok ? submissionsOf(await license.json()) : [];
     if (submissions.length) {
       for (const { id } of submissions) await deleteFile(licensePath(uid, id));
+      await removeLicenseRows(uid);
       const cleared = await db(`bizLicenses/${uid}.json`, { method: 'DELETE' });
       if (!cleared.ok) throw new Error(`사업자등록증 기록 삭제 실패 (${cleared.status})`);
     }
