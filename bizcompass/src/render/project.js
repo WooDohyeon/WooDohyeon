@@ -65,8 +65,30 @@ export function pjNow() {
   return before + weeks + after;
 }
 
-// 사업자등록증 제출하기 (대시보드, 지금 할 일 카드 바로 밑). 제출 여부와 올리기는 src/pages/project.js 가 처리합니다.
+// 신청서 서명하기 (대시보드, 지금 할 일 카드 바로 밑 왼쪽). 완료 여부와 저장은 src/pages/project.js 가 처리합니다.
+function pjSign() {
+  return `<section class="pj-license pj-sign" aria-labelledby="pj-sign-title">
+    <div class="pj-license-head">
+      <h2 id="pj-sign-title">수익화 프로젝트 신청서 서명하기</h2>
+      <span class="pj-license-state" id="pj-sign-state">확인하는 중</span>
+    </div>
+    <p class="pj-license-text">서명 요청은 참여자 카톡으로 전달드렸으니 확인 후 서명 완료해주세요.</p>
+    <p class="pj-license-text pj-sign-done" id="pj-sign-done" hidden></p>
+    <div class="pj-license-form">
+      <button type="button" class="btn btn--accent" id="pj-sign-submit" disabled>${icon('check', 16)}<span>서명 완료</span></button>
+    </div>
+    <p class="pj-license-hint">카톡에서 서명을 마친 뒤 눌러 주세요. 한번 완료하면 되돌릴 수 없습니다.</p>
+    <p class="pj-license-error" id="pj-sign-error" role="alert" hidden></p>
+  </section>`;
+}
+
+// 신청서 서명하기(왼쪽)와 사업자등록증 제출하기(오른쪽)를 가로로 나란히 둡니다. (좁은 화면에서는 위아래)
+// 사업자등록증 제출 여부와 올리기는 src/pages/project.js 가 처리합니다.
 export function pjLicense() {
+  return `<div class="pj-docs">${pjSign()}${pjLicenseForm()}</div>`;
+}
+
+function pjLicenseForm() {
   return `<section class="pj-license" aria-labelledby="pj-license-title">
     <div class="pj-license-head">
       <h2 id="pj-license-title">사업자등록증 제출하기</h2>
