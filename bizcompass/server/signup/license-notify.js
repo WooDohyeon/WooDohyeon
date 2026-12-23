@@ -35,7 +35,7 @@ export async function notifyLicense(request) {
     if (!fresh || sent.has(key)) return Response.json({ sent: false }, { headers });
     sent.add(key);
     try {
-      await postMessage(licenseMessage(profile, record, `${SITE}/admin/?tab=licenses`), licenseChannel());
+      await postMessage(licenseMessage(uid, profile, record, `${SITE}/admin/?tab=licenses`), licenseChannel());
     } catch (error) {
       sent.delete(key);
       throw error;

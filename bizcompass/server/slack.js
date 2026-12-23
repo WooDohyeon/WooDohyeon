@@ -7,6 +7,8 @@ const SIGNUP_CHANNEL = 'C0CS5LSV3LP'; // #비즈랩-가입알림
 const LICENSE_CHANNEL = 'C0CTYSXMQSK'; // #비즈랩-사업자등록증
 const MENTION = 'U06RYPQU3T2'; // 채널에 올리는 모든 알림에서 부르는 담당자 (슬랙 회원 ID). 환경변수 SLACK_MENTION 으로 바꿀 수 있습니다.
 export const APPROVE_ACTION = 'approve_member';
+export const LICENSE_DOWNLOAD_ACTION = 'download_license'; // 사업자등록증 알림의 '서류 다운로드' 버튼
+export const LICENSE_VERIFY_ACTION = 'verify_license'; // 사업자등록증 알림의 '제출 확인' 버튼
 
 export const signupChannel = () => process.env.SLACK_SIGNUP_CHANNEL || SIGNUP_CHANNEL;
 export const licenseChannel = () => process.env.SLACK_LICENSE_CHANNEL || LICENSE_CHANNEL;
@@ -57,8 +59,13 @@ export function signupMessage(uid, profile, adminUrl) {
   };
 }
 
-/** 사업자등록증 제출 알림 메시지. 파일은 싣지 않고, 관리자 화면으로 가는 버튼만 답니다. */
-export function licenseMessage(profile, record, adminUrl) {
+/**
+ * 사업자등록증 제출 알림 메시지. 파일은 싣지 않고 버튼을 답니다.
+ *  - 서류 다운로드: 누른 사람에게만 보이는 내려받기 주소를 답장으로 줍니다. (버튼 값: '회원 uid:제출 번호:이름')
+ *  - 제출 확인: 그 수료생의 사업자등록증 제출을 확인 처리합니다. 승인된 수료생에게만 답니다. (버튼 값: 회원 uid)
+ */
+export function licenseMessage(uid, profile, record, adminUrl) {
+  const canVerify = profile.status === 'approved' && profile.memberType === '수료생' && profile.bizVerified !== true;
   return {
     text: `사업자등록증 제출: ${plain(profile.name)}님이 사업자등록증을 제출했습니다.`,
     blocks: [
@@ -77,10 +84,22 @@ export function licenseMessage(profile, record, adminUrl) {
       {
         type: 'actions',
         block_id: 'license_actions',
-        elements: [{ type: 'button', action_id: 'open_admin', style: 'primary', text: { type: 'plain_text', text: '관리자 화면에서 보기' }, url: adminUrl }],
+        elements: [
+          { type: 'button', action_id: LICENSE_DOWNLOAD_ACTION, text: { type: 'plain_text', text: '서류 다운로드' }, value: `${uid}:${record.id}:${String(profile.name ?? '').slice(0, 40)}` },
+          ...(canVerify ? [{ type: 'button', action_id: LICENSE_VERIFY_ACTION, style: 'primary', text: { type: 'plain_text', text: '제출 확인' }, value: uid }] : []),
+          { type: 'button', action_id: 'open_admin', text: { type: 'plain_text', text: '관리자 화면에서 보기' }, url: adminUrl },
+        ],
       },
     ],
   };
+}
+
+/** 제출 확인한 뒤의 메시지: '제출 확인' 버튼만 지우고(다운로드는 남깁니다) 누가 언제 확인했는지 남깁니다. */
+export function verifiedLicenseMessage(message, slackUserId) {
+  const blocks = (message?.blocks || []).map((block) => (block.type === 'actions' ? { ...block, elements: (block.elements || []).filter((item) => item.action_id !== LICENSE_VERIFY_ACTION) } : block));
+  if (blocks[0]?.type === 'section') blocks[0] = { type: 'section', text: { type: 'mrkdwn', text: ':white_check_mark: *사업자등록증 제출 확인 완료*' } };
+  blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: `<@${slackUserId}>님이 제출 확인했습니다 · ${kstTime(Date.now())}` }] });
+  return { replace_original: true, text: '사업자등록증 제출 확인 완료', blocks };
 }
 
 /** 승인한 뒤의 메시지: 버튼을 지우고 누가 언제 승인했는지 남깁니다. */

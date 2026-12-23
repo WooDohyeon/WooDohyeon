@@ -112,3 +112,27 @@ export async function approveMember(uid) {
   if (!response.ok) throw new Error(`회원 승인 실패 (${response.status})`);
   return 'approved';
 }
+
+/**
+ * 사업자등록증 제출을 확인 처리합니다. (슬랙 사업자등록증 알림의 '제출 확인' 버튼)
+ * 데이터베이스 규칙은 서버 전용 계정에게 '승인된 수료생의 제출 확인을 켜기'만 허용합니다.
+ * 확인했으면 'verified', 그런 회원이 없거나 승인된 수료생이 아니면 'missing' 을 돌려주고, 그 밖의 실패는 오류를 던집니다.
+ */
+export async function verifyBusiness(uid) {
+  if (!/^[A-Za-z0-9_-]{6,128}$/.test(uid || '')) return 'missing';
+  const request = async (fresh) => {
+    const token = await serviceToken({ fresh });
+    if (!token) throw new Error('서버 전용 계정이 설정되지 않았습니다.');
+    return fetch(`${firebaseConfig.databaseURL}/users/${uid}/bizVerified.json?auth=${encodeURIComponent(token)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(true),
+      signal: AbortSignal.timeout(10000),
+    });
+  };
+  let response = await request(false);
+  if (response.status === 401 || response.status === 403) response = await request(true);
+  if (response.status === 401 || response.status === 403) return 'missing';
+  if (!response.ok) throw new Error(`제출 확인 실패 (${response.status})`);
+  return 'verified';
+}
