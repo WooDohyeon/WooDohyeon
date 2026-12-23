@@ -36,7 +36,8 @@
           ".validate": "newData.val() === data.val() || newData.val() === now"
         },
         "bizVerified": {
-          ".validate": "newData.isBoolean() && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin')"
+          ".write": "auth != null && auth.uid === '9HaSwE0Koba95HElj4ALshctfQm2' && newData.val() === true && data.parent().child('status').val() === 'approved' && data.parent().child('memberType').val() === '수료생'",
+          ".validate": "newData.isBoolean() && ((auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin') || (auth.uid === '9HaSwE0Koba95HElj4ALshctfQm2' && newData.val() === true))"
         },
         "participant": {
           ".validate": "newData.isBoolean() && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin')"
