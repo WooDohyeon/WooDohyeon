@@ -10,7 +10,7 @@ import { COMMON_DOCS } from '../data/documents.js';
 import { FORM_CATALOG } from '../data/forms.catalog.js';
 import { CAMPS, COHORTS } from '../data/membership.js';
 import { esc, icon, brandMark } from './util.js';
-import { pjFacts, pjTabs, pjNow, pjLicense, pjOverview, pjWeek, pjAfter, pjMeet, pjReward, pjDates, pjHeader, pjFooter } from './project.js';
+import { pjFacts, pjTabs, pjNow, pjLicense, pjLectures, pjOverview, pjWeek, pjAfter, pjMeet, pjReward, pjDates, pjHeader, pjFooter } from './project.js';
 import { KAKAO_MENTORING_URL } from '../data/bizcare.js';
 import { careHeader, careFooter, careMark, careRuler, careHeroCard, careProgramRows, careProgramRule, carePrograms, careProgramNotes, careRoadmap, mentorAreas, mentorMethods, mentorFaq, mzFacts, mzStatus, mzApplyButton, mzClosedRedirect, mzReward, mzWorries, mzChanges, mzLoop, mzRequirement, mzCurriculum, mzFaq, rsFacts, rsFlow, rsViews, rsWeek, rsItems, rsCompare, nxFacts, nxChanges, nxBenefits, nxRules, nxRequirement, plFacts, plWorries, plSteps, plParts, plLinks, plFaq } from './bizcare.js';
 
@@ -66,6 +66,7 @@ export const renderers = {
   'pj-facts': pjFacts,
   'pj-now': pjNow,
   'pj-license': pjLicense,
+  'pj-lectures': pjLectures,
   'pj-tabs': pjTabs,
   'pj-overview': pjOverview,
   'pj-week': pjWeek,
