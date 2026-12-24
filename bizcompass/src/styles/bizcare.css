@@ -2296,6 +2296,97 @@ html[data-pj-ok] #pj-gate {
   min-width: 0;
 }
 
+/* 주차별 강의 일정 · 강의 링크 표 */
+.pj-lectures-box {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  overflow: hidden;
+}
+
+.pj-lectures table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9688rem;
+}
+
+.pj-lectures th,
+.pj-lectures td {
+  padding: 16px clamp(16px, 3vw, 24px);
+  text-align: left;
+  vertical-align: middle;
+  border-top: 1px solid var(--line);
+}
+
+.pj-lectures thead th {
+  border-top: 0;
+  background: var(--bg-soft, #f6f6f3);
+  font-size: 0.8438rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.pj-lectures tbody th {
+  width: 1%;
+  white-space: nowrap;
+  font-weight: 800;
+}
+
+.pj-lecture-time {
+  margin-left: 6px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pj-lecture-link {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.pj-lecture-btn {
+  min-height: 44px;
+}
+
+.pj-lecture-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .pj-lectures thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .pj-lectures tr {
+    display: grid;
+    gap: 6px;
+    padding: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .pj-lectures tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .pj-lectures th,
+  .pj-lectures td {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .pj-lecture-btn {
+    width: 100%;
+    margin-top: 6px;
+  }
+}
+
 /* 신청서 서명하기(왼쪽) · 사업자등록증 제출하기(오른쪽) */
 .pj-docs {
   display: grid;

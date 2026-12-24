@@ -109,6 +109,31 @@ function pjLicenseForm() {
   </section>`;
 }
 
+// 대시보드의 주차별 강의 일정 · 강의 링크 표. 일정과 링크는 src/data/project.js 의 lectures 에서 정합니다.
+export function pjLectures() {
+  const rows = PROJECT.lectures.map((lecture, index) => {
+    const [year, month, day] = lecture.date.split('-').map(Number);
+    const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+    const link = /^https:\/\//.test(lecture.url || '')
+      ? `<a class="btn btn--accent pj-lecture-btn" href="${esc(lecture.url)}" target="_blank" rel="noopener noreferrer">${icon('external', 16)}<span>강의 들어가기</span></a>`
+      : `<button type="button" class="btn btn--line pj-lecture-btn" disabled>링크 준비 중</button>`;
+    return `<tr>
+      <th scope="row">${index + 1}주차</th>
+      <td data-label="강의 일정"><time datetime="${esc(lecture.date)}">${year}년 ${month}월 ${day}일(${weekday})</time> <span class="pj-lecture-time">${esc(lecture.time)}</span></td>
+      <td data-label="강의 링크" class="pj-lecture-link">${link}</td>
+    </tr>`;
+  }).join('');
+  return `<section class="pj-lectures" aria-labelledby="pj-lectures-title">
+    <h2 class="pj-title" id="pj-lectures-title">주차별 강의 일정</h2>
+    <div class="pj-lectures-box">
+      <table>
+        <thead><tr><th scope="col">주차</th><th scope="col">강의 일정</th><th scope="col">강의 링크</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  </section>`;
+}
+
 // 대시보드의 주차 요약 카드: 누르면 그 주차 탭으로 갑니다.
 export function pjOverview() {
   const cards = MONETIZATION.weeks.map((week, index) => `<li>
