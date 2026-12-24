@@ -109,25 +109,29 @@ function pjLicenseForm() {
   </section>`;
 }
 
-// 대시보드의 주차별 강의 일정 · 강의 링크 표. 일정과 링크는 src/data/project.js 의 lectures 에서 정합니다.
+// 대시보드의 주차별 강의 일정 · 강의 링크 · 강의 녹화본 표. 일정과 링크는 src/data/project.js 의 lectures 에서 정합니다.
 export function pjLectures() {
   const rows = PROJECT.lectures.map((lecture, index) => {
     const [year, month, day] = lecture.date.split('-').map(Number);
     const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
-    const link = /^https:\/\//.test(lecture.url || '')
-      ? `<a class="btn btn--accent pj-lecture-btn" href="${esc(lecture.url)}" target="_blank" rel="noopener noreferrer">${icon('external', 16)}<span>강의 들어가기</span></a>`
-      : `<button type="button" class="btn btn--line pj-lecture-btn" disabled>링크 준비 중</button>`;
+    // 주소가 있으면 새 창으로 여는 버튼, 없으면 꺼진 버튼
+    const button = (url, label, waiting, style) => (/^https:\/\//.test(url || '')
+      ? `<a class="btn ${style} pj-lecture-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icon('external', 16)}<span>${label}</span></a>`
+      : `<button type="button" class="btn btn--line pj-lecture-btn" disabled>${waiting}</button>`);
+    const link = button(lecture.url, '강의 들어가기', '링크 준비 중', 'btn--accent');
+    const recording = button(lecture.recording, '녹화본 보기', '녹화본 준비 중', 'btn--line');
     return `<tr>
       <th scope="row">${index + 1}주차</th>
       <td data-label="강의 일정"><time datetime="${esc(lecture.date)}">${year}년 ${month}월 ${day}일(${weekday})</time> <span class="pj-lecture-time">${esc(lecture.time)}</span></td>
       <td data-label="강의 링크" class="pj-lecture-link">${link}</td>
+      <td data-label="강의 녹화본" class="pj-lecture-link">${recording}</td>
     </tr>`;
   }).join('');
   return `<section class="pj-lectures" aria-labelledby="pj-lectures-title">
     <h2 class="pj-title" id="pj-lectures-title">주차별 강의 일정</h2>
     <div class="pj-lectures-box">
       <table>
-        <thead><tr><th scope="col">주차</th><th scope="col">강의 일정</th><th scope="col">강의 링크</th></tr></thead>
+        <thead><tr><th scope="col">주차</th><th scope="col">강의 일정</th><th scope="col">강의 링크</th><th scope="col">강의 녹화본</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
