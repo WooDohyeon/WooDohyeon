@@ -13,11 +13,12 @@ export const PROJECT = {
   ],
   // 주차별 강의 일정 (대시보드의 표). 순서는 주차 순서입니다.
   // url 에 강의 링크(https://…)를 넣으면 '강의 들어가기' 버튼이 켜집니다. 비워 두면 '링크 준비 중'으로 보입니다.
+  // opensOnDay: true 면 강의 링크 버튼이 강의 날짜 0시(한국 시간)에 열립니다. 그 전에는 'M월 D일 0시 오픈'으로 꺼져 있습니다.
   // recording 에 강의 녹화본 링크(https://…)를 넣으면 '녹화본 보기' 버튼이 켜집니다. 비워 두면 '녹화본 준비 중'으로 보입니다.
   lectures: [
     { date: '2026-12-29', time: '10:00 ~ 11:00', url: 'https://meet.google.com/zmk-mioc-jvz', recording: '' },
-    { date: '2027-01-05', time: '10:00 ~ 11:00', url: 'https://meet.google.com/hts-ymar-wtj', recording: '' },
-    { date: '2027-01-12', time: '10:00 ~ 11:00', url: 'https://meet.google.com/exp-cgfw-jmg', recording: '' },
+    { date: '2027-01-05', time: '10:00 ~ 11:00', url: 'https://meet.google.com/hts-ymar-wtj', opensOnDay: true, recording: '' },
+    { date: '2027-01-12', time: '10:00 ~ 11:00', url: 'https://meet.google.com/exp-cgfw-jmg', opensOnDay: true, recording: '' },
   ],
   facts: [['운영 기간', '2026.12.28(월) ~ 2027.01.15(금)'], ['방식', '3주 · 온라인'], ['온라인 모임', '주 1회 · 1시간 내외 (구글 밋)'], ['목표', '내 서비스로 첫 수익 내기']],
   // 시작 전에 해 둘 일 (프로젝트가 시작되기 전까지 맨 위에 보여 줍니다)

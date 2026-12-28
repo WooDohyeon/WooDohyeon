@@ -161,6 +161,14 @@ guard(currentAccess());
 // 한국 시간의 오늘 날짜 'YYYY-MM-DD'. 주소에 ?today=2027-01-05 를 붙이면 그 날짜의 화면을 미리 볼 수 있습니다.
 const preview = new URLSearchParams(location.search).get('today');
 const today = /^\d{4}-\d{2}-\d{2}$/.test(preview || '') ? preview : new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+
+// 강의 날짜 0시(한국 시간)에 여는 강의 링크: 날짜가 되었으면 꺼진 버튼 대신 링크를 보여 줍니다.
+document.querySelectorAll('[data-pj-lecture-open]').forEach((link) => {
+  const open = today >= link.dataset.pjLectureOpen;
+  link.hidden = !open;
+  const wait = document.querySelector(`[data-pj-lecture-wait="${link.dataset.pjLectureOpen}"]`);
+  if (wait) wait.hidden = open;
+});
 const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
 
 // 지금 단계: 'before' · 주차 번호(0부터) · 'after'
