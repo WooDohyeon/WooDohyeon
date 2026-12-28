@@ -2794,6 +2794,10 @@ html[data-pj-ok] #pj-gate {
   color: var(--ink-soft);
 }
 
+.pj-after-btn {
+  margin-top: 14px;
+}
+
 .pj-after-links {
   display: flex;
   flex-wrap: wrap;
