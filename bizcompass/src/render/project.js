@@ -3,7 +3,7 @@
 // 날짜에 따라 달라지는 부분(진행 상태 · 이번 주 · 체크 표시)은 src/pages/project.js 가 화면에서 채웁니다.
 import { esc, icon } from './util.js';
 import { brandLogo, companyMark } from './layout.js';
-import { MONETIZATION } from '../data/bizcare.js';
+import { MONETIZATION, KAKAO_MENTORING_URL } from '../data/bizcare.js';
 import { PROJECT } from '../data/project.js';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -182,7 +182,7 @@ export function pjWeek({ no }) {
 
 // 종료 후 탭
 export function pjAfter({ base }) {
-  const items = PROJECT.after.map((item, index) => `<li><span class="mz-loop-step">${index + 1}</span><div><h3>${esc(item.title)}</h3><p>${esc(item.text)}</p></div></li>`).join('');
+  const items = PROJECT.after.map((item, index) => `<li><span class="mz-loop-step">${index + 1}</span><div><h3>${esc(item.title)}</h3><p>${esc(item.text)}</p>${item.button ? `<a class="btn btn--accent pj-after-btn" href="${esc(KAKAO_MENTORING_URL)}" target="_blank" rel="noopener noreferrer">${icon('external', 16)}<span>${esc(item.button)}</span></a>` : ''}</div></li>`).join('');
   return `<header class="pj-week-head">
     <span class="pj-week-meta"><span class="tag" data-pj-after-tag>${dayText(PROJECT.end)} 종료 후</span></span>
     <h2>프로젝트가 끝난 뒤에는</h2>
