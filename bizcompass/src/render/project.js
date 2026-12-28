@@ -118,7 +118,11 @@ export function pjLectures() {
     const button = (url, label, waiting, style) => (/^https:\/\//.test(url || '')
       ? `<a class="btn ${style} pj-lecture-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${icon('external', 16)}<span>${label}</span></a>`
       : `<button type="button" class="btn btn--line pj-lecture-btn" disabled>${waiting}</button>`);
-    const link = button(lecture.url, '강의 들어가기', '링크 준비 중', 'btn--accent');
+    let link = button(lecture.url, '강의 들어가기', '링크 준비 중', 'btn--accent');
+    // 강의 날짜 0시에 여는 링크: 처음에는 꺼진 버튼만 보이고, 날짜가 되면 src/pages/project.js 가 링크로 바꿔 보여 줍니다.
+    if (lecture.opensOnDay && link.startsWith('<a ')) {
+      link = `<button type="button" class="btn btn--line pj-lecture-btn" data-pj-lecture-wait="${esc(lecture.date)}" disabled>${month}월 ${day}일 0시 오픈</button>${link.replace('<a ', `<a data-pj-lecture-open="${esc(lecture.date)}" hidden `)}`;
+    }
     const recording = button(lecture.recording, '녹화본 보기', '녹화본 준비 중', 'btn--line');
     return `<tr>
       <th scope="row">${index + 1}주차</th>
