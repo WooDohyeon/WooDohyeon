@@ -279,13 +279,29 @@ guard(currentAccess());
 const preview = new URLSearchParams(location.search).get('today');
 const today = /^\d{4}-\d{2}-\d{2}$/.test(preview || '') ? preview : new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
 
-// 강의 날짜 0시(한국 시간)에 여는 강의 링크: 날짜가 되었으면 꺼진 버튼 대신 링크를 보여 줍니다.
-document.querySelectorAll('[data-pj-lecture-open]').forEach((link) => {
-  const open = today >= link.dataset.pjLectureOpen;
-  link.hidden = !open;
-  const wait = document.querySelector(`[data-pj-lecture-wait="${link.dataset.pjLectureOpen}"]`);
-  if (wait) wait.hidden = open;
-});
+// 강의 링크: 강의 날짜 0시(한국 시간)에 열리고, 강의가 끝나는 시각에 닫혀 '강의 종료'로 바뀝니다.
+// 미리 보기(?today=날짜)에서는 그 날짜의 0시로 봅니다. ?now=2027-01-05T11:30 처럼 시각까지 적으면 그 시각으로 봅니다.
+const previewNow = new URLSearchParams(location.search).get('now');
+const clock = () => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(previewNow || '') ? Date.parse(`${previewNow}:00+09:00`) : preview === today ? Date.parse(`${today}T00:00:00+09:00`) : Date.now());
+function showLectures() {
+  document.querySelectorAll('.pj-lecture-link').forEach((cell) => {
+    const link = cell.querySelector('a');
+    if (!link) return;
+    const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date(clock()));
+    const opened = !link.dataset.pjLectureOpen || day >= link.dataset.pjLectureOpen;
+    const closeAt = Date.parse(link.dataset.pjLectureClose || '');
+    const closed = clock() >= closeAt;
+    link.hidden = !opened || closed;
+    const wait = cell.querySelector('[data-pj-lecture-wait]');
+    if (wait) wait.hidden = opened;
+    const end = cell.querySelector('[data-pj-lecture-closed]');
+    if (end) end.hidden = !closed;
+    // 화면을 켜 둔 채로 끝나는 시각이 되면 그때 닫습니다. (하루 안에 끝나는 강의만 예약)
+    const left = closeAt - clock();
+    if (left > 0 && left < 86400000 && !cell.dataset.timer) cell.dataset.timer = String(setTimeout(showLectures, left + 500));
+  });
+}
+showLectures();
 const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
 
 // 지금 단계: 'before' · 주차 번호(0부터) · 'after'
