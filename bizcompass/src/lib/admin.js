@@ -130,6 +130,14 @@ export async function listProjectSigns() {
   return Object.fromEntries(Object.entries((await response.json()) || {}).map(([uid, record]) => [uid, record?.createdAt || 0]));
 }
 
+/** 참여자가 낸 주차별 과제 (projectHomework): { 회원 uid: { w1: { 칸 id: 글, updatedAt } } } */
+export async function listProjectHomework() {
+  const token = await currentToken();
+  const response = await fetch(`${firebaseConfig.databaseURL}/projectHomework.json?auth=${encodeURIComponent(token)}`);
+  if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'load-failed');
+  return (await response.json()) || {};
+}
+
 /** 사업자등록증 제출 목록 (bizLicenses). 제출 한 건이 한 줄입니다: [{ uid, id, fileName, type, size, createdAt }] */
 export async function listBizLicenses() {
   const token = await currentToken();

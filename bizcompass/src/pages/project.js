@@ -4,6 +4,7 @@
 import { watchAccess, currentAccess, gateBox } from './common.js';
 import { loadLicenses, submitLicense, licenseMessage } from '../lib/biz-license.js';
 import { loadSign, completeSign } from '../lib/project-sign.js';
+import { loadHomework, saveHomework } from '../lib/project-homework.js';
 
 
 const data = JSON.parse(document.body.dataset.pj || '{}');
@@ -21,6 +22,7 @@ function guard(access) {
   if (allowed) {
     startLicense(session.uid);
     startSign(session.uid);
+    startHomework(session.uid);
     return;
   }
   // 지난번 로그인 기록만 있는 동안에는(실제 로그인 확인 전) '확인하는 중' 을 그대로 둡니다.
@@ -125,6 +127,96 @@ sign.submit.addEventListener('click', async () => {
     sign.submit.disabled = false;
     signError('서명 완료로 표시하지 못했습니다. 잠시 후 다시 눌러 주세요.');
   }
+});
+
+// ── 주차별 과제 제출하기 ────────────────────────────────────────
+// 주차 탭마다 과제 폼이 하나씩 있습니다. 낸 내용이 있으면 칸에 채워 보여 주고, 고쳐서 다시 낼 수 있습니다.
+// 적는 중인 내용은 이 브라우저에 임시로 저장해, 화면을 닫았다 열어도 이어서 쓸 수 있습니다.
+const homeworks = [...document.querySelectorAll('[data-pj-hw]')].map((section) => ({
+  week: section.dataset.pjHw,
+  form: section.querySelector('form'),
+  fields: [...section.querySelectorAll('textarea')],
+  submit: section.querySelector('[data-hw-submit]'),
+  state: section.querySelector('[data-hw-state]'),
+  done: section.querySelector('[data-hw-done]'),
+  error: section.querySelector('[data-hw-error]'),
+}));
+let homeworkUid = '';
+const draftKey = (hw) => `${KEY}.homework.${homeworkUid}.w${hw.week}`;
+const timeText = (time) => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(time));
+
+function hwError(hw, text) {
+  hw.error.textContent = text;
+  hw.error.hidden = !text;
+}
+
+function showHomework(hw, record) {
+  hw.record = record;
+  const done = Boolean(record);
+  hw.state.textContent = done ? '제출 완료' : '미제출';
+  hw.state.classList.toggle('is-done', done);
+  hw.done.hidden = !done;
+  hw.done.textContent = done ? `${timeText(record.updatedAt)}에 제출했어요. 고친 뒤 다시 제출하면 새 내용으로 바뀝니다.` : '';
+  hw.submit.textContent = done ? '수정해서 다시 제출하기' : '제출하기';
+}
+
+function readDraft(hw) {
+  try {
+    return JSON.parse(localStorage.getItem(draftKey(hw)) || 'null');
+  } catch {
+    return null;
+  }
+}
+
+async function startHomework(uid) {
+  if (!uid || homeworkUid === uid) return;
+  homeworkUid = uid;
+  await Promise.all(homeworks.map(async (hw) => {
+    try {
+      const record = await loadHomework(uid, hw.week);
+      const draft = readDraft(hw);
+      // 적다 만 내용이 있으면 그것을, 없으면 낸 내용을 칸에 채웁니다.
+      hw.fields.forEach((field) => { field.value = String((draft || record || {})[field.name] || ''); });
+      showHomework(hw, record);
+      hw.submit.disabled = false;
+    } catch {
+      hw.state.textContent = '확인 실패';
+      hwError(hw, '과제를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.');
+    }
+  }));
+}
+
+homeworks.forEach((hw) => {
+  hw.form.addEventListener('input', () => {
+    hwError(hw, '');
+    if (!homeworkUid) return;
+    try {
+      localStorage.setItem(draftKey(hw), JSON.stringify(Object.fromEntries(hw.fields.map((field) => [field.name, field.value]))));
+    } catch { /* 임시 저장을 못 해도 제출은 됩니다 */ }
+  });
+  hw.form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!homeworkUid || hw.submit.disabled) return;
+    const empty = hw.fields.find((field) => !field.value.trim());
+    if (empty) {
+      hwError(hw, '비어 있는 칸이 있습니다. 모든 칸을 적은 뒤 제출해 주세요.');
+      empty.focus();
+      return;
+    }
+    const label = hw.submit.textContent;
+    hwError(hw, '');
+    hw.submit.disabled = true;
+    hw.submit.textContent = '제출하는 중…';
+    try {
+      showHomework(hw, await saveHomework(homeworkUid, hw.week, Object.fromEntries(hw.fields.map((field) => [field.name, field.value.trim()]))));
+      try { localStorage.removeItem(draftKey(hw)); } catch { /* 그대로 둡니다 */ }
+    } catch {
+      hw.submit.textContent = label;
+      hwError(hw, '제출하지 못했습니다. 잠시 후 다시 눌러 주세요.');
+    } finally {
+      hw.submit.disabled = false;
+    }
+  });
 });
 
 license.input.addEventListener('change', () => {

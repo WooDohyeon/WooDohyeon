@@ -155,7 +155,39 @@ export function pjOverview() {
   return `<ul class="pj-overview">${cards}</ul>`;
 }
 
-// 주차 탭 하나의 내용: 목표와 체크리스트. (체크 표시는 이 브라우저에만 저장됩니다)
+// 주차 탭의 과제 제출하기. 과제 내용은 src/data/project.js 의 homework 에서 정하고, 불러오기 · 제출은 src/pages/project.js 가 처리합니다.
+const HW_MAX = 2000;
+function pjHomework(homework) {
+  const [, month, day] = homework.due.split('-').map(Number);
+  const due = `${month}월 ${day}일(${WEEKDAYS[new Date(Date.UTC(Number(homework.due.slice(0, 4)), month - 1, day)).getUTCDay()]}) 23:59`;
+  const tasks = homework.tasks.map((task) => `<fieldset class="pj-hw-task">
+      <legend>${esc(task.title)}</legend>
+      <p class="pj-license-text">${esc(task.text)}</p>
+      ${task.quote ? `<p class="pj-hw-quote">${esc(task.quote)}</p>` : ''}
+      ${task.fields.map((field) => `<label class="pj-hw-field">
+        <span><strong>${esc(field.label)}</strong>${field.hint ? `<small>${esc(field.hint)}</small>` : ''}</span>
+        <textarea name="${esc(field.id)}" rows="${field.rows || 3}" maxlength="${HW_MAX}" required></textarea>
+      </label>`).join('')}
+    </fieldset>`).join('');
+  return `<section class="pj-license pj-hw" data-pj-hw="${homework.week}" aria-labelledby="pj-hw-title-${homework.week}">
+    <div class="pj-license-head">
+      <h2 id="pj-hw-title-${homework.week}">${homework.week}주차 과제 제출하기</h2>
+      <span class="pj-license-state" data-hw-state>확인하는 중</span>
+    </div>
+    <p class="pj-license-text">아래 ${homework.tasks.length}가지 과제를 적어 제출해 주세요. 마감은 <b>${due}</b>입니다. 제출한 내용은 운영진만 확인하고, 제출한 뒤에도 고쳐서 다시 낼 수 있습니다.</p>
+    <p class="pj-license-text pj-sign-done" data-hw-done hidden></p>
+    <form class="pj-hw-form" novalidate>
+      ${tasks}
+      <div class="pj-license-form">
+        <button type="submit" class="btn btn--accent" data-hw-submit disabled>제출하기</button>
+        <span class="pj-license-hint">적는 중인 내용은 이 기기에 임시로 저장됩니다.</span>
+      </div>
+      <p class="pj-license-error" data-hw-error role="alert" hidden></p>
+    </form>
+  </section>`;
+}
+
+// 주차 탭 하나의 내용: 목표와 체크리스트, 그 주차에 과제가 있으면 과제 제출하기. (체크 표시는 이 브라우저에만 저장됩니다)
 export function pjWeek({ no }) {
   const index = Number(no) - 1;
   const week = MONETIZATION.weeks[index];
@@ -177,6 +209,7 @@ export function pjWeek({ no }) {
       <ul class="pj-checks">${lessons}</ul>
     </div>
     <p class="pj-save-note">체크 표시는 지금 쓰는 기기의 브라우저에만 저장됩니다.</p>
+    ${(PROJECT.homework || []).filter((homework) => homework.week === index + 1).map(pjHomework).join('')}
   </div>`;
 }
 
