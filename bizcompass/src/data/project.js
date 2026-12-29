@@ -22,6 +22,7 @@ export const PROJECT = {
   ],
   // 주차별 과제 (그 주차 탭의 체크리스트 밑에 '과제 제출하기'로 나옵니다). week 는 주차 번호, due 는 마감 날짜(그날 23:59까지)입니다.
   // 참여자가 적은 내용은 데이터베이스 projectHomework/{회원 uid}/w{주차} 에 저장되고, 운영진은 관리자 페이지 신청서 목록에서 봅니다.
+  // 참여자는 여기에 직접 적는 대신 정리한 문서의 링크(url)로도 낼 수 있습니다.
   // 칸(fields)의 id 를 바꾸거나 늘리면 firebase/database.rules.example.json 의 projectHomework 규칙도 같이 고쳐 게시해야 합니다.
   homework: [
     {

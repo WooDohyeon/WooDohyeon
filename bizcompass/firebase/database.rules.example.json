@@ -188,7 +188,7 @@
             ".validate": "newData.val() === now"
           },
           "$field": {
-            ".validate": "$field.matches(/^(good|bad|retry|line|who|problem|service|price)$/) && newData.isString() && newData.val().length <= 2000"
+            ".validate": "$field.matches(/^(good|bad|retry|line|who|problem|service|price|url)$/) && newData.isString() && newData.val().length <= 2000"
           }
         },
         "$other": {

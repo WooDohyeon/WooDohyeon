@@ -345,6 +345,13 @@ function openHomework(uid, week) {
   $('admin-app-meta').textContent = `${week}주차 과제 · ${formatDate(record.updatedAt)} 제출`;
   opened = null;
   $('admin-app-image').hidden = true;
+  // 링크로 낸 과제는 링크만 보여 줍니다.
+  if (record.url) {
+    const safe = /^https?:\/\//.test(record.url);
+    $('admin-app-detail').innerHTML = `<div><dt>과제 링크</dt><dd>${safe ? `<a href="${esc(record.url)}" target="_blank" rel="noopener noreferrer">${esc(record.url)}</a>` : esc(record.url)}</dd></div>`;
+    appDialog.showModal();
+    return;
+  }
   $('admin-app-detail').innerHTML = homework.tasks.map((task) => `<div><dt>${esc(task.title)}</dt><dd>${esc(task.fields.map((field) => (task.fields.length > 1 ? `${field.label}\n${record[field.id] || '–'}` : record[field.id] || '–')).join('\n\n'))}</dd></div>`).join('');
   appDialog.showModal();
 }
