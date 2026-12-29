@@ -2507,6 +2507,81 @@ html[data-pj-ok] #pj-gate {
   color: var(--danger, #c0392b);
 }
 
+/* 주차 탭의 과제 제출하기 */
+.pj-hw {
+  margin-top: 28px;
+}
+
+.pj-hw-form {
+  display: grid;
+  gap: 16px;
+}
+
+.pj-hw-task {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.pj-hw-task legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.pj-hw-task legend + * {
+  clear: both;
+}
+
+.pj-hw-quote {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--band);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.pj-hw-field {
+  display: grid;
+  gap: 6px;
+}
+
+.pj-hw-field span {
+  display: grid;
+  gap: 2px;
+}
+
+.pj-hw-field small {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.pj-hw-field textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  font: inherit;
+  line-height: 1.6;
+  color: var(--ink);
+  resize: vertical;
+}
+
+.pj-hw-field textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
 /* 지금 할 일 카드 */
 .pj-now {
   display: grid;

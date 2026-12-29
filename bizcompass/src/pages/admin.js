@@ -1,8 +1,9 @@
 // 관리자 페이지 — 사이트의 회원 로그인과 별개로, 관리자 계정으로 따로 로그인해야 열립니다.
-import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, setMemberParticipant, deleteMember, kindOf, MEMBER_KINDS, listApplications, listBizLicenses, listProjectSigns, fetchBizLicense, listFormRequests, syncApplicationSheet, syncLicenseSheet } from '../lib/admin.js';
+import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, setMemberParticipant, deleteMember, kindOf, MEMBER_KINDS, listApplications, listBizLicenses, listProjectSigns, listProjectHomework, fetchBizLicense, listFormRequests, syncApplicationSheet, syncLicenseSheet } from '../lib/admin.js';
 import { authMessage } from '../lib/auth.js';
 import { MEMBER_TYPES } from '../data/membership.js';
 import { APPLICATION, LICENSE_SHEET } from '../data/application.js';
+import { PROJECT } from '../data/project.js';
 import { esc, icon } from '../render/util.js';
 
 const $ = (id) => document.getElementById(id);
@@ -35,7 +36,7 @@ const SELECT_TABS = new Set(['pending', 'all']);
 const requestedTab = new URLSearchParams(location.search).get('tab');
 // 구글 시트의 '다운로드' 주소로 들어오면(?file=회원uid-제출번호) 로그인한 뒤 그 파일을 바로 내려받습니다.
 let requestedFile = new URLSearchParams(location.search).get('file');
-const state = { members: [], applications: [], signs: {}, licenses: [], licQuery: '', appQuery: '', requests: [], reqQuery: '', selected: new Set(), me: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
+const state = { members: [], applications: [], signs: {}, homework: {}, licenses: [], licQuery: '', appQuery: '', requests: [], reqQuery: '', selected: new Set(), me: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
 
 function show(name) {
   Object.entries(views).forEach(([key, element]) => { element.hidden = key !== name; });
@@ -113,6 +114,11 @@ function applicationRow(item) {
   // 서명: 참여자가 운영 페이지에서 '서명 완료'를 누른 날짜
   const signedAt = member ? state.signs[member.uid] : 0;
   const signed = signedAt ? `<span class="adm-pill adm-pill--approved">완료</span><span class="adm-muted">${esc(formatDate(signedAt))}</span>` : '<span class="adm-pill adm-pill--none">미완료</span>';
+  // 과제: 참여자가 운영 페이지 주차 탭에서 낸 과제 (주차마다 '보기' 버튼)
+  const works = member ? PROJECT.homework.filter((homework) => state.homework[member.uid]?.[`w${homework.week}`]) : [];
+  const work = works.length
+    ? works.map((homework) => `<button type="button" class="adm-btn adm-btn--small" data-homework="${esc(member.uid)}" data-homework-week="${homework.week}">${homework.week}주차 보기</button>`).join('')
+    : '<span class="adm-pill adm-pill--none">미제출</span>';
   const pass = !member ? '<span class="adm-muted">탈퇴한 회원</span>'
     : `<span class="adm-pill adm-pill--${passed ? 'approved' : 'none'}">${passed ? '합격' : '미정'}</span>
        <button type="button" class="adm-btn adm-btn--small" data-pass="${esc(member.uid)}" data-pass-next="${passed ? 'off' : 'on'}"${busy ? ' disabled' : ''}>${passed ? '합격 취소' : '합격 처리'}</button>`;
@@ -123,6 +129,7 @@ function applicationRow(item) {
     <td data-label="신청일">${esc(formatDate(item.createdAt))}</td>
     <td data-label="합격"><div class="adm-biz">${pass}</div></td>
     <td data-label="서명"><div class="adm-biz">${member?.participant === true ? signed : '<span class="adm-muted">–</span>'}</div></td>
+    <td data-label="과제"><div class="adm-biz">${member?.participant === true ? work : '<span class="adm-muted">–</span>'}</div></td>
     <td class="adm-cell-action"><button type="button" class="adm-btn adm-btn--primary" data-application="${esc(item.uid)}">내용 보기</button></td>
   </tr>`;
 }
@@ -328,6 +335,20 @@ function openApplication(uid) {
   appDialog.showModal();
 }
 
+// 참여자가 낸 과제 보기: 과제마다 칸 이름과 적은 글을 보여 줍니다.
+function openHomework(uid, week) {
+  const member = state.members.find((entry) => entry.uid === uid);
+  const homework = PROJECT.homework.find((item) => String(item.week) === String(week));
+  const record = state.homework[uid]?.[`w${week}`];
+  if (!member || !homework || !record) return;
+  $('admin-app-name').textContent = member.name || '(이름 없음)';
+  $('admin-app-meta').textContent = `${week}주차 과제 · ${formatDate(record.updatedAt)} 제출`;
+  opened = null;
+  $('admin-app-image').hidden = true;
+  $('admin-app-detail').innerHTML = homework.tasks.map((task) => `<div><dt>${esc(task.title)}</dt><dd>${esc(task.fields.map((field) => (task.fields.length > 1 ? `${field.label}\n${record[field.id] || '–'}` : record[field.id] || '–')).join('\n\n'))}</dd></div>`).join('');
+  appDialog.showModal();
+}
+
 function openRequest(id) {
   const item = state.requests.find((request) => request.id === id);
   if (!item) return;
@@ -448,6 +469,11 @@ $('admin-apps-list').addEventListener('click', (event) => {
   const pass = event.target.closest('[data-pass]');
   if (pass && !pass.disabled) {
     togglePass(pass.dataset.pass, pass.dataset.passNext === 'on');
+    return;
+  }
+  const work = event.target.closest('[data-homework]');
+  if (work) {
+    openHomework(work.dataset.homework, work.dataset.homeworkWeek);
     return;
   }
   const button = event.target.closest('[data-application]');
@@ -739,6 +765,8 @@ async function load() {
     }
     // 서명 완료 표시는 못 읽어도 신청서 목록은 보여 줍니다.
     state.signs = await listProjectSigns().catch(() => ({}));
+    // 과제도 못 읽으면 '미제출'로만 보입니다.
+    state.homework = await listProjectHomework().catch(() => ({}));
     const licMessage = $('admin-lics-message');
     licMessage.hidden = true;
     try {
