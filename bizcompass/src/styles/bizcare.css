@@ -2837,6 +2837,13 @@ html[data-pj-ok] #pj-gate {
   color: var(--ink);
 }
 
+.pj-week-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
 .pj-week-list {
   margin-top: 28px;
   padding: clamp(20px, 3vw, 28px);

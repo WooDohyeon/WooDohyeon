@@ -15,10 +15,11 @@ export const PROJECT = {
   // url 에 강의 링크(https://…)를 넣으면 '강의 들어가기' 버튼이 켜집니다. 비워 두면 '링크 준비 중'으로 보입니다.
   // opensOnDay: true 면 강의 링크 버튼이 강의 날짜 0시(한국 시간)에 열립니다. 그 전에는 'M월 D일 0시 오픈'으로 꺼져 있습니다.
   // recording 에 강의 녹화본 링크(https://…)를 넣으면 '녹화본 보기' 버튼이 켜집니다. 비워 두면 '녹화본 준비 중'으로 보입니다.
+  // slides 에 강의 자료 링크(https://…)를 넣으면 대시보드 표와 그 주차 탭에 '강의 자료 보기' 버튼이 켜집니다. 비워 두면 '자료 준비 중'으로 보입니다.
   lectures: [
-    { date: '2026-12-29', time: '10:00 ~ 11:00', url: 'https://meet.google.com/zmk-mioc-jvz', recording: '' },
-    { date: '2027-01-05', time: '10:00 ~ 11:00', url: 'https://meet.google.com/hts-ymar-wtj', opensOnDay: true, recording: '' },
-    { date: '2027-01-12', time: '10:00 ~ 11:00', url: 'https://meet.google.com/exp-cgfw-jmg', opensOnDay: true, recording: '' },
+    { date: '2026-12-29', time: '10:00 ~ 11:00', url: 'https://meet.google.com/zmk-mioc-jvz', recording: '', slides: 'https://www.figma.com/deck/Jy4KbZjthONpSA0iqsouxa/%EC%88%98%EC%9D%B5%ED%99%94-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-1%EC%A3%BC%EC%B0%A8-%EA%B0%95%EC%9D%98%EC%9E%90%EB%A3%8C?node-id=3-2&viewport=-132%2C-126%2C0.68&t=Q4RlSHwcxCLvRLkT-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1' },
+    { date: '2027-01-05', time: '10:00 ~ 11:00', url: 'https://meet.google.com/hts-ymar-wtj', opensOnDay: true, recording: '', slides: '' },
+    { date: '2027-01-12', time: '10:00 ~ 11:00', url: 'https://meet.google.com/exp-cgfw-jmg', opensOnDay: true, recording: '', slides: '' },
   ],
   // 주차별 과제 (그 주차 탭의 체크리스트 밑에 '과제 제출하기'로 나옵니다). week 는 주차 번호, due 는 마감 날짜(그날 23:59까지)입니다.
   // 참여자가 적은 내용은 데이터베이스 projectHomework/{회원 uid}/w{주차} 에 저장되고, 운영진은 관리자 페이지 신청서 목록에서 봅니다.
