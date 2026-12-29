@@ -136,6 +136,10 @@ const homeworks = [...document.querySelectorAll('[data-pj-hw]')].map((section) =
   week: section.dataset.pjHw,
   form: section.querySelector('form'),
   fields: [...section.querySelectorAll('textarea')],
+  url: section.querySelector('input[name="url"]'),
+  modes: [...section.querySelectorAll('input[type="radio"]')],
+  link: section.querySelector('[data-hw-link]'),
+  tasks: section.querySelector('[data-hw-tasks]'),
   submit: section.querySelector('[data-hw-submit]'),
   state: section.querySelector('[data-hw-state]'),
   done: section.querySelector('[data-hw-done]'),
@@ -149,6 +153,15 @@ function hwError(hw, text) {
   hw.error.textContent = text;
   hw.error.hidden = !text;
 }
+
+// 제출 방법: 'form'(여기에 직접 적기) · 'link'(링크로 제출하기)
+const modeOf = (hw) => (hw.modes.find((radio) => radio.checked)?.value === 'link' ? 'link' : 'form');
+function setMode(hw, mode) {
+  hw.modes.forEach((radio) => { radio.checked = radio.value === mode; });
+  hw.link.hidden = mode !== 'link';
+  hw.tasks.hidden = mode === 'link';
+}
+const draftOf = (hw) => ({ ...Object.fromEntries(hw.fields.map((field) => [field.name, field.value])), url: hw.url.value, mode: modeOf(hw) });
 
 function showHomework(hw, record) {
   hw.record = record;
@@ -176,7 +189,10 @@ async function startHomework(uid) {
       const record = await loadHomework(uid, hw.week);
       const draft = readDraft(hw);
       // 적다 만 내용이 있으면 그것을, 없으면 낸 내용을 칸에 채웁니다.
-      hw.fields.forEach((field) => { field.value = String((draft || record || {})[field.name] || ''); });
+      const filled = draft || record || {};
+      hw.fields.forEach((field) => { field.value = String(filled[field.name] || ''); });
+      hw.url.value = String(filled.url || '');
+      setMode(hw, draft ? draft.mode : record?.url ? 'link' : 'form');
       showHomework(hw, record);
       hw.submit.disabled = false;
     } catch {
@@ -189,15 +205,23 @@ async function startHomework(uid) {
 homeworks.forEach((hw) => {
   hw.form.addEventListener('input', () => {
     hwError(hw, '');
+    setMode(hw, modeOf(hw));
     if (!homeworkUid) return;
     try {
-      localStorage.setItem(draftKey(hw), JSON.stringify(Object.fromEntries(hw.fields.map((field) => [field.name, field.value]))));
+      localStorage.setItem(draftKey(hw), JSON.stringify(draftOf(hw)));
     } catch { /* 임시 저장을 못 해도 제출은 됩니다 */ }
   });
   hw.form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!homeworkUid || hw.submit.disabled) return;
-    const empty = hw.fields.find((field) => !field.value.trim());
+    const byLink = modeOf(hw) === 'link';
+    const address = hw.url.value.trim();
+    if (byLink && !/^https?:\/\/\S+\.\S+$/.test(address)) {
+      hwError(hw, '과제 링크를 https:// 로 시작하는 주소로 적어 주세요.');
+      hw.url.focus();
+      return;
+    }
+    const empty = byLink ? null : hw.fields.find((field) => !field.value.trim());
     if (empty) {
       hwError(hw, '비어 있는 칸이 있습니다. 모든 칸을 적은 뒤 제출해 주세요.');
       empty.focus();
@@ -208,7 +232,8 @@ homeworks.forEach((hw) => {
     hw.submit.disabled = true;
     hw.submit.textContent = '제출하는 중…';
     try {
-      showHomework(hw, await saveHomework(homeworkUid, hw.week, Object.fromEntries(hw.fields.map((field) => [field.name, field.value.trim()]))));
+      // 링크로 내면 링크만, 직접 적으면 적은 글만 남습니다.
+      showHomework(hw, await saveHomework(homeworkUid, hw.week, byLink ? { url: address } : Object.fromEntries(hw.fields.map((field) => [field.name, field.value.trim()]))));
       try { localStorage.removeItem(draftKey(hw)); } catch { /* 그대로 둡니다 */ }
     } catch {
       hw.submit.textContent = label;

@@ -174,10 +174,20 @@ function pjHomework(homework) {
       <h2 id="pj-hw-title-${homework.week}">${homework.week}주차 과제 제출하기</h2>
       <span class="pj-license-state" data-hw-state>확인하는 중</span>
     </div>
-    <p class="pj-license-text">아래 ${homework.tasks.length}가지 과제를 적어 제출해 주세요. 마감은 <b>${due}</b>입니다. 제출한 내용은 운영진만 확인하고, 제출한 뒤에도 고쳐서 다시 낼 수 있습니다.</p>
+    <p class="pj-license-text">아래 ${homework.tasks.length}가지 과제를 여기에 직접 적거나, 정리한 문서의 링크로 제출해 주세요. 마감은 <b>${due}</b>입니다. 제출한 내용은 운영진만 확인하고, 제출한 뒤에도 고쳐서 다시 낼 수 있습니다.</p>
     <p class="pj-license-text pj-sign-done" data-hw-done hidden></p>
     <form class="pj-hw-form" novalidate>
-      ${tasks}
+      <div class="pj-hw-mode" role="radiogroup" aria-label="제출 방법">
+        <label><input type="radio" name="hw-mode-${homework.week}" value="form" checked /><span>여기에 직접 적기</span></label>
+        <label><input type="radio" name="hw-mode-${homework.week}" value="link" /><span>링크로 제출하기</span></label>
+      </div>
+      <div class="pj-hw-link" data-hw-link hidden>
+        <label class="pj-hw-field">
+          <span><strong>과제 링크</strong><small>과제 ${homework.tasks.map((task, order) => order + 1).join(' · ')}을 정리한 문서(구글 문서 · 노션 등)의 주소를 붙여 넣어 주세요. 운영진이 열어 볼 수 있도록 공유 설정을 확인해 주세요.</small></span>
+          <input type="url" name="url" maxlength="${HW_MAX}" placeholder="https://" inputmode="url" autocomplete="off" />
+        </label>
+      </div>
+      <div class="pj-hw-tasks" data-hw-tasks>${tasks}</div>
       <div class="pj-license-form">
         <button type="submit" class="btn btn--accent" data-hw-submit disabled>제출하기</button>
         <span class="pj-license-hint">적는 중인 내용은 이 기기에 임시로 저장됩니다.</span>

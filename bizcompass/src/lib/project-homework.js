@@ -1,5 +1,5 @@
 // 수익화 프로젝트 주차별 과제 제출 (수익화 프로젝트 운영 페이지)
-// 기록은 데이터베이스 projectHomework/{회원 uid}/w{주차} = { 칸 id: 적은 글, …, updatedAt } 입니다.
+// 기록은 데이터베이스 projectHomework/{회원 uid}/w{주차} = { 칸 id: 적은 글, …, updatedAt } 또는 링크로 낸 경우 { url, updatedAt } 입니다.
 // 본인과 운영진만 읽을 수 있고, 제출한 뒤에도 고쳐서 다시 제출할 수 있습니다. (마지막에 낸 내용만 남습니다)
 import { firebaseConfig } from './firebase-config.js';
 import { getIdToken } from './auth.js';
