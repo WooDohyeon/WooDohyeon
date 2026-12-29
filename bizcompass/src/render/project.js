@@ -122,8 +122,12 @@ export function pjLectures() {
     const button = linkButton;
     let link = button(lecture.url, '강의 들어가기', '링크 준비 중', 'btn--accent');
     // 강의 날짜 0시에 여는 링크: 처음에는 꺼진 버튼만 보이고, 날짜가 되면 src/pages/project.js 가 링크로 바꿔 보여 줍니다.
-    if (lecture.opensOnDay && link.startsWith('<a ')) {
-      link = `<button type="button" class="btn btn--line pj-lecture-btn" data-pj-lecture-wait="${esc(lecture.date)}" disabled>${month}월 ${day}일 0시 오픈</button>${link.replace('<a ', `<a data-pj-lecture-open="${esc(lecture.date)}" hidden `)}`;
+    // 여는 것과 닫는 것 모두 화면에서 버튼을 바꿔 보여 주는 방식입니다.
+    if (link.startsWith('<a ')) {
+      // 강의가 끝나는 시각(한국 시간)이 되면 링크가 닫히고 '강의 종료'로 바뀝니다. 끝나는 시각은 time 의 뒤쪽 시각입니다.
+      const end = (lecture.time.match(/(\d{1,2}:\d{2})\s*$/) || [])[1];
+      if (end) link = `${link.replace('<a ', `<a data-pj-lecture-close="${esc(lecture.date)}T${end.padStart(5, '0')}:00+09:00" `)}<button type="button" class="btn btn--line pj-lecture-btn" data-pj-lecture-closed disabled hidden>강의 종료</button>`;
+      if (lecture.opensOnDay) link = `<button type="button" class="btn btn--line pj-lecture-btn" data-pj-lecture-wait disabled>${month}월 ${day}일 0시 오픈</button>${link.replace('<a ', `<a data-pj-lecture-open="${esc(lecture.date)}" hidden `)}`;
     }
     const recording = button(lecture.recording, '녹화본 보기', '녹화본 준비 중', 'btn--line');
     return `<tr>
