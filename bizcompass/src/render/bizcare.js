@@ -1,7 +1,7 @@
 // OZ BizCare (수료생 공간) 의 공통 조각과 내용 렌더러
 import { esc, icon } from './util.js';
 import { APPLICATION } from '../data/application.js';
-import { SITE, CARE, siteHeader, companyMark, brandLogo } from './layout.js';
+import { SITE, CARE, BIZPLAN, siteHeader, companyMark, brandLogo } from './layout.js';
 import { MONETIZATION, RESEARCH, NXR_LAB, PLAN, CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_PROGRAM_RULE_ARCHIVED, CARE_ROADMAP, CARE_ROADMAP_END, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
 
 
@@ -42,7 +42,7 @@ export function careHeader({ active = '', base }) {
     name: CARE.name,
     mark: careMark(28),
     pill: '수료생 공간',
-    other: { href: base, label: SITE.name },
+    other: [{ href: base, label: SITE.name }, { href: `${base}bizplan/`, label: BIZPLAN.name }],
     links: navLinks(base, active),
     cta: APPLICATION.closed
       ? ''
@@ -62,6 +62,7 @@ export function careFooter({ base }) {
           ${navLinks(base, '')}
           <a href="${base}${CAMP_DETAIL}">수익화 프로젝트 모집</a>
           <a href="${base}">${esc(SITE.name)}</a>
+          <a href="${base}bizplan/">${esc(BIZPLAN.name)}</a>
         </nav>
       </div>
       <div class="footer-bottom">

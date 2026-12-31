@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko" data-site="bizplan">
+  <head>
+    <!--@head site="bizplan" description="예비창업패키지 · 초기창업패키지 · 모두의 창업 양식의 항목별 질문에 답하며 사업계획서 초안을 쓰는 툴. 승인된 수강생과 수료생이 이용할 수 있습니다."-->
+  </head>
+  <body data-page="plan">
+    <!--@bp-header-->
+    <main id="main" class="bp-home">
+      <!-- 첫 화면 -->
+      <section class="bp-hero">
+        <div class="wrap">
+          <h1>빈 양식 대신,<em>질문에 답하며 채웁니다</em></h1>
+          <p class="bp-hero-lead">지원사업을 고르고 아이디어를 한 줄 적으면, 공식 양식의 항목마다 무엇을 써야 할지 물어봐 드립니다.</p>
+          <form class="bp-start" id="bp-start">
+            <div class="bp-start-form"><label class="sr-only" for="bp-form">양식</label><select id="bp-form" name="form"><!--@bp-form-options--></select><i class="bp-caret" aria-hidden="true"></i></div>
+            <label class="sr-only" for="bp-idea">아이디어 한 줄</label>
+            <textarea id="bp-idea" name="idea" rows="2" maxlength="300" placeholder="<!--@bp-sample-idea-->"></textarea>
+            <div class="bp-start-foot">
+              <p id="bp-start-note">승인된 수강생 · 수료생이 쓸 수 있습니다</p>
+              <button type="submit" class="btn btn--accent">작성 시작하기</button>
+            </div>
+          </form>
+        </div>
+        <div class="wrap">
+          <div class="bp-stage" id="bp-examples">
+            <h2 class="sr-only">채운 양식 예시</h2>
+            <!--@bp-examples-->
+            <p class="bp-stage-note">이해를 돕기 위해 만든 가상의 예시입니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 작성 방법 -->
+      <section class="bp-section" id="how" aria-labelledby="how-title">
+        <div class="wrap">
+          <h2 id="how-title"><em>아이디어 한 줄</em>에서 시작합니다</h2>
+          <p class="bp-lead">가상의 예비창업자 한 명을 세워 작성 순서를 따라가 봅니다.</p>
+          <!--@bp-person-->
+          <!--@bp-steps-->
+        </div>
+      </section>
+
+      <!-- 양식 -->
+      <section class="bp-section" id="forms" aria-labelledby="forms-title">
+        <div class="wrap">
+          <div class="bp-count">
+            <p aria-hidden="true"><!--@bp-form-count--><small>개</small></p>
+            <h2 id="forms-title"><span class="sr-only"><!--@bp-form-count-->개 </span>지원사업 공식 양식의<br />항목을 그대로 옮겼습니다</h2>
+          </div>
+          <!--@bp-forms-->
+          <p class="bp-forms-note">2026년 양식 기준입니다. 새 공고에서는 항목이 바뀔 수 있으니 공고문을 함께 확인하세요.</p>
+          <div class="bp-banner">
+            <div><strong>어떤 사업에 낼지 아직 정하지 못했나요?</strong><p>창업 단계에 맞는 지원사업을 먼저 찾아보세요.</p></div>
+            <a class="btn btn--main" href="{{base}}programs/">지원사업 찾아보기</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 쓰던 AI와 함께 -->
+      <section class="bp-section" aria-labelledby="ai-title">
+        <div class="wrap">
+          <h2 id="ai-title">쓰던 AI로<br />한 번 더 다듬습니다</h2>
+          <p class="bp-lead">항목의 작성 요령과 내 답변을 담은 요청문을 만들어 드립니다. 아래는 실제로 만들어지는 요청문입니다.</p>
+          <!--@bp-ai-->
+        </div>
+      </section>
+
+      <!-- 자주 묻는 질문 -->
+      <section class="bp-section bp-section--center" id="faq" aria-labelledby="faq-title">
+        <div class="wrap">
+          <h2 id="faq-title">자주 묻는 질문</h2>
+          <!--@bp-faq-->
+        </div>
+      </section>
+
+      <section class="wrap bp-finale-wrap" aria-labelledby="finale-title">
+        <div class="bp-finale">
+          <h2 id="finale-title">첫 항목부터<br />같이 채워 봅니다</h2>
+          <p>양식을 고르고 아이디어를 한 줄 적으면 시작할 수 있습니다.</p>
+          <a class="btn btn--main" href="{{base}}bizplan/write/?form=">작성 시작하기</a>
+        </div>
+      </section>
+    </main>
+    <!--@bp-footer-->
+    <script type="module" src="/src/pages/plan.js"></script>
+  </body>
+</html>

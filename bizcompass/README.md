@@ -28,6 +28,8 @@ Vercel 프로젝트는 Root Directory 를 `bizcompass` 로 지정해 연결하�
 | `/programs/` | 정부지원사업 로드맵 | `src/data/roadmap.js` |
 | `/programs/notices/` | 지원사업 공고 | **공공데이터포털 API** (기업마당 · K-Startup) |
 | `/programs/documents/` | 준비서류 | `src/data/documents.js` |
+| `/bizplan/` | **사업계획서 작성** (별도 공간) 메인 (누구나) | `src/data/plan.js` |
+| `/bizplan/write/` | 사업계획서 작성 툴: 내 문서 · 작성 · 미리보기 (승인된 회원: 수강생 · 수료생) | Realtime Database `businessPlans/{uid}` |
 | `/references/` | 레퍼런스 | **Firebase Realtime Database** |
 | `/forms/`, `/forms/view/?id=…` | 서식 | **Firebase Storage** |
 | `/signup/`, `/login/` | 회원가입 · 로그인(내 계정) | **Firebase Authentication** + Realtime Database |
@@ -48,6 +50,7 @@ Vercel 프로젝트는 Root Directory 를 `bizcompass` 로 지정해 연결하�
 - 헤더: 두 줄입니다. 윗줄은 로고 · 지금 공간 · 다른 공간으로 가는 링크 · 로그인, 아랫줄은 메뉴와 (BizCare 만) 신청 버튼. `src/render/layout.js` 의 `siteHeader` 를 두 공간이 함께 씁니다.
 - OZ BizLab 색: 짙은 면 `#1B212B`, 강조 `#2F5BFF`(파랑), 회색 띠 `#F2F4F6` — `src/styles/main.css` 맨 위 `:root` 에서 바꿉니다.
 - OZ BizCare 색: 짙은 면 `#1B2B27`(딥 그린), 강조 `#D9481F`(코랄), 회색 띠 `#F3F4F1` — `src/styles/bizcare.css` 맨 위에서 바꿉니다. BizCare 페이지는 `<html data-site="bizcare">` 와 `<!--@head site="bizcare"-->`, `<!--@care-header-->` · `<!--@care-footer-->` 를 씁니다.
+- 사업계획서 작성 공간: 흰 바탕에 파랑 `#2F5BFF` · 남색 `#13265C`, 한 줄 헤더를 씁니다 — `src/styles/plan.css`. `<html data-site="bizplan">` 와 `<!--@head site="bizplan"-->`, `<!--@bp-header-->` · `<!--@bp-footer-->` 를 씁니다. 메인의 예시 문구는 `src/data/plan.js` 의 `PLAN_EXAMPLES` · `PLAN_SAMPLE` 입니다.
 - 폰트: Pretendard (npm 패키지로 함께 빌드)
 
 ## Firebase
@@ -186,6 +189,16 @@ Storage 의 `forms/` 폴더에 파일을 올리면 서식 페이지에 자동으
 - 위 두 가지는 **Firebase 규칙을 `firebase/` 폴더의 내용으로 게시해야** 적용됩니다. 규칙이 공개 읽기로 남아 있으면 주소를 아는 사람은 여전히 직접 받을 수 있습니다.
 - 이 저장소가 공개 상태라면 `server/references.seed.js` 와 `firebase/storage-seed/` 의 파일은 저장소에서 그대로 볼 수 있습니다.
 - 비회원에게 보여 주는 레퍼런스 개수는 `src/render/references.js` 의 `GUEST_REFERENCE_LIMIT`, 미리보기 쪽수는 `api/form-preview.js` 의 `PREVIEW_PAGES` 에서 바꿉니다.
+
+### 사업계획서 작성 툴 — `/bizplan/`
+
+메인(`/bizplan/`)은 누구나 보고, 작성(`/bizplan/write/`)은 승인된 회원(수강생 · 수료생)만 씁니다. 비회원에게는 로그인 안내, 승인 대기 회원에게는 대기 안내가 보입니다.
+
+- **배포 전에 할 일**: `firebase/database.rules.example.json` 의 `businessPlans` 규칙을 게시해야 서버에 저장됩니다. 게시하기 전에는 "이 브라우저에만 저장됨" 으로 동작합니다.
+- 문서는 작성한 본인만 읽을 수 있습니다. 관리자도 읽을 수 없고, 회원을 삭제할 때 지우기만 합니다.
+- 양식의 항목 · 질문 · 작성 요령은 `src/data/plan.js` 에 있습니다. 2026년 공식 양식을 옮긴 것이라, 새 공고가 나오면 항목이 바뀌었는지 확인해 고칩니다.
+- 툴 안에서 AI 를 부르지 않습니다. 'AI 요청문 복사' 는 답변과 작성 요령을 묶은 글을 클립보드에 담기만 합니다.
+- PDF 는 브라우저 인쇄로, Word 는 HTML 형식의 `.doc` 로 만듭니다. 제출용은 공고의 양식 파일에 옮겨 담아야 합니다.
 
 ### 관리자 페이지 — `/admin/`
 

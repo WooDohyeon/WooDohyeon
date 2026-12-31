@@ -195,6 +195,34 @@
           ".validate": false
         }
       }
+    },
+    "businessPlans": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && (root.child('users').child(auth.uid).child('status').val() === 'approved' || (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+        ".write": "auth != null && !newData.exists() && (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin')",
+        "$id": {
+          ".write": "auth != null && auth.uid === $uid && (root.child('users').child(auth.uid).child('status').val() === 'approved' || (auth.uid === 'z6QmgmZyZ7bpGPEtaXoEt7udEYG3' || root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+          ".validate": "$id.matches(/^[a-z0-9]{8,32}$/) && newData.hasChildren(['form', 'body', 'createdAt', 'updatedAt'])",
+          "form": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9-]{1,30}$/)"
+          },
+          "title": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "body": {
+            ".validate": "newData.isString() && newData.val().length <= 200000"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
