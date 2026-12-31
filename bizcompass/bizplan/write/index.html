@@ -1,16 +1,15 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-site="bizplan">
   <head>
-    <!--@head title="내 사업계획서" description="사업계획서 작성 툴" robots="noindex"-->
-    <link rel="stylesheet" href="/src/styles/plan.css" />
+    <!--@head site="bizplan" title="내 사업계획서" description="사업계획서 작성 툴" robots="noindex"-->
   </head>
   <body data-page="plan-write">
-    <!--@header active="plan"-->
+    <!--@bp-header active="write"-->
     <!-- 승인된 회원으로 확인되면 src/pages/plan-write.js 가 채웁니다. -->
     <main id="main" class="bp-main">
       <div class="wrap" id="bp-app"><p class="bp-loading" role="status">회원 정보를 확인하는 중입니다…</p></div>
     </main>
-    <!--@footer-->
+    <!--@bp-footer-->
     <script type="module" src="/src/pages/plan-write.js"></script>
   </body>
 </html>

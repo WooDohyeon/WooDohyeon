@@ -1,4 +1,4 @@
-// 사업계획서 저장 (작성 툴 /plan/write/)
+// 사업계획서 저장 (작성 툴 /bizplan/write/)
 // 기록은 데이터베이스 businessPlans/{회원 uid}/{문서 id} = { form, title, body, createdAt, updatedAt } 입니다. (body: 적은 내용의 JSON)
 // 본인만 읽고 쓸 수 있습니다. 서버에 아직 저장하지 못한 문서만 브라우저에 두고, 저장되면 브라우저에서는 지웁니다.
 import { firebaseConfig } from './firebase-config.js';

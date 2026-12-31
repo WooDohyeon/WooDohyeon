@@ -4948,3 +4948,31 @@ html[data-site='bizcare']:not([data-tier='alumni']):not([data-tier='verified']) 
   background: #ffffff;
   color: var(--ink-soft);
 }
+
+/* 중간 폭: 다른 공간 링크가 둘이라, 로고와 겹치지 않도록 공간 표시와 회원 이름을 숨깁니다. */
+@media (max-width: 859px) {
+  .site-top .site-pill {
+    display: none;
+  }
+
+  .site-top .brand--oz {
+    flex: none;
+  }
+}
+
+@media (max-width: 739px) {
+  .site-top .auth-name {
+    display: none;
+  }
+}
+
+/* 아주 좁은 화면(320px대): 로고와 로그인 · 회원가입이 한 줄에 들어가도록 줄입니다. */
+@media (max-width: 359px) {
+  .site-top .brand--oz {
+    zoom: 0.8;
+  }
+
+  .site-top .auth-join {
+    padding-inline: 10px;
+  }
+}

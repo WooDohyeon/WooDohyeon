@@ -1,5 +1,5 @@
 // 사업계획서 작성 툴 — 승인된 회원(수강생 · 수료생)만 씁니다.
-// 주소: /plan/write/ 목록 · ?form=양식 새로 만들기 · ?id=문서 작성 · ?id=문서&view=preview 미리보기
+// 주소: /bizplan/write/ 목록 · ?form=양식 새로 만들기 · ?id=문서 작성 · ?id=문서&view=preview 미리보기
 // 화면 확인은 편의이고, 저장한 내용의 실제 보호는 데이터베이스 규칙(businessPlans)이 합니다.
 import { BASE, watchAccess, gateBox } from './common.js';
 import { esc, icon } from '../render/util.js';
@@ -441,5 +441,5 @@ watchAccess(async ({ level, session }) => {
   flush(); // 로그아웃하기 직전에 쓴 내용을 이 브라우저에 남깁니다.
   Object.assign(state, { uid: '', plans: [], plan: null });
   entered = '';
-  app.innerHTML = `<div class="bp-gate">${gateBox(level, { title: '로그인하고 사업계획서를 써 보세요', text: '승인된 수강생과 수료생이 이용할 수 있습니다.' })}<p><a href="${BASE}plan/">작성 툴 소개 보기</a></p></div>`;
+  app.innerHTML = `<div class="bp-gate">${gateBox(level, { title: '로그인하고 사업계획서를 써 보세요', text: '승인된 수강생과 수료생이 이용할 수 있습니다.' })}<p><a href="${BASE}bizplan/">작성 툴 소개 보기</a></p></div>`;
 });

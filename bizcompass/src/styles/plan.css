@@ -1,4 +1,18 @@
-/* 사업계획서 작성 툴 (/plan/, /plan/write/). 색 · 버튼 · 입력칸은 main.css 를 따릅니다. */
+/* OZ BizPlan (사업계획서 작성 툴 공간, /bizplan/) — 버튼 · 입력칸은 main.css 를 따르고 색만 덧씌웁니다.
+   - second #241F33 : 첫 화면 (짙은 보라)
+   - accent #6B3FD4 : 버튼 · 강조 (보라) */
+:root[data-site='bizplan'] {
+  --band: #f4f3f7;
+  --second: #241f33;
+  --second-2: #322b45;
+  --on-second-soft: #bfb8cf;
+  --accent: #6b3fd4;
+  --accent-soft: #c9b3ff;
+  --ink: #211d2b;
+  --ink-soft: #55505f;
+  --ink-faint: #736d7e;
+  --line: #e7e4ec;
+}
 
 /* ── 메인: 첫 화면 입력 상자 ── */
 .bp-start {

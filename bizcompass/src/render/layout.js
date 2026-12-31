@@ -15,15 +15,23 @@ export const CARE = {
   footer: '수료 후에도 창업의 곁을 지키는 수료생 공간',
 };
 
+// OZ BizPlan: 사업계획서 작성 툴 공간 (/bizplan/). 메뉴와 조각은 render/plan.js 에 있습니다.
+export const BIZPLAN = {
+  name: 'OZ BizPlan',
+  tagline: '질문에 답하며 쓰는 사업계획서',
+  description: '공식 양식의 항목별 질문에 답하며 사업계획서 초안을 쓰는 툴. 승인된 수강생과 수료생이 이용할 수 있습니다.',
+  footer: '질문에 답하며 쓰는 사업계획서 작성 공간',
+};
+
 export const NAV = [
   { id: 'programs', label: '정부지원사업', path: 'programs/' },
-  { id: 'plan', label: '사업계획서', path: 'plan/' },
   { id: 'references', label: '레퍼런스', path: 'references/' },
   { id: 'forms', label: '서식', path: 'forms/' },
   { id: 'insights', label: '인사이트', path: 'insights/' },
   // soon: 아직 열지 않은 메뉴. 누르면 '추후 오픈 예정' 안내가 뜹니다. 연결할 때는 soon 을 지우고 path 를 넣으면 됩니다.
   // switch: 다른 공간으로 넘어가는 메뉴. 다른 메뉴와 달리 네모 박스로 강조합니다.
   { id: 'bizcare', label: 'OZ BizCare', note: '수료생 공간', path: 'bizcare/', switch: true },
+  { id: 'bizplan', label: 'OZ BizPlan', note: '사업계획서 작성', path: 'bizplan/', switch: true },
 ];
 
 // 상단 메뉴에는 넣지 않고(윗줄의 공간 이동 링크로 따로 보여 줍니다) 바닥글에만 넣는 메뉴: switch
@@ -33,7 +41,7 @@ function navItem(item, base, active) {
 }
 
 /**
- * 두 줄 헤더 (OZ BizLab · OZ BizCare 공용)
+ * 두 줄 헤더 (OZ BizLab · OZ BizCare · OZ BizPlan 공용)
  * - 윗줄: 로고 · 지금 공간 · 다른 공간으로 가는 링크 · 로그인
  * - 아랫줄: 메뉴 · (있으면) 신청 버튼
  */
@@ -46,7 +54,7 @@ export function siteHeader({ base, home, name, mark, pill, other, links, cta = '
     <div class="wrap">
       <a class="brand brand--oz" href="${home}" aria-label="${name} 홈">${brandLogo(base, name)}</a>
       <span class="site-pill">${pill}</span>
-      <a class="site-other" href="${other.href}">${other.label}</a>
+      ${other.map((item) => `<a class="site-other" href="${item.href}">${item.label}</a>`).join('')}
       <div class="site-auth" data-auth>
         <a class="auth-link" href="${base}login/">${icon('user', 18)}<span>로그인</span></a>
         <a class="auth-join" href="${base}signup/">회원가입</a>
@@ -68,8 +76,10 @@ const googleTag = `<script async src="https://www.googletagmanager.com/gtm.js?id
 
 export function head({ title = '', description, robots = '', site = '', analytics = '', base }) {
   // site="bizcare" 이면 OZ BizCare 이름 · 색상 · 스타일을 씁니다. (<html data-site="bizcare"> 와 함께)
+  // site="bizplan" 은 OZ BizPlan 입니다. (<html data-site="bizplan"> 와 함께)
   const care = site === 'bizcare';
-  const brand = care ? CARE : SITE;
+  const plan = site === 'bizplan';
+  const brand = care ? CARE : plan ? BIZPLAN : SITE;
   description ??= brand.description;
   const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
   return `<meta charset="utf-8" />
@@ -86,7 +96,8 @@ export function head({ title = '', description, robots = '', site = '', analytic
     <link rel="icon" type="image/svg+xml" href="${base}favicon.svg" />
     <script>try{var h=JSON.parse(localStorage.getItem('bizcompass.auth')||'null');if(h&&h.status==='approved')document.documentElement.setAttribute('data-member','');document.documentElement.setAttribute('data-tier',(h&&h.tier)||'guest')}catch(e){}</script>
     <link rel="stylesheet" href="/src/styles/main.css" />${care ? `
-    <link rel="stylesheet" href="/src/styles/bizcare.css" />` : ''}${analytics === 'off' ? '' : `
+    <link rel="stylesheet" href="/src/styles/bizcare.css" />` : ''}${plan ? `
+    <link rel="stylesheet" href="/src/styles/plan.css" />` : ''}${analytics === 'off' ? '' : `
     ${googleTag}`}`;
 }
 
@@ -98,7 +109,7 @@ export function header({ active = '', base }) {
     name: SITE.name,
     mark: brandMark(28),
     pill: '수강생 공간',
-    other: { href: `${base}bizcare/`, label: CARE.name },
+    other: [{ href: `${base}bizcare/`, label: CARE.name }, { href: `${base}bizplan/`, label: BIZPLAN.name }],
     links,
   });
 }
