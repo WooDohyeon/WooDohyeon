@@ -41,7 +41,7 @@ function open(program) {
       <div><dt>${icon('spark', 18)} 규모</dt><dd>${list(detail.scale)}</dd></div>
       <div><dt>${icon('check', 18)} 자격 조건</dt><dd>${list(detail.conditions)}</dd></div>
     </dl>
-    <p class="program-note">일정과 지원 내용은 회차마다 달라질 수 있습니다. 신청 전 원문 공고를 꼭 확인해 주세요.</p>
+    <p class="program-note">일정과 지원 내용은 예정 사항이라 달라질 수 있습니다. 신청 전 사업별 공고를 꼭 확인해 주세요.</p>
     <div class="gate-actions">
       ${buttons}
       <button type="button" class="btn" data-modal-close>닫기</button>
