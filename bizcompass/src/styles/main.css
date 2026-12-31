@@ -4896,10 +4896,6 @@ html[data-site='bizcare']:not([data-tier='alumni']):not([data-tier='verified']) 
 }
 
 /* 정부지원사업 로드맵 밑의 인사이트 바로가기 */
-.roadmap-insights {
-  padding-bottom: 0;
-}
-
 .roadmap-insights-box {
   display: flex;
   flex-wrap: wrap;
