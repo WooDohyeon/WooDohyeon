@@ -887,61 +887,41 @@ a:hover > .dest-more .icon {
   transform: translateX(5px);
 }
 
-/* ── 로드맵 ───────────────────────────────────────────────── */
-.roadmap-periods {
-  display: none;
+/* ── 로드맵: 공고 예정 달별 주요 사업 목록 ─────────────────── */
+.plan-filters {
+  margin-bottom: 8px;
 }
 
-.roadmap-stages {
-  display: grid;
-  gap: 14px;
+.plan-group {
+  margin-top: 28px;
 }
 
-.stage {
+.plan-group h3 {
   display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 22px;
-  border: var(--border);
-  border-radius: var(--radius);
-  background: var(--main);
-  color: var(--ink);
-}
-
-.stage-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.stage-number {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 48px;
-  height: 48px;
-  border: var(--border);
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.stage-head h3 {
+  align-items: baseline;
+  gap: 8px;
   font-size: 1.3125rem;
 }
 
-.stage-head p {
+.plan-group h3 small {
   font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--ink-soft);
+  font-weight: 700;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
 }
 
-.stage-programs,
-.tips-flow {
+.plan-list {
   display: grid;
-  gap: 8px;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.plan-list > li {
+  display: flex;
+}
+
+.plan-list > li[hidden] {
+  display: none;
 }
 
 .program {
@@ -949,10 +929,10 @@ a:hover > .dest-more .icon {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 14px 16px;
+  padding: 16px 18px;
   border: var(--border);
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--main);
 }
 
 .program strong {
@@ -963,6 +943,17 @@ a:hover > .dest-more .icon {
 
 .program span {
   font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.program .program-budget {
+  margin-top: 8px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.roadmap-empty {
+  margin-top: 28px;
   color: var(--ink-soft);
 }
 
@@ -995,56 +986,8 @@ button.program.is-detail:hover span {
   color: var(--on-accent);
 }
 
-.program.is-linked {
-  padding-right: 44px;
-  transition: background-color 0.16s ease;
-}
-
-.program.is-linked:hover,
-.program.is-linked:hover span {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.program.is-linked .icon {
-  position: absolute;
-  top: 16px;
-  right: 14px;
-}
-
-.tips {
-  display: grid;
-  gap: 18px;
-  margin-top: 14px;
-  padding: 22px;
-  border: var(--border);
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.tips-head h3 {
-  font-size: 1.3125rem;
-}
-
-.tips-head p {
-  margin-top: 2px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--on-accent) 82%, transparent);
-}
-
-.tips .program {
-  background: var(--main);
-  color: var(--ink);
-}
-
-.tips-flow li {
-  position: relative;
-}
-
 .roadmap-note {
-  margin-top: 20px;
+  margin-top: 28px;
   font-size: 0.875rem;
   font-weight: 500;
 }
@@ -4189,23 +4132,8 @@ a.download-btn:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .roadmap-stages {
+  .plan-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .tips-flow {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 28px;
-  }
-
-  .tips-flow li + li::before {
-    content: '→';
-    position: absolute;
-    left: -22px;
-    top: 50%;
-    translate: 0 -50%;
-    color: var(--on-accent);
-    font-weight: 800;
   }
 
   .type-tiles {
@@ -4287,38 +4215,11 @@ a.download-btn:hover {
     border-bottom: 1px solid var(--line);
   }
 
-  .tips {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    align-items: center;
-    gap: 28px;
-  }
 }
 
 @media (min-width: 1100px) {
-  .roadmap-stages {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .roadmap-periods {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 14px;
-  }
-
-  .roadmap-periods span {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 0.9375rem;
-    font-weight: 800;
-  }
-
-  .roadmap-periods span::after {
-    content: '';
-    flex: 1;
-    height: 0;
-    border-top: 1.5px dashed currentColor;
+  .plan-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .ref-grid {

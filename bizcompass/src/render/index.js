@@ -17,7 +17,7 @@ import { careHeader, careFooter, careMark, careRuler, careHeroCard, careProgramR
 
 function stats() {
   const items = [
-    { value: ROADMAP_PROGRAM_COUNT, unit: '개', label: '단계별 지원사업' },
+    { value: ROADMAP_PROGRAM_COUNT, unit: '개', label: '2027 주요 지원사업' },
     { value: referenceCount(), unit: '곳', label: '실무 레퍼런스' },
     { value: COMMON_DOCS.length, unit: '종', label: '공통 준비서류' },
     { value: FORM_CATALOG.length, unit: '종', label: '실무 서식' },
