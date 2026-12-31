@@ -61,6 +61,8 @@ Vercel 프로젝트는 Root Directory 를 `bizcompass` 로 지정해 연결하�
 
 `sheetsData/sheetsData` 경로의 구글 시트 데이터를 읽습니다. 시트를 고치면 1분 안에 사이트에 반영됩니다.
 
+쓰기는 규칙으로 모두 막혀 있습니다(`".write": false`). 시트의 Apps Script(`sendDataToFirebase`)만 Firebase 프로젝트 관리 계정의 토큰(`ScriptApp.getOAuthToken()`)으로 규칙과 관계없이 씁니다. 그래서 스크립트와 트리거는 관리 계정으로 실행해야 하고, `appsscript.json` 의 `oauthScopes` 에 `userinfo.email` 과 `firebase.database` 가 있어야 합니다. 빠지면 401 오류가 납니다.
+
 전체 목록은 **승인된 회원만** 받을 수 있습니다. 데이터베이스 규칙이 승인된 회원에게만 읽기를 허용하고, 사이트는 서버 함수(`/api/references/`)가 로그인한 회원의 토큰으로 읽어 내려 줍니다. 페이지에는 상위 4곳과 개수만 들어 있습니다. (빌드할 때 `server/references.seed.js` 에서 가져옵니다.)
 
 | 서비스 명 | 카테고리 | 링크 | 설명 (선택) |
@@ -158,7 +160,7 @@ Storage 의 `forms/` 폴더에 파일을 올리면 서식 페이지에 자동으
 1. Firebase 콘솔 → Authentication → **시작하기** → 로그인 방법에서 **이메일/비밀번호** 사용 설정
 2. Realtime Database → 규칙에 `firebase/database.rules.example.json` 의 `users` 부분을 반영
    - 맨 위에 `".read": true` 가 있으면 반드시 지우고, 공개할 경로(`sheetsData`)에만 읽기를 허용해야 합니다. 위쪽 규칙이 열려 있으면 회원 정보가 누구에게나 보입니다.
-   - `sheetsData` 에 쓰기 규칙이 있었다면 그대로 두세요. (구글 시트 동기화가 그 규칙으로 쓰고 있을 수 있습니다.)
+   - `sheetsData` 의 쓰기는 `false` 로 둡니다. 열어 두면 로그인하지 않은 사람도 목록을 바꿀 수 있습니다. (구글 시트 동기화는 관리 계정의 토큰으로 쓰므로 막히지 않습니다.)
 
 동작 방식:
 
@@ -194,7 +196,7 @@ Storage 의 `forms/` 폴더에 파일을 올리면 서식 페이지에 자동으
 
 메인(`/bizplan/`)은 누구나 보고, 작성(`/bizplan/write/`)은 승인된 회원(수강생 · 수료생)만 씁니다. 비회원에게는 로그인 안내, 승인 대기 회원에게는 대기 안내가 보입니다.
 
-- **배포 전에 할 일**: `firebase/database.rules.example.json` 의 `businessPlans` 규칙을 게시해야 서버에 저장됩니다. 게시하기 전에는 "이 브라우저에만 저장됨" 으로 동작합니다.
+- 서버에 저장하려면 `firebase/database.rules.example.json` 의 `businessPlans` 규칙이 게시되어 있어야 합니다. (운영에는 게시됨) 규칙이 없으면 "이 브라우저에만 저장됨" 으로 동작합니다.
 - 문서는 작성한 본인만 읽을 수 있습니다. 관리자도 읽을 수 없고, 회원을 삭제할 때 지우기만 합니다.
 - 양식의 항목 · 질문 · 작성 요령은 `src/data/plan.js` 에 있습니다. 2026년 공식 양식을 옮긴 것이라, 새 공고가 나오면 항목이 바뀌었는지 확인해 고칩니다.
 - 툴 안에서 AI 를 부르지 않습니다. 'AI 요청문 복사' 는 답변과 작성 요령을 묶은 글을 클립보드에 담기만 합니다.
