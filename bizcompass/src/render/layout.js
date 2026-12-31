@@ -28,10 +28,10 @@ export const NAV = [
   { id: 'references', label: '레퍼런스', path: 'references/' },
   { id: 'forms', label: '서식', path: 'forms/' },
   { id: 'insights', label: '인사이트', path: 'insights/' },
+  { id: 'bizplan', label: '사업계획서 작성', path: 'bizplan/' },
   // soon: 아직 열지 않은 메뉴. 누르면 '추후 오픈 예정' 안내가 뜹니다. 연결할 때는 soon 을 지우고 path 를 넣으면 됩니다.
   // switch: 다른 공간으로 넘어가는 메뉴. 다른 메뉴와 달리 네모 박스로 강조합니다.
   { id: 'bizcare', label: 'OZ BizCare', note: '수료생 공간', path: 'bizcare/', switch: true },
-  { id: 'bizplan', label: '사업계획서 작성', note: '수강생 · 수료생 공간', path: 'bizplan/', switch: true },
 ];
 
 // 상단 메뉴에는 넣지 않고(윗줄의 공간 이동 링크로 따로 보여 줍니다) 바닥글에만 넣는 메뉴: switch
@@ -54,7 +54,7 @@ export function siteHeader({ base, home, name, mark, pill, other, links, cta = '
     <div class="wrap">
       <a class="brand brand--oz" href="${home}" aria-label="${name} 홈">${brandLogo(base, name)}</a>
       <span class="site-pill">${pill}</span>
-      ${other.map((item) => `<a class="site-other" href="${item.href}">${item.label}</a>`).join('')}
+      <a class="site-other" href="${other.href}">${other.label}</a>
       <div class="site-auth" data-auth>
         <a class="auth-link" href="${base}login/">${icon('user', 18)}<span>로그인</span></a>
         <a class="auth-join" href="${base}signup/">회원가입</a>
@@ -109,7 +109,7 @@ export function header({ active = '', base }) {
     name: SITE.name,
     mark: brandMark(28),
     pill: '수강생 공간',
-    other: [{ href: `${base}bizcare/`, label: CARE.name }, { href: `${base}bizplan/`, label: BIZPLAN.name }],
+    other: { href: `${base}bizcare/`, label: CARE.name },
     links,
   });
 }
