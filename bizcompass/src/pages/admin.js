@@ -21,6 +21,8 @@ const menuButton = $('admin-menu');
 const TABS = {
   // 대시보드: 처리할 일과 방문 통계 (첫 화면)
   dashboard: { title: '대시보드', icon: 'spark', view: 'dash' },
+  // 방문 통계: 구글 애널리틱스 자료 전체
+  visits: { title: '방문 통계', icon: 'search', view: 'visits' },
   pending: { title: '가입 대기', icon: 'clock', card: '가입 대기 처리', text: '회원가입이 끝난 계정을 확인하고 이용 권한을 부여합니다.', empty: '가입 대기 중인 계정이 없습니다.' },
   approved: { title: '승인된 회원', icon: 'userCheck', card: '승인된 회원', text: '이용 권한이 부여된 계정입니다. 필요하면 승인을 취소할 수 있습니다.', empty: '승인된 회원이 없습니다.' },
   all: { title: '전체 회원', icon: 'users', card: '전체 회원', text: '가입한 모든 계정을 한곳에서 확인합니다.', empty: '아직 가입한 회원이 없습니다.' },
@@ -271,24 +273,26 @@ function visitsGuide(stats) {
   return `<div class="adm-guide"><strong>구글 애널리틱스가 아직 연결되지 않았습니다.</strong><ol>${steps.map((step) => `<li>${step}</li>`).join('')}</ol>${account}</div>`;
 }
 
+// 방문 통계를 그립니다. 대시보드에는 최근 7일 요약만, '방문 통계' 화면에는 전체를 보여 줍니다.
 function renderVisits() {
-  const box = $('admin-dash-visits');
   const stats = state.visits;
-  if (!stats) { box.innerHTML = '<p class="adm-empty">방문 통계를 불러오는 중입니다…</p>'; return; }
-  if (stats.error) { box.innerHTML = `<p class="adm-alert">${esc(stats.error)}</p>`; return; }
-  if (!stats.ready) { box.innerHTML = visitsGuide(stats); return; }
+  const fill = (html, summary = html) => { $('admin-visits').innerHTML = html; $('admin-dash-visits').innerHTML = summary; };
+  if (!stats) return fill('<p class="adm-empty">방문 통계를 불러오는 중입니다…</p>');
+  if (stats.error) return fill(`<p class="adm-alert">${esc(stats.error)}</p>`);
+  if (!stats.ready) return fill(visitsGuide(stats), '<p class="adm-empty">구글 애널리틱스가 아직 연결되지 않았습니다. ‘자세히 보기’에서 연결 방법을 확인해 주세요.</p>');
   const kpis = [
     { label: '방문자', unit: '명', data: stats.totals.users },
     { label: '새 방문자', unit: '명', data: stats.totals.newUsers },
     { label: '방문 횟수', unit: '회', data: stats.totals.sessions },
     { label: '페이지 조회', unit: '회', data: stats.totals.views },
   ];
+  const summary = `<div class="adm-kpis">${kpis.map((kpi) => `<div class="adm-kpi"><span>${kpi.label}</span><strong>${count(kpi.data.value)}<small>${kpi.unit}</small></strong>${change(kpi.data)}</div>`).join('')}</div>`;
   const pages = stats.pages.map((page) => `<li><span class="adm-clip">${esc(page.path)}</span><strong>${count(page.views)}</strong><em>${count(page.users)}</em></li>`).join('');
   const most = Math.max(...stats.channels.map((item) => item.sessions), 1);
   const channels = stats.channels.map((item) => `<li><span>${esc(CHANNELS[item.name] || item.name)}</span><i><b style="width:${(item.sessions / most) * 100}%"></b></i><strong>${count(item.sessions)}</strong></li>`).join('');
-  box.innerHTML = `
+  return fill(`
     <h4 class="adm-dash-title">최근 7일</h4>
-    <div class="adm-kpis">${kpis.map((kpi) => `<div class="adm-kpi"><span>${kpi.label}</span><strong>${count(kpi.data.value)}<small>${kpi.unit}</small></strong>${change(kpi.data)}</div>`).join('')}</div>
+    ${summary}
     <h4 class="adm-dash-title">날짜별 방문자 <small>최근 28일</small></h4>
     ${dailyChart(stats.daily)}
     <div class="adm-dash-cols">
@@ -300,7 +304,7 @@ function renderVisits() {
         <h4 class="adm-dash-title">들어온 경로 <small>최근 28일 · 방문 횟수</small></h4>
         ${channels ? `<ul class="adm-channels">${channels}</ul>` : '<p class="adm-empty">아직 자료가 없습니다.</p>'}
       </div>
-    </div>`;
+    </div>`, summary);
 }
 
 function renderDashboard() {
@@ -314,7 +318,7 @@ function loadVisits() {
   fetchVisitStats()
     .then((stats) => { state.visits = stats; })
     .catch(() => { state.visits = { error: '방문 통계를 불러오지 못했습니다. 새로고침을 눌러 다시 시도해 주세요.' }; })
-    .finally(() => { if (state.tab === 'dashboard') renderVisits(); });
+    .finally(renderVisits);
 }
 
 const won = (value) => `${Number(value || 0).toLocaleString('ko-KR')}원`;
@@ -621,6 +625,7 @@ function render() {
   $('admin-reqs-view').hidden = tab.view !== 'reqs';
   $('admin-lics-view').hidden = tab.view !== 'lics';
   $('admin-dash-view').hidden = tab.view !== 'dash';
+  $('admin-visits-view').hidden = tab.view !== 'visits';
   const licBadge = $('admin-nav-licenses');
   const licCount = state.licenses.length;
   licBadge.textContent = String(licCount);
@@ -644,6 +649,7 @@ function render() {
 
   if (tab.view) {
     if (tab.view === 'dash') renderDashboard();
+    else if (tab.view === 'visits') renderVisits();
     else if (tab.view === 'apps') renderApplications();
     else if (tab.view === 'lics') renderLicenses();
     else renderRequests();
@@ -1004,7 +1010,7 @@ document.querySelector('.adm-nav').addEventListener('click', (event) => {
   const item = event.target.closest('[data-tab]');
   if (item) setTab(item.dataset.tab);
 });
-$('admin-dash-todo').addEventListener('click', (event) => {
+$('admin-dash-view').addEventListener('click', (event) => {
   const item = event.target.closest('[data-tab]');
   if (item) setTab(item.dataset.tab);
 });
