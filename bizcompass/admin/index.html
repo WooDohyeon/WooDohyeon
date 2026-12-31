@@ -53,6 +53,7 @@
 
         <nav class="adm-nav">
           <button type="button" class="adm-nav-item" data-tab="dashboard"><!--@icon name="spark" size="18"--><span>대시보드</span></button>
+          <button type="button" class="adm-nav-item" data-tab="visits"><!--@icon name="search" size="18"--><span>방문 통계</span></button>
 
           <p class="adm-nav-label">회원</p>
           <button type="button" class="adm-nav-item" data-tab="pending"><!--@icon name="clock" size="18"--><span>가입 대기</span><b class="adm-badge" id="admin-nav-pending" hidden>0</b></button>
@@ -106,13 +107,25 @@
               <div class="adm-card-head adm-card-head--row">
                 <div>
                   <h3>방문 통계</h3>
-                  <p>구글 애널리틱스 기준입니다. 어제까지의 자료이며 오늘 방문은 포함되지 않습니다.</p>
+                  <p>구글 애널리틱스 기준 최근 7일 요약입니다. 어제까지의 자료입니다.</p>
                 </div>
-                <a class="adm-btn" href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer"><!--@icon name="external" size="16"--><span>GA 열기</span></a>
+                <button type="button" class="adm-btn" data-tab="visits"><span>자세히 보기</span><!--@icon name="arrow" size="16"--></button>
               </div>
               <div id="admin-dash-visits" aria-live="polite"></div>
             </section>
           </div>
+
+          <!-- 방문 통계: 구글 애널리틱스 자료 전체 -->
+          <section class="adm-card" id="admin-visits-view" hidden>
+            <div class="adm-card-head adm-card-head--row">
+              <div>
+                <h3>방문 통계</h3>
+                <p>구글 애널리틱스 기준입니다. 어제까지의 자료이며 오늘 방문은 포함되지 않습니다.</p>
+              </div>
+              <a class="adm-btn" href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer"><!--@icon name="external" size="16"--><span>GA 열기</span></a>
+            </div>
+            <div id="admin-visits" aria-live="polite"></div>
+          </section>
 
           <div id="admin-members-view">
           <div class="adm-card adm-stats" id="admin-stats" role="group" aria-label="회원 현황"></div>
