@@ -68,6 +68,8 @@ export async function deleteMember(request, uid) {
     await db(`projectSigns/${uid}.json`, { method: 'DELETE' });
     // 주차별 과제 제출 내용 (없어도 됩니다)
     await db(`projectHomework/${uid}.json`, { method: 'DELETE' });
+    // 사업계획서 작성 툴에 저장한 문서 (없어도 됩니다)
+    await db(`businessPlans/${uid}.json`, { method: 'DELETE' });
     await removeMemberRows(APPLICATION.program, uid);
     // 사업자등록증을 낸 회원만 파일과 제출 기록을 지웁니다.
     const license = await db(`bizLicenses/${uid}.json`);

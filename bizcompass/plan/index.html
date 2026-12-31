@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <!--@head title="사업계획서 작성" description="예비창업패키지 · 초기창업패키지 · 모두의 창업 양식의 항목별 질문에 답하며 사업계획서 초안을 쓰는 툴. 승인된 수강생과 수료생이 이용할 수 있습니다."-->
+    <link rel="stylesheet" href="/src/styles/plan.css" />
+  </head>
+  <body data-page="plan">
+    <!--@header active="plan"-->
+    <main id="main">
+      <!-- 첫 화면 -->
+      <section class="hero bp-hero">
+        <div class="wrap">
+          <h1>빈 양식 앞에서 멈추지 않게,<em>질문에 답하며 쓰는 사업계획서</em></h1>
+          <p class="hero-lead">지원할 사업을 고르고 아이디어를 한 줄 적어 보세요. 공식 양식의 항목마다 무엇을 써야 할지 물어봐 드립니다.</p>
+          <form class="bp-start" id="bp-start">
+            <div class="bp-start-form">
+              <label for="bp-form">양식</label>
+              <div class="select"><select id="bp-form" name="form"><!--@bp-form-options--></select></div>
+            </div>
+            <div class="bp-start-idea">
+              <label for="bp-idea">아이디어 한 줄</label>
+              <textarea id="bp-idea" name="idea" rows="2" maxlength="300" placeholder="예: <!--@bp-sample-idea-->"></textarea>
+            </div>
+            <button type="submit" class="btn btn--accent">작성 시작하기</button>
+          </form>
+          <p class="bp-start-note" id="bp-start-note">승인된 수강생 · 수료생이 이용할 수 있습니다. 적은 아이디어는 로그인한 뒤에도 이어집니다.</p>
+        </div>
+      </section>
+
+      <!-- 예시 -->
+      <section class="section" aria-labelledby="sample-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div><h2 id="sample-title">짧게 답해도 양식의 꼴이 잡힙니다</h2></div>
+            <p>내가 답한 말을 그대로 살려 항목별로 정리합니다. 아래는 가상의 카페 재고 앱으로 만든 예시입니다.</p>
+          </div>
+          <!--@bp-sample-->
+        </div>
+      </section>
+
+      <!-- 순서 -->
+      <section class="section section--line" aria-labelledby="steps-title">
+        <div class="wrap">
+          <div class="section-head"><div><h2 id="steps-title">양식 고르기부터 파일 받기까지</h2></div></div>
+          <!--@bp-steps-->
+        </div>
+      </section>
+
+      <!-- 양식 -->
+      <section class="section" id="forms" aria-labelledby="forms-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div><h2 id="forms-title">지금 쓸 수 있는 양식 <!--@bp-form-count-->개</h2></div>
+            <p>2026년 공식 양식의 항목을 옮겼습니다. 새 공고에서는 항목이 바뀔 수 있으니 공고문을 함께 확인하세요.</p>
+          </div>
+          <!--@bp-forms-->
+          <p class="bp-forms-more">어떤 사업에 낼지 아직 정하지 않았다면 <a href="{{base}}programs/">지원사업 로드맵</a>에서 내 단계에 맞는 사업을 먼저 찾아보세요.</p>
+        </div>
+      </section>
+
+      <!-- 자주 묻는 질문 -->
+      <section class="section section--line" aria-labelledby="faq-title">
+        <div class="wrap bp-narrow">
+          <div class="section-head"><div><h2 id="faq-title">자주 묻는 질문</h2></div></div>
+          <!--@bp-faq-->
+        </div>
+      </section>
+    </main>
+    <!--@footer-->
+    <script type="module" src="/src/pages/plan.js"></script>
+  </body>
+</html>

@@ -17,6 +17,7 @@ export const CARE = {
 
 export const NAV = [
   { id: 'programs', label: '정부지원사업', path: 'programs/' },
+  { id: 'plan', label: '사업계획서', path: 'plan/' },
   { id: 'references', label: '레퍼런스', path: 'references/' },
   { id: 'forms', label: '서식', path: 'forms/' },
   { id: 'insights', label: '인사이트', path: 'insights/' },
