@@ -925,3 +925,259 @@ button.adm-stat[aria-pressed='true'] {
     padding-right: 0;
   }
 }
+
+/* ── 대시보드 ─────────────────────────────────────────── */
+.adm-dash {
+  display: grid;
+  gap: 16px;
+}
+
+.adm-card-head--row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.adm-todo,
+.adm-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.adm-todo-item,
+.adm-kpi {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--adm-line);
+  border-radius: 10px;
+  background: var(--adm-bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.adm-todo-item {
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.adm-todo-item:hover {
+  background: var(--adm-soft);
+}
+
+.adm-todo-item.is-alert {
+  border-color: var(--accent);
+  background: var(--adm-tint);
+  color: var(--adm-tint-ink);
+}
+
+.adm-todo-item strong,
+.adm-kpi strong {
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-todo-item small,
+.adm-kpi small {
+  margin-left: 3px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.adm-todo-item em,
+.adm-kpi-change {
+  font-style: normal;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.adm-todo-item.is-alert em {
+  color: inherit;
+}
+
+.adm-kpi-change.is-up {
+  color: #14804a;
+}
+
+.adm-kpi-change.is-down {
+  color: #b42318;
+}
+
+.adm-dash-title {
+  margin-top: 24px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.adm-dash-title small {
+  margin-left: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.adm-chart {
+  margin-top: 12px;
+}
+
+.adm-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 140px;
+  padding: 0;
+  border-bottom: 1px solid var(--adm-line);
+  list-style: none;
+}
+
+.adm-bars li {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  min-width: 0;
+  height: 100%;
+}
+
+.adm-bars li span {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+  opacity: 0.85;
+}
+
+.adm-bars li:hover span {
+  opacity: 1;
+}
+
+.adm-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-dash-cols {
+  display: grid;
+  gap: 0 28px;
+}
+
+.adm-dash-cols > div {
+  min-width: 0;
+}
+
+.adm-pages {
+  margin-top: 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.adm-pages li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 56px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--adm-line);
+}
+
+.adm-pages li > :not(:first-child) {
+  text-align: right;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-pages em {
+  color: var(--ink-soft);
+}
+
+.adm-pages .adm-pages-head,
+.adm-pages .adm-pages-head em {
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.adm-pages .adm-pages-head strong {
+  font-weight: 600;
+}
+
+.adm-channels {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.adm-channels li {
+  display: grid;
+  grid-template-columns: minmax(84px, 0.6fr) 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.adm-channels i {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--adm-soft);
+  overflow: hidden;
+}
+
+.adm-channels i b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.adm-channels strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-guide {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px dashed var(--adm-line);
+  border-radius: 10px;
+  font-size: 0.875rem;
+}
+
+.adm-guide ol {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding-left: 20px;
+  list-style: decimal;
+  color: var(--ink-soft);
+}
+
+.adm-guide code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--adm-soft);
+  font-size: 0.8125rem;
+  word-break: break-all;
+}
+
+.adm-guide-account {
+  margin-top: 12px;
+}
+
+@media (min-width: 900px) {
+  .adm-dash-cols {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}

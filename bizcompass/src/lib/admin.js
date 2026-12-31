@@ -154,6 +154,17 @@ export async function fetchBizLicense(uid, id) {
   return response.blob();
 }
 
+/**
+ * 구글 애널리틱스 방문 통계 (관리자 대시보드).
+ * 연결되어 있으면 { ready: true, totals, daily, pages, channels }, 설정이 덜 되었으면 { ready: false, reason, account } 입니다.
+ */
+export async function fetchVisitStats() {
+  const token = await currentToken();
+  const response = await fetch(`${import.meta.env.BASE_URL}api/signup/?stats=ga`, { method: 'POST', headers: { authorization: `Bearer ${token}` } });
+  if (!response.ok) throw new AdminError(denied(response) ? 'not-admin' : 'stats-load-failed');
+  return response.json();
+}
+
 /** 접수된 신청서 가운데 구글 시트에 아직 없는 것을 옮겨 적습니다. (조용히 시도하고, 실패해도 화면에는 영향이 없습니다) */
 export async function syncApplicationSheet() {
   try {

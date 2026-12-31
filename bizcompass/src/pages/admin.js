@@ -1,5 +1,5 @@
 // 관리자 페이지 — 사이트의 회원 로그인과 별개로, 관리자 계정으로 따로 로그인해야 열립니다.
-import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, setMemberParticipant, deleteMember, kindOf, MEMBER_KINDS, listApplications, listBizLicenses, listProjectSigns, listProjectHomework, fetchBizLicense, listFormRequests, syncApplicationSheet, syncLicenseSheet } from '../lib/admin.js';
+import { watchAdmin, adminSignIn, adminSignOut, listMembers, setMemberStatus, setMemberBusiness, setMemberKind, setMemberParticipant, deleteMember, kindOf, MEMBER_KINDS, listApplications, listBizLicenses, listProjectSigns, listProjectHomework, fetchBizLicense, listFormRequests, syncApplicationSheet, syncLicenseSheet, fetchVisitStats } from '../lib/admin.js';
 import { authMessage } from '../lib/auth.js';
 import { MEMBER_TYPES } from '../data/membership.js';
 import { APPLICATION, LICENSE_SHEET } from '../data/application.js';
@@ -19,6 +19,8 @@ const menuButton = $('admin-menu');
 
 // 화면(탭)별 문구
 const TABS = {
+  // 대시보드: 처리할 일과 방문 통계 (첫 화면)
+  dashboard: { title: '대시보드', icon: 'spark', view: 'dash' },
   pending: { title: '가입 대기', icon: 'clock', card: '가입 대기 처리', text: '회원가입이 끝난 계정을 확인하고 이용 권한을 부여합니다.', empty: '가입 대기 중인 계정이 없습니다.' },
   approved: { title: '승인된 회원', icon: 'userCheck', card: '승인된 회원', text: '이용 권한이 부여된 계정입니다. 필요하면 승인을 취소할 수 있습니다.', empty: '승인된 회원이 없습니다.' },
   all: { title: '전체 회원', icon: 'users', card: '전체 회원', text: '가입한 모든 계정을 한곳에서 확인합니다.', empty: '아직 가입한 회원이 없습니다.' },
@@ -36,7 +38,7 @@ const SELECT_TABS = new Set(['pending', 'all']);
 const requestedTab = new URLSearchParams(location.search).get('tab');
 // 구글 시트의 '다운로드' 주소로 들어오면(?file=회원uid-제출번호) 로그인한 뒤 그 파일을 바로 내려받습니다.
 let requestedFile = new URLSearchParams(location.search).get('file');
-const state = { members: [], applications: [], signs: {}, homework: {}, licenses: [], licQuery: '', appQuery: '', requests: [], reqQuery: '', selected: new Set(), me: '', tab: TABS[requestedTab] ? requestedTab : 'pending', camp: '', cohort: '', type: '', query: '', busy: new Set() };
+const state = { members: [], applications: [], signs: {}, homework: {}, licenses: [], licQuery: '', appQuery: '', requests: [], reqQuery: '', selected: new Set(), me: '', visits: null, tab: TABS[requestedTab] ? requestedTab : 'dashboard', camp: '', cohort: '', type: '', query: '', busy: new Set() };
 
 function show(name) {
   Object.entries(views).forEach(([key, element]) => { element.hidden = key !== name; });
@@ -213,6 +215,106 @@ function renderRequests() {
   empty.hidden = result.length !== 0;
   empty.textContent = state.reqQuery ? '조건에 맞는 요청이 없습니다.' : '아직 접수된 서식 요청이 없습니다.';
   $('admin-reqs-summary').textContent = `${result.length}건`;
+}
+
+// ── 대시보드 ──
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+const recent = (time) => Number(time) > Date.now() - WEEK;
+const count = (value) => Number(value || 0).toLocaleString('ko-KR');
+
+// 처리할 일: 가입 대기는 지금 남은 건수, 나머지는 최근 7일 동안 새로 들어온 건수입니다.
+function renderTodo() {
+  const pending = state.members.filter((member) => statusOf(member) === 'pending').length;
+  const homework = Object.values(state.homework).reduce((total, weeks) => total + Object.values(weeks || {}).filter((record) => recent(record?.updatedAt)).length, 0);
+  const items = [
+    { tab: 'pending', value: pending, label: '가입 대기', note: pending ? '승인이 필요합니다' : '모두 처리했습니다', alert: pending > 0 },
+    { tab: 'licenses', value: state.licenses.filter((item) => recent(item.createdAt)).length, label: '새 사업자등록증', note: '최근 7일 제출' },
+    { tab: 'requests', value: state.requests.filter((item) => recent(item.createdAt)).length, label: '새 서식 요청', note: '최근 7일 접수' },
+    { tab: 'applications', value: homework, label: '새 과제 제출', note: '최근 7일 · 수익화 프로젝트' },
+  ];
+  $('admin-dash-todo').innerHTML = items.map((item) => `<button type="button" class="adm-todo-item${item.alert ? ' is-alert' : ''}" data-tab="${item.tab}">
+    <span>${esc(item.label)}</span><strong>${count(item.value)}<small>건</small></strong><em>${esc(item.note)}</em>
+  </button>`).join('');
+}
+
+// 앞 7일과 견준 늘고 줄어든 비율
+function change({ value, before }) {
+  if (!before) return '<em class="adm-kpi-change">앞 7일 자료 없음</em>';
+  const rate = Math.round(((value - before) / before) * 100);
+  return `<em class="adm-kpi-change ${rate > 0 ? 'is-up' : rate < 0 ? 'is-down' : ''}">앞 7일보다 ${rate > 0 ? '+' : ''}${rate}%</em>`;
+}
+
+const dayLabel = (date) => `${Number(date.slice(4, 6))}/${Number(date.slice(6, 8))}`;
+
+// 날짜별 방문자 막대 그래프 (최근 28일)
+function dailyChart(daily) {
+  if (!daily.length) return '<p class="adm-empty">아직 쌓인 방문 자료가 없습니다.</p>';
+  const max = Math.max(...daily.map((day) => day.users), 1);
+  const bars = daily.map((day) => `<li title="${dayLabel(day.date)} · 방문자 ${count(day.users)}명 · 조회 ${count(day.views)}회"><span style="height:${Math.max((day.users / max) * 100, day.users ? 3 : 0)}%"></span><b class="sr-only">${dayLabel(day.date)} 방문자 ${count(day.users)}명</b></li>`).join('');
+  return `<div class="adm-chart">
+    <ol class="adm-bars" aria-label="날짜별 방문자 수">${bars}</ol>
+    <p class="adm-chart-axis"><span>${dayLabel(daily[0].date)}</span><span>하루 최대 ${count(max)}명</span><span>${dayLabel(daily[daily.length - 1].date)}</span></p>
+  </div>`;
+}
+
+const CHANNELS = { 'Organic Search': '검색', Direct: '직접 방문', Referral: '다른 사이트 링크', 'Organic Social': 'SNS', 'Paid Search': '검색 광고', 'Paid Social': 'SNS 광고', Email: '이메일', Unassigned: '분류 안 됨', 'Organic Video': '동영상', Display: '배너 광고' };
+
+// GA 연결이 덜 되었을 때의 안내
+function visitsGuide(stats) {
+  const account = stats.account ? `<p class="adm-guide-account">추가할 계정: <code>${esc(stats.account)}</code></p>` : '';
+  const steps = {
+    'no-key': ['구글 서비스 계정 키(GOOGLE_SHEETS_KEY)가 Vercel 에 설정되어 있지 않습니다.'],
+    'no-property': ['구글 애널리틱스 → 관리 → 속성 설정에서 <b>속성 ID</b>(숫자)를 확인합니다.', 'Vercel 환경변수 <code>GA_PROPERTY_ID</code> 에 그 숫자를 넣고 다시 배포합니다.', '구글 애널리틱스 → 관리 → 속성 액세스 관리에서 아래 계정을 <b>뷰어</b>로 추가합니다.'],
+    'no-access': ['구글 애널리틱스 → 관리 → 속성 액세스 관리에서 아래 계정을 <b>뷰어</b>로 추가합니다.', 'Vercel 의 <code>GA_PROPERTY_ID</code> 가 측정 ID(G-…)가 아닌 속성 ID(숫자)인지 확인합니다.'],
+    'api-off': ['구글 클라우드 콘솔에서 <b>Google Analytics Data API</b> 를 사용 설정합니다. (서비스 계정이 속한 프로젝트)'],
+  }[stats.reason] || ['연결 상태를 확인하지 못했습니다.'];
+  return `<div class="adm-guide"><strong>구글 애널리틱스가 아직 연결되지 않았습니다.</strong><ol>${steps.map((step) => `<li>${step}</li>`).join('')}</ol>${account}</div>`;
+}
+
+function renderVisits() {
+  const box = $('admin-dash-visits');
+  const stats = state.visits;
+  if (!stats) { box.innerHTML = '<p class="adm-empty">방문 통계를 불러오는 중입니다…</p>'; return; }
+  if (stats.error) { box.innerHTML = `<p class="adm-alert">${esc(stats.error)}</p>`; return; }
+  if (!stats.ready) { box.innerHTML = visitsGuide(stats); return; }
+  const kpis = [
+    { label: '방문자', unit: '명', data: stats.totals.users },
+    { label: '새 방문자', unit: '명', data: stats.totals.newUsers },
+    { label: '방문 횟수', unit: '회', data: stats.totals.sessions },
+    { label: '페이지 조회', unit: '회', data: stats.totals.views },
+  ];
+  const pages = stats.pages.map((page) => `<li><span class="adm-clip">${esc(page.path)}</span><strong>${count(page.views)}</strong><em>${count(page.users)}</em></li>`).join('');
+  const most = Math.max(...stats.channels.map((item) => item.sessions), 1);
+  const channels = stats.channels.map((item) => `<li><span>${esc(CHANNELS[item.name] || item.name)}</span><i><b style="width:${(item.sessions / most) * 100}%"></b></i><strong>${count(item.sessions)}</strong></li>`).join('');
+  box.innerHTML = `
+    <h4 class="adm-dash-title">최근 7일</h4>
+    <div class="adm-kpis">${kpis.map((kpi) => `<div class="adm-kpi"><span>${kpi.label}</span><strong>${count(kpi.data.value)}<small>${kpi.unit}</small></strong>${change(kpi.data)}</div>`).join('')}</div>
+    <h4 class="adm-dash-title">날짜별 방문자 <small>최근 28일</small></h4>
+    ${dailyChart(stats.daily)}
+    <div class="adm-dash-cols">
+      <div>
+        <h4 class="adm-dash-title">많이 본 페이지 <small>최근 28일</small></h4>
+        ${pages ? `<ol class="adm-pages"><li class="adm-pages-head" aria-hidden="true"><span>페이지</span><strong>조회</strong><em>방문자</em></li>${pages}</ol>` : '<p class="adm-empty">아직 자료가 없습니다.</p>'}
+      </div>
+      <div>
+        <h4 class="adm-dash-title">들어온 경로 <small>최근 28일 · 방문 횟수</small></h4>
+        ${channels ? `<ul class="adm-channels">${channels}</ul>` : '<p class="adm-empty">아직 자료가 없습니다.</p>'}
+      </div>
+    </div>`;
+}
+
+function renderDashboard() {
+  renderTodo();
+  renderVisits();
+}
+
+// 방문 통계는 회원 관리와 따로 받아, 늦거나 실패해도 다른 화면에 영향이 없습니다.
+function loadVisits() {
+  state.visits = null;
+  fetchVisitStats()
+    .then((stats) => { state.visits = stats; })
+    .catch(() => { state.visits = { error: '방문 통계를 불러오지 못했습니다. 새로고침을 눌러 다시 시도해 주세요.' }; })
+    .finally(() => { if (state.tab === 'dashboard') renderVisits(); });
 }
 
 const won = (value) => `${Number(value || 0).toLocaleString('ko-KR')}원`;
@@ -518,6 +620,7 @@ function render() {
   $('admin-apps-view').hidden = tab.view !== 'apps';
   $('admin-reqs-view').hidden = tab.view !== 'reqs';
   $('admin-lics-view').hidden = tab.view !== 'lics';
+  $('admin-dash-view').hidden = tab.view !== 'dash';
   const licBadge = $('admin-nav-licenses');
   const licCount = state.licenses.length;
   licBadge.textContent = String(licCount);
@@ -540,7 +643,8 @@ function render() {
   history.replaceState(null, '', url);
 
   if (tab.view) {
-    if (tab.view === 'apps') renderApplications();
+    if (tab.view === 'dash') renderDashboard();
+    else if (tab.view === 'apps') renderApplications();
     else if (tab.view === 'lics') renderLicenses();
     else renderRequests();
     return;
@@ -796,6 +900,7 @@ async function load() {
     // 승인 대기를 먼저, 그 안에서는 최근 가입 순
     state.members = members.sort((a, b) => (statusOf(a) === statusOf(b) ? (b.createdAt || 0) - (a.createdAt || 0) : statusOf(a) === 'pending' ? -1 : 1));
     show('panel');
+    loadVisits();
     render();
     if ($('admin-lics-message').hidden) saveRequestedLicense();
   } catch (error) {
@@ -896,6 +1001,10 @@ list.addEventListener('click', async (event) => {
 });
 
 document.querySelector('.adm-nav').addEventListener('click', (event) => {
+  const item = event.target.closest('[data-tab]');
+  if (item) setTab(item.dataset.tab);
+});
+$('admin-dash-todo').addEventListener('click', (event) => {
   const item = event.target.closest('[data-tab]');
   if (item) setTab(item.dataset.tab);
 });

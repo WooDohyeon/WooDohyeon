@@ -23,6 +23,11 @@ export function sheetsReady() {
   return credentials() !== null;
 }
 
+/** 서비스 계정의 이메일 주소. (구글 시트나 GA 에 이 주소를 추가해 권한을 줍니다) */
+export function serviceEmail() {
+  return credentials()?.client_email || '';
+}
+
 const b64 = (value) => Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString('base64url');
 
 /** 서비스 계정으로 로그인한 토큰. scope 는 쓰려는 구글 기능의 권한 범위입니다. */
