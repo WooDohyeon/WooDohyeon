@@ -2,6 +2,7 @@
 // 주소: /bizplan/write/ 목록 · ?form=양식 새로 만들기 · ?id=문서 작성 · ?id=문서&view=preview 미리보기
 // 화면 확인은 편의이고, 저장한 내용의 실제 보호는 데이터베이스 규칙(businessPlans)이 합니다.
 import { BASE, watchAccess, gateBox } from './common.js';
+import './plan-header.js';
 import { esc, icon } from '../render/util.js';
 import { PLAN_FORMS, planForm } from '../data/plan.js';
 import { loadPlans, createPlan, keepLocal, savePlan, removePlan } from '../lib/plans.js';

@@ -50,7 +50,7 @@ Vercel 프로젝트는 Root Directory 를 `bizcompass` 로 지정해 연결하�
 - 헤더: 두 줄입니다. 윗줄은 로고 · 지금 공간 · 다른 공간으로 가는 링크 · 로그인, 아랫줄은 메뉴와 (BizCare 만) 신청 버튼. `src/render/layout.js` 의 `siteHeader` 를 두 공간이 함께 씁니다.
 - OZ BizLab 색: 짙은 면 `#1B212B`, 강조 `#2F5BFF`(파랑), 회색 띠 `#F2F4F6` — `src/styles/main.css` 맨 위 `:root` 에서 바꿉니다.
 - OZ BizCare 색: 짙은 면 `#1B2B27`(딥 그린), 강조 `#D9481F`(코랄), 회색 띠 `#F3F4F1` — `src/styles/bizcare.css` 맨 위에서 바꿉니다. BizCare 페이지는 `<html data-site="bizcare">` 와 `<!--@head site="bizcare"-->`, `<!--@care-header-->` · `<!--@care-footer-->` 를 씁니다.
-- 사업계획서 작성 공간 색: 짙은 면 `#241F33`, 강조 `#6B3FD4`(보라), 회색 띠 `#F4F3F7` — `src/styles/plan.css` 맨 위에서 바꿉니다. `<html data-site="bizplan">` 와 `<!--@head site="bizplan"-->`, `<!--@bp-header-->` · `<!--@bp-footer-->` 를 씁니다.
+- 사업계획서 작성 공간: 흰 바탕에 파랑 `#2F5BFF` · 남색 `#13265C`, 한 줄 헤더를 씁니다 — `src/styles/plan.css`. `<html data-site="bizplan">` 와 `<!--@head site="bizplan"-->`, `<!--@bp-header-->` · `<!--@bp-footer-->` 를 씁니다. 메인의 예시 문구는 `src/data/plan.js` 의 `PLAN_EXAMPLES` · `PLAN_SAMPLE` 입니다.
 - 폰트: Pretendard (npm 패키지로 함께 빌드)
 
 ## Firebase
