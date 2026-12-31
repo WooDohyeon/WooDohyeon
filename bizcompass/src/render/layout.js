@@ -28,7 +28,7 @@ export const NAV = [
   { id: 'references', label: '레퍼런스', path: 'references/' },
   { id: 'forms', label: '서식', path: 'forms/' },
   { id: 'insights', label: '인사이트', path: 'insights/' },
-  { id: 'bizplan', label: '사업계획서 작성', path: 'bizplan/' },
+  { id: 'bizplan', label: '사업계획서 작성', path: 'bizplan/', end: true }, // end: 아랫줄 오른쪽 끝에 붙입니다.
   // soon: 아직 열지 않은 메뉴. 누르면 '추후 오픈 예정' 안내가 뜹니다. 연결할 때는 soon 을 지우고 path 를 넣으면 됩니다.
   // switch: 다른 공간으로 넘어가는 메뉴. 다른 메뉴와 달리 네모 박스로 강조합니다.
   { id: 'bizcare', label: 'OZ BizCare', note: '수료생 공간', path: 'bizcare/', switch: true },
@@ -37,7 +37,7 @@ export const NAV = [
 // 상단 메뉴에는 넣지 않고(윗줄의 공간 이동 링크로 따로 보여 줍니다) 바닥글에만 넣는 메뉴: switch
 function navItem(item, base, active) {
   if (item.soon) return `<button type="button" class="nav-soon" data-soon="${esc(item.label)}" aria-haspopup="dialog">${esc(item.label)}</button>`;
-  return `<a href="${base}${item.path}"${item.id === active ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`;
+  return `<a${item.end ? ' class="nav-end"' : ''} href="${base}${item.path}"${item.id === active ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`;
 }
 
 /**
