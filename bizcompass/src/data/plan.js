@@ -5,6 +5,10 @@
 //   text  : 한 줄   · short : 몇 줄짜리 요약 · table : 표 (columns, 숫자 칸은 number: true 로 두면 합계를 냅니다)
 //   body  : 본문. questions 에 답하면 '답변으로 초안 만들기' 가 ◦ / - 개조식으로 옮겨 줍니다.
 
+// true: 관리자에게만 보입니다. (다른 공간의 링크를 숨기고, 주소로 직접 들어오면 준비 중 안내만 보여 줍니다)
+// 모두에게 열 때는 false 로 바꿉니다. 메인은 누구나, 작성은 승인된 회원이 쓰게 됩니다.
+export const PLAN_ADMIN_ONLY = true;
+
 const TEAM_COLUMNS = [
   { key: 'role', label: '직위', hint: '공동대표' },
   { key: 'work', label: '담당 업무', hint: 'S/W 개발 총괄' },

@@ -76,6 +76,8 @@ function setAccess(session) {
   document.documentElement.dataset.tier = tier;
   // 첫 화면부터 회원 화면으로 그리기 위한 표시 (layout.js 의 head 스크립트가 먼저 켜 둡니다)
   document.documentElement.toggleAttribute('data-member', level === 'member');
+  // 관리자에게만 보이는 링크 · 화면을 여는 표시 (.admin-only)
+  document.documentElement.toggleAttribute('data-admin', Boolean(session?.isAdmin || session?.admin));
   // 회원이 아니게 되면(로그아웃 · 승인 취소) 이 탭에 보관한 회원 전용 목록을 지웁니다.
   if (level !== 'member') {
     try { sessionStorage.removeItem(REFERENCES_CACHE_KEY); } catch { /* 저장소를 쓸 수 없는 환경 */ }
