@@ -1,4 +1,5 @@
 import { esc, brandMark, icon } from './util.js';
+import { PLAN_ADMIN_ONLY } from '../data/plan.js';
 
 export const SITE = {
   name: 'OZ BizLab',
@@ -28,7 +29,7 @@ export const NAV = [
   { id: 'references', label: '레퍼런스', path: 'references/' },
   { id: 'forms', label: '서식', path: 'forms/' },
   { id: 'insights', label: '인사이트', path: 'insights/' },
-  { id: 'bizplan', label: '사업계획서 작성', path: 'bizplan/', end: true }, // end: 아랫줄 오른쪽 끝에 붙입니다.
+  { id: 'bizplan', label: '사업계획서 작성', path: 'bizplan/', end: true, admin: PLAN_ADMIN_ONLY }, // end: 아랫줄 오른쪽 끝에 붙입니다. admin: 관리자에게만 보입니다.
   // soon: 아직 열지 않은 메뉴. 누르면 '추후 오픈 예정' 안내가 뜹니다. 연결할 때는 soon 을 지우고 path 를 넣으면 됩니다.
   // switch: 다른 공간으로 넘어가는 메뉴. 다른 메뉴와 달리 네모 박스로 강조합니다.
   { id: 'bizcare', label: 'OZ BizCare', note: '수료생 공간', path: 'bizcare/', switch: true },
@@ -37,7 +38,8 @@ export const NAV = [
 // 상단 메뉴에는 넣지 않고(윗줄의 공간 이동 링크로 따로 보여 줍니다) 바닥글에만 넣는 메뉴: switch
 function navItem(item, base, active) {
   if (item.soon) return `<button type="button" class="nav-soon" data-soon="${esc(item.label)}" aria-haspopup="dialog">${esc(item.label)}</button>`;
-  return `<a${item.end ? ' class="nav-end"' : ''} href="${base}${item.path}"${item.id === active ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`;
+  const names = [item.end && 'nav-end', item.admin && 'admin-only'].filter(Boolean).join(' ');
+  return `<a${names ? ` class="${names}"` : ''} href="${base}${item.path}"${item.id === active ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`;
 }
 
 /**
@@ -81,6 +83,7 @@ export function head({ title = '', description, robots = '', site = '', analytic
   const plan = site === 'bizplan';
   const brand = care ? CARE : plan ? BIZPLAN : SITE;
   description ??= brand.description;
+  if (plan && PLAN_ADMIN_ONLY) robots = 'noindex';
   const fullTitle = title ? `${title} | ${brand.name}` : `${brand.name} | ${brand.tagline}`;
   return `<meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -94,7 +97,7 @@ export function head({ title = '', description, robots = '', site = '', analytic
     <meta property="og:description" content="${esc(description)}" />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="${base}favicon.svg" />
-    <script>try{var h=JSON.parse(localStorage.getItem('bizcompass.auth')||'null');if(h&&h.status==='approved')document.documentElement.setAttribute('data-member','');document.documentElement.setAttribute('data-tier',(h&&h.tier)||'guest')}catch(e){}</script>
+    <script>try{var h=JSON.parse(localStorage.getItem('bizcompass.auth')||'null');if(h&&h.status==='approved')document.documentElement.setAttribute('data-member','');if(h&&h.admin)document.documentElement.setAttribute('data-admin','');document.documentElement.setAttribute('data-tier',(h&&h.tier)||'guest')}catch(e){}</script>
     <link rel="stylesheet" href="/src/styles/main.css" />${care ? `
     <link rel="stylesheet" href="/src/styles/bizcare.css" />` : ''}${plan ? `
     <link rel="stylesheet" href="/src/styles/plan.css" />` : ''}${analytics === 'off' ? '' : `

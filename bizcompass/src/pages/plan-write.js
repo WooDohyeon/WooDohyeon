@@ -4,7 +4,7 @@
 import { BASE, watchAccess, gateBox } from './common.js';
 import './plan-header.js';
 import { esc, icon } from '../render/util.js';
-import { PLAN_FORMS, planForm } from '../data/plan.js';
+import { PLAN_ADMIN_ONLY, PLAN_FORMS, planForm } from '../data/plan.js';
 import { loadPlans, createPlan, keepLocal, savePlan, removePlan } from '../lib/plans.js';
 import { fieldKey, columnSum, won, sectionProgress, planProgress, composeDraft, buildPrompt, checkPlan, documentHtml, wordFile, fileName } from '../lib/plan-doc.js';
 
@@ -426,7 +426,7 @@ function drawPreview() {
 // 등급이 이미 정해져 있으면 바로 불리므로, 위의 값들이 모두 준비된 맨 끝에 둡니다.
 let entered = '';
 watchAccess(async ({ level, session }) => {
-  if (level === 'member') {
+  if (level === 'member' && (!PLAN_ADMIN_ONLY || !session.uid || session.isAdmin)) {
     // 지난번 로그인 기록만 있는 동안에는(실제 로그인 확인 전) '확인하는 중' 을 그대로 둡니다.
     if (!session.uid || entered === session.uid) return;
     entered = session.uid;

@@ -2,6 +2,7 @@
 import { esc, icon } from './util.js';
 import { APPLICATION } from '../data/application.js';
 import { SITE, CARE, BIZPLAN, siteHeader, companyMark, brandLogo } from './layout.js';
+import { PLAN_ADMIN_ONLY } from '../data/plan.js';
 import { MONETIZATION, RESEARCH, NXR_LAB, PLAN, CARE_PROGRAMS, CARE_PROGRAM_NOTES, CARE_PROGRAM_RULE_ARCHIVED, CARE_ROADMAP, CARE_ROADMAP_END, CARE_WINDOW, CAMP_ID, MENTOR_METHODS, MENTOR_AREAS, MENTOR_FAQ } from '../data/bizcare.js';
 
 
@@ -43,7 +44,7 @@ export function careHeader({ active = '', base }) {
     mark: careMark(28),
     pill: '수료생 공간',
     other: { href: base, label: SITE.name },
-    links: `${navLinks(base, active)}<a class="nav-end" href="${base}bizplan/">${esc(BIZPLAN.name)}</a>`,
+    links: `${navLinks(base, active)}<a class="nav-end${PLAN_ADMIN_ONLY ? ' admin-only' : ''}" href="${base}bizplan/">${esc(BIZPLAN.name)}</a>`,
     cta: APPLICATION.closed
       ? ''
       : `<a class="btn btn--accent site-cta" href="${base}${CAMP_DETAIL}" aria-label="수익화 프로젝트 신청하기"><span class="site-cta-long">수익화 프로젝트</span>신청하기</a>`,
@@ -62,7 +63,7 @@ export function careFooter({ base }) {
           ${navLinks(base, '')}
           <a href="${base}${CAMP_DETAIL}">수익화 프로젝트 모집</a>
           <a href="${base}">${esc(SITE.name)}</a>
-          <a href="${base}bizplan/">${esc(BIZPLAN.name)}</a>
+          <a${PLAN_ADMIN_ONLY ? ' class="admin-only"' : ''} href="${base}bizplan/">${esc(BIZPLAN.name)}</a>
         </nav>
       </div>
       <div class="footer-bottom">

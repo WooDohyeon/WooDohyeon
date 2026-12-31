@@ -376,3 +376,21 @@
   .bp-doc-table tr { break-inside: avoid; }
   .bp-doc-title, .bp-doc-table th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+/* ── 관리자에게만 여는 동안 (src/data/plan.js 의 PLAN_ADMIN_ONLY) ── */
+.bp-closed {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+}
+
+.bp-closed h1 {
+  margin-top: 4px;
+  font-size: clamp(1.25rem, 2.6vw, 1.5rem);
+}
+
+html[data-admin] .bp-closed,
+html:not([data-admin]) .bp-closed ~ * {
+  display: none !important;
+}

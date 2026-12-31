@@ -1,7 +1,7 @@
 // 사업계획서 작성 (작성 툴 공간, /bizplan/) 의 공통 조각과 메인 페이지 조각
 import { esc, icon } from './util.js';
 import { SITE, CARE, BIZPLAN, companyMark, brandLogo } from './layout.js';
-import { PLAN_FORMS, PLAN_SAMPLE, PLAN_EXAMPLES, PLAN_STEPS, PLAN_AI_STEPS, PLAN_FAQ, planForm } from '../data/plan.js';
+import { PLAN_ADMIN_ONLY, PLAN_FORMS, PLAN_SAMPLE, PLAN_EXAMPLES, PLAN_STEPS, PLAN_AI_STEPS, PLAN_FAQ, planForm } from '../data/plan.js';
 import { buildPrompt } from '../lib/plan-doc.js';
 
 const BIZPLAN_NAV = [
@@ -14,9 +14,19 @@ const navLinks = (base, active) => BIZPLAN_NAV.map((item) => `<a href="${base}${
 const spaceLinks = (base) => `<a href="${base}">${esc(SITE.name)} <small>수강생 공간</small></a><a href="${base}bizcare/">${esc(CARE.name)} <small>수료생 공간</small></a>`;
 const newPlan = (base) => `${base}bizplan/write/?form=`;
 
+// 관리자에게만 여는 동안 다른 사람에게 보이는 안내. 뒤따르는 헤더 · 본문 · 바닥글은 plan.css 가 가립니다.
+const closedGate = (base) => `<section class="bp-closed" aria-labelledby="bp-closed-title">
+    <div class="gate-box">
+      <span class="tag tag--second">준비 중</span>
+      <h1 id="bp-closed-title">아직 준비하고 있습니다</h1>
+      <p>사업계획서 작성은 준비를 마친 뒤 열립니다.</p>
+      <div class="gate-actions"><a class="btn btn--accent" href="${base}">${esc(SITE.name)}으로 가기</a><a class="btn" href="${base}login/?next=${encodeURIComponent(`${base}bizplan/`)}">관리자 로그인</a></div>
+    </div>
+  </section>`;
+
 // 한 줄 헤더. 펼침 메뉴(details) 닫기는 src/pages/plan-header.js 가 합니다.
 export function bpHeader({ active = '', base }) {
-  return `<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  return `${PLAN_ADMIN_ONLY ? closedGate(base) : ''}<a class="skip-link" href="#main">본문으로 건너뛰기</a>
   <header class="bp-header">
     <div class="bp-header-row">
       <a class="brand brand--oz" href="${base}bizplan/" aria-label="${BIZPLAN.name} 홈">${brandLogo(base, BIZPLAN.name)}</a>

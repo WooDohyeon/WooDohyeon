@@ -30,7 +30,7 @@ export function readHint() {
 
 function writeHint(session) {
   try {
-    if (session) localStorage.setItem(HINT_KEY, JSON.stringify({ name: session.name, status: session.status, tier: session.tier || tierOf(session), participant: session.participant === true }));
+    if (session) localStorage.setItem(HINT_KEY, JSON.stringify({ name: session.name, status: session.status, tier: session.tier || tierOf(session), participant: session.participant === true, admin: session.isAdmin === true }));
     else {
       localStorage.removeItem(HINT_KEY);
       sessionStorage.removeItem(REFERENCES_CACHE_KEY); // 로그아웃하면 이 탭에 보관한 회원 전용 목록도 지웁니다.
@@ -102,7 +102,7 @@ async function isAdmin(user) {
 async function loadSession(user) {
   const profile = await loadProfile(user);
   const session = toSession(user, profile);
-  if (session.tier !== 'verified' && (await isAdmin(user))) {
+  if (profile?.role === 'admin' || (await isAdmin(user))) {
     return { ...session, name: profile?.name || '관리자', status: 'approved', isAdmin: true, tier: 'verified' };
   }
   return session;
