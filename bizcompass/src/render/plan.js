@@ -20,7 +20,7 @@ const closedGate = (base) => `<section class="bp-closed" aria-labelledby="bp-clo
       <span class="tag tag--second">준비 중</span>
       <h1 id="bp-closed-title">아직 준비하고 있습니다</h1>
       <p>사업계획서 작성은 준비를 마친 뒤 열립니다.</p>
-      <div class="gate-actions"><a class="btn btn--accent" href="${base}">${esc(SITE.name)}으로 가기</a><a class="btn" href="${base}login/?next=${encodeURIComponent(`${base}bizplan/`)}">관리자 로그인</a></div>
+      <div class="gate-actions"><a class="btn btn--accent" href="${base}">${esc(SITE.name)}으로 가기</a></div>
     </div>
   </section>`;
 
