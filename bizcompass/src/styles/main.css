@@ -415,6 +415,7 @@ h1, h2, h3 {
 
 .site-nav {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 28px;
   min-width: 0;
@@ -436,6 +437,7 @@ h1, h2, h3 {
   white-space: nowrap;
 }
 
+
 .site-nav a:hover {
   color: var(--ink);
 }
@@ -443,6 +445,23 @@ h1, h2, h3 {
 .site-nav a[aria-current='page'] {
   color: var(--ink);
   font-weight: 700;
+}
+
+/* 사업계획서 작성: 메뉴와 떨어뜨려 오른쪽 끝에 두고, 색 버튼으로 강조합니다. */
+.site-nav .nav-end {
+  flex: none;
+  min-height: 40px;
+  margin-left: auto;
+  padding-inline: 16px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.site-nav .nav-end:hover {
+  color: #ffffff;
+  filter: brightness(0.92);
 }
 
 .site-cta {
@@ -473,7 +492,17 @@ h1, h2, h3 {
   }
 
   .site-nav {
-    gap: 14px;
+    gap: 12px;
+  }
+
+  /* 메뉴를 옆으로 밀어야 하는 좁은 화면에서도 버튼은 오른쪽에 늘 보입니다. */
+  .site-nav .nav-end {
+    position: sticky;
+    right: 0;
+    box-shadow: 0 0 0 8px var(--main);
+    min-height: 36px;
+    padding-inline: 10px;
+    font-size: 0.8125rem;
   }
 
   .site-cta.btn {
