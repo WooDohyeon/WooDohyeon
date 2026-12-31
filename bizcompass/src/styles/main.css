@@ -4323,6 +4323,109 @@ h1, h2, h3 {
   color: var(--ink);
 }
 
+/* 첫 화면 배너: 모든 장을 같은 칸에 겹쳐 두고 지금 장만 보여 줍니다. (높이는 가장 긴 장에 맞춰집니다) */
+.hero-slides {
+  display: grid;
+}
+
+.hero-slide {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+
+.hero-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hero .hero-title {
+  margin-top: 12px;
+  font-size: clamp(2.125rem, 5vw, 2.875rem);
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+.hero .hero-title em {
+  display: block;
+  font-style: normal;
+  color: var(--accent-soft);
+}
+
+.hero-slider-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.hero-slider-nav[hidden] {
+  display: none;
+}
+
+.hero-arrow,
+.hero-pause {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--on-second) 30%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: var(--on-second);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.hero-arrow:hover,
+.hero-pause:hover {
+  background: color-mix(in srgb, var(--on-second) 14%, transparent);
+}
+
+.hero-dots {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.hero-dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.hero-dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--on-second) 35%, transparent);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.hero-dot[aria-current='true']::before {
+  width: 22px;
+  background: var(--on-second);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide {
+    transition: none;
+  }
+}
+
 /* 첫 화면 오른쪽 카드 */
 .hero-card {
   padding: clamp(22px, 3vw, 28px);
