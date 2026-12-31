@@ -4993,3 +4993,9 @@ html[data-site='bizcare']:not([data-tier='alumni']):not([data-tier='verified']) 
     padding-inline: 10px;
   }
 }
+
+/* 정부지원사업 로드맵 밑의 관련 아티클 */
+.roadmap-articles-more {
+  margin-top: 24px;
+  text-align: center;
+}

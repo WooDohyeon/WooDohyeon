@@ -1,5 +1,7 @@
 // 정부지원사업 로드맵 — 사업 카드를 누르면 상세 모달을 엽니다.
-import './common.js';
+import { BASE } from './common.js';
+import { loadInsights } from '../lib/insights.js';
+import { articleItem } from '../render/insights.js';
 import { ROADMAP_STAGES, TIPS_FLOW } from '../data/roadmap.js';
 import { esc, icon } from '../render/util.js';
 
@@ -55,3 +57,13 @@ document.addEventListener('click', (event) => {
   const program = button && programs.get(button.dataset.program);
   if (program?.detail) open(program);
 });
+
+// ── 관련 아티클 ──
+// 인사이트의 아티클 가운데 분류가 '정부지원사업'인 글을 최근 순으로 3편까지 로드맵 밑에 보여 줍니다. 글이 없으면 영역을 숨긴 채로 둡니다.
+const ARTICLE_CATEGORY = '정부지원사업';
+loadInsights(BASE).then(({ articles }) => {
+  const related = articles.filter((post) => post.category === ARTICLE_CATEGORY).slice(0, 3);
+  if (!related.length) return;
+  document.getElementById('roadmap-article-list').innerHTML = related.map((post) => articleItem(post, BASE)).join('');
+  document.getElementById('roadmap-articles').hidden = false;
+}).catch(() => {});
