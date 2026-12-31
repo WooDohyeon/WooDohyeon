@@ -1,5 +1,5 @@
 import { esc, icon } from './util.js';
-import { ROADMAP_STAGES, TIPS_FLOW, ROADMAP_NOTE } from '../data/roadmap.js';
+import { ROADMAP_GROUPS, ROADMAP_FILTERS, ROADMAP_PROGRAMS, ROADMAP_NOTE } from '../data/roadmap.js';
 
 function safeHref(value) {
   if (!value) return null;
@@ -13,43 +13,30 @@ function safeHref(value) {
   }
 }
 
+// 사업 한 줄: 사업명 · 지원 대상 · 공고예산. 누르면 상세 모달이 열립니다. (src/pages/roadmap.js)
 function programCard(program) {
-  const link = safeHref(program.href);
-  const body = `<strong>${esc(program.title)}</strong><span>${esc(program.eligibility)}</span>`;
-  // 상세 정보가 있는 사업은 눌러서 모달을 여는 버튼으로 그립니다.
-  if (program.detail) {
-    return `<button type="button" class="program is-detail" data-program="${esc(program.id)}" aria-haspopup="dialog" aria-label="${esc(program.title)} 상세 보기">${body}${icon('arrow', 16)}</button>`;
-  }
-  if (!link) return `<div class="program">${body}</div>`;
-  const attrs = link.external ? ' target="_blank" rel="noopener noreferrer"' : '';
-  return `<a class="program is-linked" href="${esc(link.href)}"${attrs} aria-label="${esc(program.title)} 사업 알아보기${link.external ? ' (새 탭)' : ''}">${body}${icon('external', 16)}</a>`;
+  return `<button type="button" class="program is-detail" data-program="${esc(program.id)}" aria-haspopup="dialog" aria-label="${esc(program.title)} 상세 보기">
+    <strong>${esc(program.title)}</strong>
+    <span>${esc(program.eligibility)}</span>
+    <span class="program-budget">${esc([program.note, program.budget].filter(Boolean).join(' · '))}</span>
+    ${icon('arrow', 16)}
+  </button>`;
 }
 
-/** 창업 단계별 로드맵 (단계 4개 + TIPS 연계 흐름) */
+/** 2027년 주요 정부지원사업 목록: 분류 탭 + 공고 예정 달별 묶음. 탭을 누르면 src/pages/roadmap.js 가 해당 사업만 남깁니다. */
 export function roadmap() {
-  const stages = ROADMAP_STAGES.map((stage) => `
-    <li class="stage">
-      <div class="stage-head">
-        <span class="stage-number" aria-hidden="true">${stage.number}</span>
-        <div>
-          <h3>${esc(stage.title)}</h3>
-          <p>${esc(stage.period)}</p>
-        </div>
-      </div>
-      <ul class="stage-programs">${stage.programs.map((program) => `<li>${programCard(program)}</li>`).join('')}</ul>
-    </li>`).join('');
-
-  const tips = TIPS_FLOW.map((program) => `<li>${programCard(program)}</li>`).join('');
-
+  const count = (id) => ROADMAP_PROGRAMS.filter((program) => program.tags.includes(id)).length;
+  const filters = [{ id: '', label: '전체', count: ROADMAP_PROGRAMS.length }, ...ROADMAP_FILTERS.map((filter) => ({ ...filter, count: count(filter.id) })).filter((filter) => filter.count)]
+    .map((filter) => `<button type="button" class="chip" data-roadmap-filter="${esc(filter.id)}" aria-pressed="${filter.id === ''}">${esc(filter.label)} <span>${filter.count}</span></button>`).join('');
+  const groups = ROADMAP_GROUPS.map((group) => `
+    <section class="plan-group" data-roadmap-group>
+      <h3>${esc(group.title)} <small data-roadmap-count>${group.programs.length}</small></h3>
+      <ul class="plan-list">${group.programs.map((program) => `<li data-roadmap-tags="${esc(program.tags.join(' '))}">${programCard(program)}</li>`).join('')}</ul>
+    </section>`).join('');
   return `<div class="roadmap">
-    <ol class="roadmap-stages" aria-label="창업 성장 단계">${stages}</ol>
-    <div class="tips">
-      <div class="tips-head">
-        <h3>TIPS 연계 흐름</h3>
-        <p>Pre-TIPS부터 Post-TIPS까지</p>
-      </div>
-      <ol class="tips-flow" aria-label="Pre-TIPS에서 TIPS, Post-TIPS로 이어지는 흐름">${tips}</ol>
-    </div>
+    <div class="chips plan-filters" role="group" aria-label="지원 대상으로 골라 보기">${filters}</div>
+    ${groups}
+    <p class="roadmap-empty" data-roadmap-empty hidden>해당하는 사업이 없습니다.</p>
     <p class="roadmap-note">${esc(ROADMAP_NOTE)}</p>
   </div>`;
 }

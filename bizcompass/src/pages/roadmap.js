@@ -1,9 +1,9 @@
-// 정부지원사업 로드맵 — 사업 카드를 누르면 상세 모달을 엽니다.
+// 정부지원사업 로드맵 — 분류 탭으로 사업을 골라 보고, 사업을 누르면 상세 모달을 엽니다.
 import './common.js';
-import { ROADMAP_STAGES, TIPS_FLOW } from '../data/roadmap.js';
+import { ROADMAP_GROUPS } from '../data/roadmap.js';
 import { esc, icon } from '../render/util.js';
 
-const programs = new Map([...ROADMAP_STAGES.flatMap((stage) => stage.programs.map((program) => ({ ...program, stage: stage.title }))), ...TIPS_FLOW.map((program) => ({ ...program, stage: 'TIPS 연계' }))].map((program) => [program.id, program]));
+const programs = new Map(ROADMAP_GROUPS.flatMap((group) => group.programs.map((program) => [program.id, { ...program, stage: group.title }])));
 
 const list = (items) => `<ul>${[].concat(items || []).map((item) => `<li>${esc(item)}</li>`).join('')}</ul>`;
 
@@ -41,7 +41,7 @@ function open(program) {
       <div><dt>${icon('spark', 18)} 규모</dt><dd>${list(detail.scale)}</dd></div>
       <div><dt>${icon('check', 18)} 자격 조건</dt><dd>${list(detail.conditions)}</dd></div>
     </dl>
-    <p class="program-note">일정과 지원 내용은 회차마다 달라질 수 있습니다. 신청 전 원문 공고를 꼭 확인해 주세요.</p>
+    <p class="program-note">일정과 지원 내용은 예정 사항이라 달라질 수 있습니다. 신청 전 사업별 공고를 꼭 확인해 주세요.</p>
     <div class="gate-actions">
       ${buttons}
       <button type="button" class="btn" data-modal-close>닫기</button>
@@ -54,4 +54,27 @@ document.addEventListener('click', (event) => {
   const button = event.target.closest('[data-program]');
   const program = button && programs.get(button.dataset.program);
   if (program?.detail) open(program);
+});
+
+// ── 분류 탭 ──
+// 탭을 누르면 그 분류의 사업만 남기고, 사업이 하나도 없는 달 묶음은 숨깁니다.
+document.addEventListener('click', (event) => {
+  const tab = event.target.closest('[data-roadmap-filter]');
+  if (!tab) return;
+  const root = tab.closest('.roadmap');
+  const tag = tab.dataset.roadmapFilter;
+  root.querySelectorAll('[data-roadmap-filter]').forEach((item) => item.setAttribute('aria-pressed', String(item === tab)));
+  let shown = 0;
+  root.querySelectorAll('[data-roadmap-group]').forEach((group) => {
+    let count = 0;
+    group.querySelectorAll('[data-roadmap-tags]').forEach((item) => {
+      const match = !tag || item.dataset.roadmapTags.split(' ').includes(tag);
+      item.hidden = !match;
+      if (match) count += 1;
+    });
+    group.hidden = count === 0;
+    group.querySelector('[data-roadmap-count]').textContent = String(count);
+    shown += count;
+  });
+  root.querySelector('[data-roadmap-empty]').hidden = shown > 0;
 });
