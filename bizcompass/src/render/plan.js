@@ -1,4 +1,4 @@
-// OZ BizPlan (사업계획서 작성 툴 공간, /bizplan/) 의 공통 조각과 메인 페이지 조각
+// 사업계획서 작성 (작성 툴 공간, /bizplan/) 의 공통 조각과 메인 페이지 조각
 import { esc, icon } from './util.js';
 import { SITE, CARE, BIZPLAN, siteHeader, companyMark, brandLogo } from './layout.js';
 import { PLAN_FORMS, PLAN_SAMPLE, PLAN_STEPS, PLAN_FAQ } from '../data/plan.js';
@@ -15,7 +15,7 @@ export function bpHeader({ active = '', base }) {
     base,
     home: `${base}bizplan/`,
     name: BIZPLAN.name,
-    pill: '사업계획서 작성 공간',
+    pill: '수강생 · 수료생 공간',
     other: [{ href: base, label: SITE.name }, { href: `${base}bizcare/`, label: CARE.name }],
     links: navLinks(base, active),
   });
@@ -36,7 +36,7 @@ export function bpFooter({ base }) {
         </nav>
       </div>
       <div class="footer-bottom">
-        <small class="footer-company">${companyMark(base)}<span>© 2026 OZ BizPlan.</span></small>
+        <small class="footer-company">${companyMark(base)}<span>© 2026 오즈코딩스쿨 사업계획서 작성.</span></small>
         <small>지원사업 공고와 준비서류는 <a href="${base}programs/">${esc(SITE.name)}</a>에서 확인하세요.</small>
       </div>
     </div>

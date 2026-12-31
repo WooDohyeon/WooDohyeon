@@ -15,9 +15,9 @@ export const CARE = {
   footer: '수료 후에도 창업의 곁을 지키는 수료생 공간',
 };
 
-// OZ BizPlan: 사업계획서 작성 툴 공간 (/bizplan/). 메뉴와 조각은 render/plan.js 에 있습니다.
+// 사업계획서 작성 공간 (/bizplan/). 메뉴와 조각은 render/plan.js 에 있습니다.
 export const BIZPLAN = {
-  name: 'OZ BizPlan',
+  name: '사업계획서 작성',
   tagline: '질문에 답하며 쓰는 사업계획서',
   description: '공식 양식의 항목별 질문에 답하며 사업계획서 초안을 쓰는 툴. 승인된 수강생과 수료생이 이용할 수 있습니다.',
   footer: '질문에 답하며 쓰는 사업계획서 작성 공간',
@@ -31,7 +31,7 @@ export const NAV = [
   // soon: 아직 열지 않은 메뉴. 누르면 '추후 오픈 예정' 안내가 뜹니다. 연결할 때는 soon 을 지우고 path 를 넣으면 됩니다.
   // switch: 다른 공간으로 넘어가는 메뉴. 다른 메뉴와 달리 네모 박스로 강조합니다.
   { id: 'bizcare', label: 'OZ BizCare', note: '수료생 공간', path: 'bizcare/', switch: true },
-  { id: 'bizplan', label: 'OZ BizPlan', note: '사업계획서 작성', path: 'bizplan/', switch: true },
+  { id: 'bizplan', label: '사업계획서 작성', note: '수강생 · 수료생 공간', path: 'bizplan/', switch: true },
 ];
 
 // 상단 메뉴에는 넣지 않고(윗줄의 공간 이동 링크로 따로 보여 줍니다) 바닥글에만 넣는 메뉴: switch
@@ -41,7 +41,7 @@ function navItem(item, base, active) {
 }
 
 /**
- * 두 줄 헤더 (OZ BizLab · OZ BizCare · OZ BizPlan 공용)
+ * 두 줄 헤더 (OZ BizLab · OZ BizCare · 사업계획서 작성 공용)
  * - 윗줄: 로고 · 지금 공간 · 다른 공간으로 가는 링크 · 로그인
  * - 아랫줄: 메뉴 · (있으면) 신청 버튼
  */
@@ -76,7 +76,7 @@ const googleTag = `<script async src="https://www.googletagmanager.com/gtm.js?id
 
 export function head({ title = '', description, robots = '', site = '', analytics = '', base }) {
   // site="bizcare" 이면 OZ BizCare 이름 · 색상 · 스타일을 씁니다. (<html data-site="bizcare"> 와 함께)
-  // site="bizplan" 은 OZ BizPlan 입니다. (<html data-site="bizplan"> 와 함께)
+  // site="bizplan" 은 사업계획서 작성 공간입니다. (<html data-site="bizplan"> 와 함께)
   const care = site === 'bizcare';
   const plan = site === 'bizplan';
   const brand = care ? CARE : plan ? BIZPLAN : SITE;

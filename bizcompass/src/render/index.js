@@ -48,7 +48,7 @@ export const renderers = {
   'camp-options': () => CAMPS.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join(''),
   'cohort-options': () => COHORTS.map((number) => `<option value="${number}">${number}기</option>`).join(''),
   stats,
-  // OZ BizPlan (사업계획서 작성 툴 공간)
+  // 사업계획서 작성 (작성 툴 공간)
   'bp-header': bpHeader,
   'bp-footer': bpFooter,
   'bp-form-options': bpFormOptions,

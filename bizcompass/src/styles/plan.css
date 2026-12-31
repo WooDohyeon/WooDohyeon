@@ -1,4 +1,4 @@
-/* OZ BizPlan (사업계획서 작성 툴 공간, /bizplan/) — 버튼 · 입력칸은 main.css 를 따르고 색만 덧씌웁니다.
+/* 사업계획서 작성 (작성 툴 공간, /bizplan/) — 버튼 · 입력칸은 main.css 를 따르고 색만 덧씌웁니다.
    - second #241F33 : 첫 화면 (짙은 보라)
    - accent #6B3FD4 : 버튼 · 강조 (보라) */
 :root[data-site='bizplan'] {
@@ -230,4 +230,32 @@
   .bp-doc-heading, .bp-doc-caption { break-after: avoid; }
   .bp-doc-table tr { break-inside: avoid; }
   .bp-doc-title, .bp-doc-table th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+/* 이름이 길어, 좁은 화면에서는 헤더 로고를 줄이고 이용 대상 표시를 더 일찍 숨깁니다. */
+@media (max-width: 959px) {
+  :root[data-site='bizplan'] .site-top .site-pill {
+    display: none;
+  }
+}
+
+@media (max-width: 439px) {
+  :root[data-site='bizplan'] .site-top .brand--oz {
+    zoom: 0.8;
+  }
+}
+
+/* 320px대: 오즈코딩스쿨 로고는 바닥글에 있으므로 헤더에는 이름만 둡니다. */
+@media (max-width: 359px) {
+  :root[data-site='bizplan'] .site-top .brand--oz {
+    zoom: 1;
+  }
+
+  :root[data-site='bizplan'] .site-top .brand--oz img {
+    display: none;
+  }
+
+  :root[data-site='bizplan'] .footer-brand .brand--oz {
+    flex-wrap: wrap;
+  }
 }
