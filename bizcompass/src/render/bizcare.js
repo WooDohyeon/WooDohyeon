@@ -42,8 +42,8 @@ export function careHeader({ active = '', base }) {
     name: CARE.name,
     mark: careMark(28),
     pill: '수료생 공간',
-    other: [{ href: base, label: SITE.name }, { href: `${base}bizplan/`, label: BIZPLAN.name }],
-    links: navLinks(base, active),
+    other: { href: base, label: SITE.name },
+    links: `${navLinks(base, active)}<a href="${base}bizplan/">${esc(BIZPLAN.name)}</a>`,
     cta: APPLICATION.closed
       ? ''
       : `<a class="btn btn--accent site-cta" href="${base}${CAMP_DETAIL}" aria-label="수익화 프로젝트 신청하기"><span class="site-cta-long">수익화 프로젝트</span>신청하기</a>`,
