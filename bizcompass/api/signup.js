@@ -5,6 +5,7 @@
 //   POST /api/signup/?delete=… : 회원 삭제 (관리자)                        → server/signup/delete-member.js
 //   POST /api/signup/?license=…: 회원이 낸 사업자등록증 보기 (관리자)       → server/signup/biz-license.js
 //   POST /api/signup/?notify=license : 사업자등록증 제출을 슬랙에 알림      → server/signup/license-notify.js
+//   POST /api/signup/?stats=ga  : 구글 애널리틱스 방문 통계 (관리자)       → server/signup/ga-report.js
 //   POST /api/slack-actions/   : 슬랙 알림의 '승인' 버튼 (슬랙이 부릅니다) → server/signup/slack-actions.js
 // /api/slack-actions/ 는 vercel.json 의 rewrites 로 이 함수에 연결됩니다. 슬랙이 보낸 요청은 서명 헤더로 구분합니다.
 import { checkEmail } from '../server/signup/email-check.js';
@@ -13,6 +14,7 @@ import { deleteMember } from '../server/signup/delete-member.js';
 import { bizLicense } from '../server/signup/biz-license.js';
 import { downloadLicense } from '../server/signup/license-download.js';
 import { notifyLicense } from '../server/signup/license-notify.js';
+import { gaReport } from '../server/signup/ga-report.js';
 import { slackAction } from '../server/signup/slack-actions.js';
 
 export function GET(request) {
@@ -25,5 +27,6 @@ export function POST(request) {
   if (query.has('delete')) return deleteMember(request, query.get('delete'));
   if (query.has('license')) return bizLicense(request, query.get('license'), query.get('id') || undefined);
   if (query.get('notify') === 'license') return notifyLicense(request);
+  if (query.get('stats') === 'ga') return gaReport(request);
   return notifySignup(request);
 }
