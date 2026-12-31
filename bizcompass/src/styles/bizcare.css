@@ -1860,22 +1860,6 @@
   font-size: 1.125rem;
 }
 
-/* OZ BizLab 자료 링크 */
-.pl-links {
-  display: grid;
-  gap: 12px;
-}
-
-.pl-links .next-card {
-  border-radius: var(--radius-lg);
-}
-
-@media (min-width: 760px) {
-  .pl-links {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (min-width: 1000px) {
   .rs-items.pl-parts {
     grid-template-columns: repeat(4, minmax(0, 1fr));

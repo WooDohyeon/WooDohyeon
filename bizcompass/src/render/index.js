@@ -13,7 +13,7 @@ import { esc, icon, brandMark } from './util.js';
 import { pjFacts, pjTabs, pjNow, pjLicense, pjLectures, pjOverview, pjWeek, pjAfter, pjMeet, pjReward, pjDates, pjHeader, pjFooter } from './project.js';
 import { bpHeader, bpFooter, bpFormOptions, bpFormCount, bpSampleIdea, bpExamples, bpPerson, bpAi, bpSteps, bpForms, bpFaq } from './plan.js';
 import { KAKAO_MENTORING_URL } from '../data/bizcare.js';
-import { careHeader, careFooter, careMark, careRuler, careHeroCard, careProgramRows, careProgramRule, carePrograms, careProgramNotes, careRoadmap, mentorAreas, mentorMethods, mentorFaq, mzFacts, mzStatus, mzApplyButton, mzClosedRedirect, mzReward, mzWorries, mzChanges, mzLoop, mzRequirement, mzCurriculum, mzFaq, rsFacts, rsFlow, rsViews, rsWeek, rsItems, rsCompare, nxFacts, nxChanges, nxBenefits, nxRules, nxRequirement, plFacts, plWorries, plSteps, plParts, plLinks, plFaq } from './bizcare.js';
+import { careHeader, careFooter, careMark, careRuler, careHeroCard, careProgramRows, careProgramRule, carePrograms, careProgramNotes, careRoadmap, mentorAreas, mentorMethods, mentorFaq, mzFacts, mzStatus, mzApplyButton, mzClosedRedirect, mzReward, mzWorries, mzChanges, mzLoop, mzRequirement, mzCurriculum, mzFaq, rsFacts, rsFlow, rsViews, rsWeek, rsItems, rsCompare, nxFacts, nxChanges, nxBenefits, nxRules, nxRequirement, plFacts, plWorries, plSteps, plParts, plFaq } from './bizcare.js';
 
 function stats() {
   const items = [
@@ -118,6 +118,5 @@ export const renderers = {
   'pl-worries': plWorries,
   'pl-steps': plSteps,
   'pl-parts': plParts,
-  'pl-links': plLinks,
   'pl-faq': plFaq,
 };

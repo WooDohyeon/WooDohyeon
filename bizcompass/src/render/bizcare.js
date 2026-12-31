@@ -485,15 +485,6 @@ export function plParts() {
   </li>`).join('')}</ul>`;
 }
 
-// OZ BizLab 자료 링크
-export function plLinks({ base }) {
-  return `<div class="pl-links">${PLAN.links.map((item) => `<a class="next-card" href="${base}${item.path}">
-    <h3>${esc(item.title)}</h3>
-    <p>${esc(item.text)}</p>
-    <span class="dest-more">바로가기 ${icon('arrow', 18)}</span>
-  </a>`).join('')}</div>`;
-}
-
 export function plFaq() {
   return `<div class="care-faq">${PLAN.faq.map((item) => `<details>
     <summary>${esc(item.q)}</summary>
